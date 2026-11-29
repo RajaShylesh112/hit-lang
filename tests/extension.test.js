@@ -11,7 +11,7 @@ test('extension shares compiler and valid contribution manifest',()=>{for(const 
 test('extension provider integration with mock VS Code API',()=>{const providers={},source=fs.readFileSync(sourcePath,'utf8'),d=doc(source),sets=[];const disposables=[];const register=name=>(sel,p)=>{providers[name]=p;return noop();};
   const v={Range,Position,SemanticTokensLegend:class{},SemanticTokensBuilder:class{
     constructor(){this.items=[];} push(range,type){this.items.push({range,type});} build(){return this.items;}
-  },Diagnostic:class{constructor(range,message,severity){Object.assign(this,{range,message,severity});}},DiagnosticSeverity:{Warning:1,Error:0},CompletionItem:class{constructor(label,kind){Object.assign(this,{label,kind});}},CompletionItemKind:{Value:1,Keyword:2},SnippetString:class{constructor(value){this.value=value;}},MarkdownString:class{appendText(s){this.text=s;}},Hover:class{constructor(contents,range){Object.assign(this,{contents,range});}},TextEdit:{replace:(range,newText)=>({range,newText})},DocumentSymbol:class{constructor(name,detail,kind,range,selectionRange){Object.assign(this,{name,detail,kind,range,selectionRange});}},SymbolKind:{Module:1},FoldingRange:class{constructor(start,end){Object.assign(this,{start,end});}},Location:class{constructor(uri,range){Object.assign(this,{uri,range});}},Uri:{file:fsPath=>({fsPath,scheme:'file'})},languages:{registerDocumentSemanticTokensProvider:register('semantic'),createDiagnosticCollection:()=>({set:(uri,ds)=>sets.push(ds),delete(){},dispose(){}}),registerCompletionItemProvider:register('completion'),registerHoverProvider:register('hover'),registerDocumentFormattingEditProvider:register('format'),registerDocumentSymbolProvider:register('symbols'),registerFoldingRangeProvider:register('fold'),registerDefinitionProvider:register('definition')},workspace:{textDocuments:[d],createFileSystemWatcher:()=>({onDidChange:noop,onDidCreate:noop,onDidDelete:noop,dispose(){}}),onDidOpenTextDocument:fn=>{providers.open=fn;return noop();},onDidChangeTextDocument:noop,onDidCloseTextDocument:noop}};
+  },Diagnostic:class{constructor(range,message,severity){Object.assign(this,{range,message,severity});}},DiagnosticSeverity:{Warning:1,Error:0},CompletionItem:class{constructor(label,kind){Object.assign(this,{label,kind});}},CompletionItemKind:{Value:1,Keyword:2},SnippetString:class{constructor(value){this.value=value;}},MarkdownString:class{appendText(s){this.text=s;}},Hover:class{constructor(contents,range){Object.assign(this,{contents,range});}},TextEdit:{replace:(range,newText)=>({range,newText})},DocumentSymbol:class{constructor(name,detail,kind,range,selectionRange){Object.assign(this,{name,detail,kind,range,selectionRange});}},SymbolKind:{Module:1},FoldingRange:class{constructor(start,end){Object.assign(this,{start,end});}},Location:class{constructor(uri,range){Object.assign(this,{uri,range});}},Uri:{file:fsPath=>({fsPath,scheme:'file'})},languages:{registerDocumentSemanticTokensProvider:register('semantic'),createDiagnosticCollection:()=>({set:(uri,ds)=>sets.push(ds),delete(){},dispose(){}}),registerCompletionItemProvider:register('completion'),registerHoverProvider:register('hover'),registerDocumentFormattingEditProvider:register('format'),registerDocumentSymbolProvider:register('symbols'),registerFoldingRangeProvider:register('fold'),registerDefinitionProvider:register('definition')},workspace:{isTrusted:true,textDocuments:[d],createFileSystemWatcher:()=>({onDidChange:noop,onDidCreate:noop,onDidDelete:noop,dispose(){}}),onDidOpenTextDocument:fn=>{providers.open=fn;return noop();},onDidChangeTextDocument:noop,onDidCloseTextDocument:noop}};
   const original=Module._load;let e;try{Module._load=function(name,...args){return name==='vscode'?v:original.call(this,name,...args);};e=require(path.join(ext,'extension.js'));e.activate({subscriptions:disposables});}finally{Module._load=original;}
   a.ok(providers.semantic.provideDocumentSemanticTokens(d).some(item=>item.type==='keyword'));
   a.deepEqual(sets[0],[]);providers.open(doc('feature storage { broken }'));a.equal(sets.at(-1)[0].source,'nth');
@@ -20,4 +20,28 @@ test('extension provider integration with mock VS Code API',()=>{const providers
   v.workspace.textDocuments=[d];a.equal(providers.symbols.provideDocumentSymbols(d)[0].name,'storage');a.ok(providers.fold.provideFoldingRanges(d).length);a.equal(providers.format.provideDocumentFormattingEdits(doc('feature storage{ Use local storage; }'))[0].newText,'feature storage {\n    Use local storage;\n}\n');
   const keyDoc=doc('feature storage {\n    mu\n}');a.ok(providers.completion.provideCompletionItems(keyDoc,new Position(1,6)).some(x=>x.label==='must'));
   const main=path.resolve(sourcePath,'../../main.nth');const md=doc(fs.readFileSync(main,'utf8'),main);const importPos=md.positionAt(md.getText().indexOf('kits/notes.csv')+3);a.ok(providers.definition.provideDefinition(md,importPos).uri.fsPath.endsWith('notes.csv'));disposables.forEach(x=>x.dispose?.());
+});
+
+test('restricted mode registers highlighting before workspace analysis',()=>{
+  const providers=[];
+  let grant;
+  const stub={
+    SemanticTokensLegend:class{},
+    languages:{registerDocumentSemanticTokensProvider:()=>{providers.push('syntax');return noop();}},
+    workspace:{isTrusted:false,onDidGrantWorkspaceTrust:fn=>{grant=fn;return noop();}}
+  };
+  const original=Module._load;
+  const file=path.join(ext,'extension.js');
+  const cached=require.cache[file];
+  delete require.cache[file];
+  try{
+    Module._load=function(name,...args){return name==='vscode'?stub:original.call(this,name,...args);};
+    require(file).activate({subscriptions:[]});
+    a.deepEqual(providers,['syntax']);
+    a.equal(typeof grant,'function');
+  }finally{
+    Module._load=original;
+    delete require.cache[file];
+    if(cached)require.cache[file]=cached;
+  }
 });

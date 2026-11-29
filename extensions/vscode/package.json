@@ -3,7 +3,7 @@
   "displayName": "NTH Language",
   "description": "NTH intent language syntax, compiler diagnostics and knowledge-kit completion",
   "publisher": "nth-lang",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "license": "MIT",
   "engines": {
     "vscode": "^1.95.0"
@@ -20,7 +20,8 @@
   ],
   "capabilities": {
     "untrustedWorkspaces": {
-      "supported": false
+      "supported": "limited",
+      "description": "Syntax highlighting works in restricted mode. Contextual project analysis requires trust."
     },
     "virtualWorkspaces": false
   },

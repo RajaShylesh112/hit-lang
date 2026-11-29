@@ -3,9 +3,6 @@ const vscode=require('vscode'),path=require('node:path');
 const core=require('./core'); // build copies exact CLI library, not a second parser
 const selector={language:'nth',scheme:'file'};
 function activate(ctx){
-  const diagnostics=vscode.languages.createDiagnosticCollection('nth');ctx.subscriptions.push(diagnostics);
-  const range=(doc,start,end)=>new vscode.Range(doc.positionAt(start),doc.positionAt(Math.max(start,end)));
-  const ast=doc=>core.parse(doc.getText());
   const legend=new vscode.SemanticTokensLegend(['keyword','macro','type','operator','enumMember','string','comment','nthPunctuation','nthEscape']);
   ctx.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider(selector,{
     provideDocumentSemanticTokens(doc){
@@ -21,6 +18,14 @@ function activate(ctx){
       return builder.build();
     }
   },legend));
+  if(vscode.workspace.isTrusted) activateWorkspaceFeatures(ctx);
+  else ctx.subscriptions.push(vscode.workspace.onDidGrantWorkspaceTrust(()=>activateWorkspaceFeatures(ctx)));
+}
+function activateWorkspaceFeatures(ctx){
+  const diagnostics=vscode.languages.createDiagnosticCollection('nth');ctx.subscriptions.push(diagnostics);
+  const range=(doc,start,end)=>new vscode.Range(doc.positionAt(start),doc.positionAt(Math.max(start,end)));
+  const ast=doc=>core.parse(doc.getText());
+
   function project(doc){const root=core.inferRoot(doc.uri.fsPath);if(!root)return null;const overrides=new Map(vscode.workspace.textDocuments.filter(d=>d.uri.scheme==='file'&&core.inside(path.join(root,'nth','plan'),d.uri.fsPath)&&/\.(nth|csv|xml)$/.test(d.uri.fsPath)).map(d=>[path.resolve(d.uri.fsPath),d.getText()]));overrides.set(path.resolve(doc.uri.fsPath),doc.getText());return core.loadProject(root,{entry:doc.uri.fsPath,overrides});}
   function refresh(doc){if(doc.languageId!=='nth'||doc.uri.scheme!=='file')return;try{const p=project(doc);const ds=p?p.diagnostics.filter(d=>path.resolve(d.file)===path.resolve(doc.uri.fsPath)):ast(doc).diagnostics;
     diagnostics.set(doc.uri,ds.map(d=>{const v=new vscode.Diagnostic(range(doc,d.start,d.end),d.message,d.severity==='warning'?vscode.DiagnosticSeverity.Warning:vscode.DiagnosticSeverity.Error);v.code=d.code;v.source='nth';return v;}));}catch(e){const d=new vscode.Diagnostic(range(doc,0,0),String(e.message),vscode.DiagnosticSeverity.Error);d.source='nth';diagnostics.set(doc.uri,[d]);}}

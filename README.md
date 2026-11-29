@@ -37,20 +37,20 @@ Every invention starts in an imaginary n-dimensional space of possibilities. A d
 **Windows Command Prompt** · Node.js 20+. Run this from the project you want to initialize. It installs the compiler into a versioned user directory, adds the five project skills, and checks the starter intent.
 
 ```cmd
-npm.cmd install --prefix "%LOCALAPPDATA%\NTH\v0.1.2" --no-save https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.2/nth-lang-compiler-0.1.2.tgz && set "PATH=%LOCALAPPDATA%\NTH\v0.1.2\node_modules\.bin;%PATH%" && nth.cmd init && nth.cmd check
+npm.cmd install --prefix "%LOCALAPPDATA%\NTH\v0.1.3" --no-save https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.3/nth-lang-compiler-0.1.3.tgz && set "PATH=%LOCALAPPDATA%\NTH\v0.1.3\node_modules\.bin;%PATH%" && nth.cmd init && nth.cmd check
 ```
 
-In a new Command Prompt, run `set "PATH=%LOCALAPPDATA%\NTH\v0.1.2\node_modules\.bin;%PATH%"` to use this version. Earlier global installs stay in place.
+In a new Command Prompt, run `set "PATH=%LOCALAPPDATA%\NTH\v0.1.3\node_modules\.bin;%PATH%"` to use this version. Earlier global installs stay in place.
 
 **macOS or Linux** · Run this in your project from a POSIX shell:
 
 ```sh
-npm install --prefix "$HOME/.local/share/nth/v0.1.2" --no-save https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.2/nth-lang-compiler-0.1.2.tgz && export PATH="$HOME/.local/share/nth/v0.1.2/node_modules/.bin:$PATH" && nth init && nth check
+npm install --prefix "$HOME/.local/share/nth/v0.1.3" --no-save https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.3/nth-lang-compiler-0.1.3.tgz && export PATH="$HOME/.local/share/nth/v0.1.3/node_modules/.bin:$PATH" && nth init && nth check
 ```
 
 ### Optional editor highlighting
 
-For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`; the language indicator should say **NTH**. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.2/nth-language-0.1.2.vsix)
+For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`. If the language indicator shows Plain Text or another language, click it and choose **NTH**. Syntax highlighting also works in Restricted Mode. From any terminal, run `nth check --tokens nth/plan/main.nth` to see the keywords and symbols the parser detects. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.3/nth-language-0.1.3.vsix)
 
 ## Hello, intention.
 
@@ -147,6 +147,10 @@ Write intent in `plan/`. Review proposals, implementation tasks, and verificatio
 | `$nth-verify` | Check the implementation against your expectations |
 
 Start by asking Codex to **use `$nth-compile` on `nth/plan/main.nth`**. Review the change in `nth/dev/changes/` before applying it. For other editors or agents, the terminal checks still run and the skill instructions are available as Markdown. [Agent workflow](docs/workflow.md)
+
+### Too many NTH commands?
+
+After installing this version, run `nth update --prune-legacy` in your initialized project and restart the editor. The option removes known, unchanged NTH files from earlier installers in the project and user profile. It preserves customized files and reports them. If an older extension also claims `.nth`, disable it in your editor and select **NTH** as the file’s language mode.
 
 ## Standing on the shoulders of giants
 

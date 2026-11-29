@@ -36,3 +36,31 @@ test('complete display example resolves its kits with one human selection pendin
   a.equal(project.kits.size,2);
   a.match(candidates(scopeKits(project,feature)).find(item=>item.ref==='@display.Finish.Matte').documentation,/scatters reflected light/);
 });
+
+test('cleanup retires only fingerprinted NTH skills and commands', t=>{
+  const {pruneLegacy}=require('../src/legacy');
+  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'nth-legacy-cleanup-'));
+  t.after(()=>fs.rmSync(scratch,{recursive:true,force:true}));
+  const project=path.join(scratch,'project');
+  const home=path.join(scratch,'home');
+  const source=fs.readFileSync(path.join(__dirname,'fixtures','legacy-nth-plan.md'),'utf8').replaceAll('\r\n','\n');
+  const description=source.match(/^description: (.+)$/m)[1];
+  const body=source.replace(/^---\n[\s\S]*?\n---\n/,'').trim();
+  const command='---\ndescription: '+JSON.stringify(description)+'\n---\n\n'+body+'\n';
+  function put(root,relative,content){
+    const file=path.join(root,relative);
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    fs.writeFileSync(file,content);
+    return file;
+  }
+  const copy=put(project,'.agent/workflows/nth-plan.md',command);
+  const global=put(home,'.gemini/config/skills/nth-plan/SKILL.md',source.replaceAll('\n','\r\n'));
+  const custom=put(project,'.agents/skills/nth-plan/SKILL.md',source+'\nCustomized\n');
+  const unrelated=put(home,'.agents/skills/custom/SKILL.md','Custom skill');
+  const changes=pruneLegacy(project,home);
+  a.equal(changes.filter(([action])=>action==='retired').length,2);
+  a.equal(fs.existsSync(copy),false);
+  a.equal(fs.existsSync(global),false);
+  a.match(fs.readFileSync(custom,'utf8'),/Customized/);
+  a.equal(fs.readFileSync(unrelated,'utf8'),'Custom skill');
+});

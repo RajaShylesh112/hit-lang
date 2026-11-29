@@ -2,6 +2,10 @@
 
 NTH is an intent language. In `.nth` files, you describe what software should do, which constraints it must respect, and how to recognize a successful result. The CLI parses that intent, validates its structure and references, and gives your coding agent structured context. Your application code still runs in its own language.
 
+## Project home
+
+This is the primary repository for NTH Language, its compiler, and its VS Code extension. Open issues and pull requests here. The earlier NTH CLI and agent integration experiments are preserved on the [archive branch](https://github.com/RajaShylesh112/nth-lang/tree/archive/nth). Their original downloads are listed under legacy tags in [Releases](https://github.com/RajaShylesh112/nth-lang/releases).
+
 ## Install v0.1.0
 
 Requires Node.js 20 or later. Install the compiler from the public GitHub release. On Windows, use the same commands with `npm.cmd` and `nth.cmd`. The npm registry and VS Code Marketplace listings are pending. [Release assets](https://github.com/RajaShylesh112/nth-lang/releases/tag/v0.1.0)
@@ -9,6 +13,12 @@ Requires Node.js 20 or later. Install the compiler from the public GitHub releas
 ```sh
 npm install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-lang-compiler-0.1.0.tgz
 nth --version
+```
+
+If npm reports that `nth.cmd` already exists, uninstall the earlier NTH CLI packages first, then rerun the install command above. This affects the global CLI only.
+
+```cmd
+npm.cmd uninstall -g nth-intent nth
 ```
 
 For VS Code, download **nth-language-0.1.0.vsix** and choose **Extensions → Install from VSIX…**. The extension adds syntax highlighting, diagnostics, formatting, kit completion, hover help, and go-to-definition. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix)

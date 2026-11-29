@@ -2,7 +2,7 @@
 
 The compiler and VS Code extension are licensed under MIT. The GitHub release destination is `RajaShylesh112/nth-lang`.
 
-- All 25 local automated tests passed.
+- All 26 local automated tests passed.
 - Packed CLI installation passed in an empty repository and in an unrelated existing repository.
 - The official VS Code packaging command built the VSIX.
 - The compiler command remains `nth` and source files use `.nth`.

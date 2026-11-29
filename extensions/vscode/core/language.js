@@ -103,7 +103,8 @@ function format(source){const parsed=parse(source);if(parsed.diagnostics.length)
     case 'select':emit(n,'select {');write(x.items,n+1);emit(n,'}');break;
     case 'if':case 'using':emit(n,`${x.kind} (${x.text}) {`);write(x.items,n+1);emit(n,'}');if(x.alternate){write(x.between,n);emit(n,'else {');write(x.alternate,n+1);emit(n,'}');}break;
   }}}
-  write(parsed.ast.items,0);return {text:lines.join('\n')+'\n',diagnostics:[]};
+  const eol=source.match(/\r\n|\n|\r/)?.[0]||'\n';
+  write(parsed.ast.items,0);return {text:lines.join(eol)+eol,diagnostics:[]};
 }
 function position(source,offset){const before=source.slice(0,offset),lines=before.split(/\r\n|\n|\r/);return {line:lines.length-1,character:lines.at(-1).length};}
 module.exports={TYPES,MODIFIERS,KEYWORDS,Scanner,parse,format,walk,references,position,structuralExpression};

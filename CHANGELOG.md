@@ -1,3 +1,8 @@
+# 0.1.2
+- Documented the final syntax and added a complete display example.
+- Added empty CSV and XML kit templates to new and existing workspaces.
+- Clarified task resumption and code review in the five-skill workflow.
+
 # 0.1.1
 - Added parser-backed syntax highlighting in VS Code.
 - Documented IDE-independent setup commands for Windows, macOS, and Linux.

@@ -12,6 +12,6 @@ function install(root,{update=false}={}){root=fs.realpathSync(root);const manife
     fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,data);next[key]=hash(data);changes.push(['installed',key]);}
   const agents=path.join(root,'AGENTS.md');safePath(root,agents);const original=fs.existsSync(agents)?fs.readFileSync(agents,'utf8'):'';
   if(!original.includes(AGENTS_START)&&!original.includes(AGENTS_END)){fs.writeFileSync(agents,original+(original&&!original.endsWith('\n')?'\n':'')+(original?'\n':'')+managedSection()+'\n');changes.push(['installed','AGENTS.md managed section']);}else changes.push(['preserved','AGENTS.md managed section']);
-  fs.mkdirSync(path.dirname(manifest),{recursive:true});fs.writeFileSync(manifest,JSON.stringify({version:'0.1.0',files:next},null,2)+'\n');return changes;
+  fs.mkdirSync(path.dirname(manifest),{recursive:true});fs.writeFileSync(manifest,JSON.stringify({version:require('../package.json').version,files:next},null,2)+'\n');return changes;
 }
 module.exports={install};

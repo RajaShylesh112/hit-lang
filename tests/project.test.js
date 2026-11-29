@@ -10,3 +10,29 @@ test('unknown reference, choice warning and unsaved overrides',t=>{const {root,f
 test('fingerprint changes when inherited goal or relevant kit changes',t=>{const {root,put,feature}=fixture(t);const fingerprint=()=>context(loadProject(root,{entry:feature}),feature).fingerprint;const old=fingerprint();put('nth/plan/kits/web.csv','Rendering,Layout\nSSR,Grid\nISR,Sidebar\n');a.notEqual(fingerprint(),old);const second=fingerprint();put('nth/plan/main.nth','goal main { must: Preserve privacy; }');a.notEqual(fingerprint(),second);});
 test('status tracks checkboxes and stale approval',t=>{const {root,put,feature}=fixture(t);const folder='nth/dev/changes/test/';const artifacts={};for(const [name,text] of Object.entries({'proposal.md':'proposal','design.md':'design','specs/display/spec.md':'spec','tasks.md':'- [x] Done\n- [ ] Todo\n'})){put(folder+name,text);artifacts[name]=hash(text);}put(folder+'approval.json',JSON.stringify({approved:true,confirmation:'Example approval fixture, not real approval',scopes:[{file:'nth/plan/read/display.nth',fingerprint:context(loadProject(root,{entry:feature}),feature).fingerprint}],artifacts}));let r=status(root).changes[0];a.equal(r.done,1);a.equal(r.total,2);a.match(r.state,/recorded approval/);put('nth/plan/read/display.nth','feature display { New idea; }');a.equal(status(root).changes[0].state,'stale');});
 test('no symlinked imported kit', {skip:process.platform==='win32'},t=>{const {root,put,feature}=fixture(t);fs.symlinkSync(path.join(root,'nth/plan/kits/web.csv'),path.join(root,'nth/plan/kits/alias.csv'));put('nth/plan/read/display.nth','#include "../kits/alias.csv"\nfeature display {}');a.ok(loadProject(root,{entry:feature}).diagnostics.some(d=>/Symlinked/.test(d.message)));});
+
+test('installer seeds empty kits and preserves edits during updates', t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'nth-starter-kits-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  install(root);
+  const kits=path.join(root,'nth','plan','kits');
+  const possibilities=path.join(kits,'possibilities.csv');
+  const knowledge=path.join(kits,'knowledge.xml');
+  a.match(fs.readFileSync(possibilities,'utf8'),/^Technology,Finish\r?\n$/);
+  a.match(fs.readFileSync(knowledge,'utf8'),/^<kit\/>\r?\n$/);
+  fs.writeFileSync(possibilities,'Technology\nOLED\n');
+  fs.unlinkSync(knowledge);
+  install(root,{update:true});
+  a.equal(fs.readFileSync(possibilities,'utf8'),'Technology\nOLED\n');
+  a.ok(fs.existsSync(knowledge));
+});
+
+test('complete display example resolves its kits with one human selection pending',()=>{
+  const root=path.resolve(__dirname,'../examples/display');
+  const feature=path.join(root,'nth','plan','browse','display.nth');
+  const project=loadProject(root,{entry:feature});
+  a.deepEqual(project.diagnostics.map(d=>[d.code,d.severity]),[['NTH300','warning']]);
+  a.equal(project.docs.size,3);
+  a.equal(project.kits.size,2);
+  a.match(candidates(scopeKits(project,feature)).find(item=>item.ref==='@display.Finish.Matte').documentation,/scatters reflected light/);
+});

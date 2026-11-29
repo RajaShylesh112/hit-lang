@@ -1,0 +1,4 @@
+flow browse {
+    Open a page -> Read it -> Move to the next page;
+    expect: A reader can move between pages without losing their place;
+}

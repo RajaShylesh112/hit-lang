@@ -25,6 +25,28 @@ UTF-8 source. One declaration per file; imports before the declaration. Identifi
 
 Sequence and priority chains are recognized only in plain statements, with whitespace on both sides of the operator, outside quotes/parentheses. Do not mix operators in one chain. Quote or escape punctuation used literally. No variables, classes, parameter lists, loops, return values or extra keywords. The formatter preserves text inside each statement (including internal whitespace) and comments, but normalizes structural indentation, import terminators and blank lines. A malformed file is never rewritten.
 
+## Syntax at a glance
+
+| Group | Keywords | Role |
+|---|---|---|
+| Structure | `goal`, `flow`, `feature` | Overall direction, desired experience, specific capability |
+| Modifiers | `why`, `must`, `expect`, `prefer` | Rationale, constraint, verification outcome, flexible preference |
+| Reasoning | `if`, `else`, `using`, `select` | Situation, alternative behavior, reference qualities, unresolved options |
+
+| Notation | Role |
+|---|---|
+| `{ }` | Scope and grouping |
+| `( )` | Conditions and references |
+| `;` | Statement terminator |
+| `:` | Modifier separator |
+| `->` | Sequence |
+| `>` | Priority |
+| `@` | Knowledge-kit reference |
+| `//` | Comment |
+| `#include` | Context import |
+
+Use only the constructs your intent needs. In `The user must understand why payment failed;`, both `must` and `why` are prose. In `must: Explain payment failures;`, the colon makes `must` a modifier. See the [complete display project](../examples/display) for the constructs together.
+
 ## Workspace scope
 `nth/plan/main.nth` declares the goal. `nth/plan/<action>/main.nth` declares a flow named `<action>`; sibling `<feature>.nth` declares a feature named `<feature>`. Names match exactly. Root goal and parent flow are implicitly included in a feature context. Explicit `.nth` imports add context, not authority to bypass constraints. Import cycles, absolute paths, escaping plan, and symlinked imports are rejected. Parent mandatory constraints retain situational scope and apply to descendants. Expectations retain their original scope. Siblings are not dependencies unless imported. Semantic conflict detection is AI-assisted; structural checking alone cannot validate contradictory English.
 

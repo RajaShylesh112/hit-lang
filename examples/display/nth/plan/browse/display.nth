@@ -1,0 +1,25 @@
+#include "../kits/display.csv"
+#include "../kits/display.xml"
+feature display {
+    Create an edge-to-edge display;
+    why: Maximise usable screen area;
+    using (Kindle) {
+        Adopt its comfortable reading experience;
+    }
+    select {
+        OLED;
+        MicroLED;
+        E-ink;
+    }
+    Readability > Thinness;
+    Touch -> Response -> Feedback;
+    if (The user is outdoors) {
+        Increase visibility;
+    }
+    else {
+        Maintain comfortable brightness;
+    }
+    prefer: @display.Finish.Matte;
+    must: Remain readable under direct sunlight;
+    expect: Comfortable reading throughout the day;
+}

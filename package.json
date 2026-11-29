@@ -1,6 +1,6 @@
 {
   "name": "@nth-lang/compiler",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "NTH human-directed intent language: deterministic front end and Codex development workflows",
   "license": "MIT",
   "main": "src/index.js",

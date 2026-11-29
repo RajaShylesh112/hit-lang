@@ -1,0 +1,109 @@
+'use strict';
+const TYPES = ['goal','flow','feature'];
+const MODIFIERS = ['why','must','expect','prefer'];
+const KEYWORDS = [...TYPES,...MODIFIERS,'if','else','using','select'];
+class SyntaxFault extends Error {
+  constructor(message,start,end=start+1,code='NTH100'){super(message);Object.assign(this,{start,end,code});}
+}
+// Contextual scanner: prose is a single token, not a stream of English words.
+class Scanner {
+  constructor(source){this.source=source;this.pos=0;this.tokens=[];}
+  get rest(){return this.source.slice(this.pos);}
+  get eof(){return this.pos>=this.source.length;}
+  ws(){while(!this.eof && /\s/u.test(this.source[this.pos]))this.pos++;}
+  take(kind,raw){const start=this.pos;this.pos+=raw.length;const t={kind,value:raw,start,end:this.pos};this.tokens.push(t);return t;}
+  match(re,kind){const m=this.rest.match(re);return m?this.take(kind,m[0]):null;}
+  fail(msg,code){throw new SyntaxFault(msg,this.pos,Math.min(this.pos+1,this.source.length),code);}
+  punct(ch){this.ws();if(!this.rest.startsWith(ch))this.fail(`Expected '${ch}'.`);return this.take('punctuation',ch);}
+  comment(){this.ws();return this.match(/^\/\/[^\r\n]*/,'comment');}
+  string(){this.ws();const t=this.match(/^"(?:[^"\\\r\n]|\\["\\])*"/,'string');if(!t)this.fail('Expected a double-quoted path.');return t;}
+  // Read until an unquoted delimiter. Escaping protects literal punctuation.
+  text(stop){this.ws();let i=this.pos,quote=false,depth=0;const s=this.source;
+    for(;i<s.length;i++){
+      const c=s[i];if(c==='\\'){if(i+1<s.length)i++;continue;}
+      if(c==='"'){quote=!quote;continue;}if(quote)continue;
+      if(c==='('){depth++;continue;}
+      if(c===')'){if(depth>0){depth--;continue;}if(stop===')')break;}
+      if(c===stop && depth===0)break;
+      if(c==='{'||c==='}'|| (c===';' && stop===')'))throw new SyntaxFault(`Expected '${stop}' before '${c}'.`,i,i+1);
+    }
+    if(i===s.length)throw new SyntaxFault(quote?'Unterminated quoted text.':`Expected '${stop}' before end of file.`,i,i);
+    const raw=s.slice(this.pos,i);if(!raw.trim())this.fail('Empty intention or condition.');
+    return this.take('text',raw);
+  }
+}
+function structuralExpression(text){
+  let quote=false,depth=0,parts=[],ops=[],start=0;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];if(c==='\\'){i++;continue;}if(c==='"'){quote=!quote;continue;}if(quote)continue;
+    if(c==='('){depth++;continue;}if(c===')'){depth--;continue;}if(depth)continue;
+    const op=text.startsWith('->',i)?'->':c==='>'?'>':null;
+    if(op && i>0 && /\s/u.test(text[i-1]) && /\s/u.test(text[i+op.length]||'')){
+      parts.push(text.slice(start,i).trim());ops.push(op);i+=op.length-1;start=i+1;
+    }
+  }
+  if(!ops.length)return null;parts.push(text.slice(start).trim());
+  if(new Set(ops).size!==1||parts.some(p=>!p))return {kind:'invalid',parts,ops};
+  return {kind:ops[0]==='->'?'sequence':'priority',parts};
+}
+function references(text,offset=0){
+  const out=[];let quote=false;
+  for(let i=0;i<text.length;i++){
+    if(text[i]==='\\'){i++;continue;}if(text[i]==='"'){quote=!quote;continue;}if(quote||text[i]!=='@')continue;
+    if(i>0 && /[\w@]/u.test(text[i-1]))continue;
+    const m=text.slice(i).match(/^@([A-Za-z_][\w-]*(?:\.[A-Za-z0-9_][\w-]*)*)/u);
+    if(m){out.push({value:m[0],parts:m[1].split('.'),start:offset+i,end:offset+i+m[0].length});i+=m[0].length-1;}
+  }return out;
+}
+function parse(source){
+  const s=new Scanner(source),ast={kind:'program',items:[],start:0,end:source.length},diagnostics=[];
+  const node=(kind,start,fields={})=>({kind,start,...fields,end:s.pos});
+  function readText(stop){const t=s.text(stop);return {text:t.value.trim(),textStart:t.start+t.value.length-t.value.trimStart().length};}
+  function body(depth=0){if(depth>128)s.fail('Maximum nesting depth exceeded.');s.punct('{');const items=[];
+    while(true){s.ws();if(s.eof)s.fail("Missing closing '}'.");if(s.rest.startsWith('}')){s.punct('}');return items;}items.push(statement(depth));}
+  }
+  function statement(depth){s.ws();const start=s.pos;const c=s.comment();if(c)return node('comment',start,{text:c.value});
+    let m=s.rest.match(/^(why|must|expect|prefer)\b\s*(?=:)/u);
+    if(m){const label=m[1];s.take('keyword',label);s.punct(':');const value=readText(';');s.punct(';');return node('modifier',start,{label,...value});}
+    m=s.rest.match(/^(if|using)\b\s*(?=\()/u);
+    if(m){const kind=m[1];s.take('keyword',kind);s.punct('(');const condition=readText(')');s.punct(')');const items=body(depth+1);let alternate=null,between=[];
+      if(kind==='if'){
+        // Look ahead over comments without consuming unless an else follows.
+        const save=s.pos,count=s.tokens.length;let comment;while((comment=s.comment()))between.push({kind:'comment',text:comment.value,start:comment.start,end:comment.end});s.ws();
+        if(/^else\b\s*\{/u.test(s.rest)){s.take('keyword','else');alternate=body(depth+1);}else{s.pos=save;s.tokens.length=count;between=[];}
+      }
+      return node(kind,start,{...condition,items,alternate,between});
+    }
+    if(/^else\b\s*\{/u.test(s.rest))s.fail('Orphaned else: it must follow an if block.','NTH102');
+    if(/^select\b\s*\{/u.test(s.rest)){s.take('keyword','select');const items=body(depth+1);const options=items.filter(x=>x.kind!=='comment');if(options.length<2||options.some(x=>x.kind!=='plain'||x.expression))throw new SyntaxFault('select requires at least two plain alternatives.',start,s.pos,'NTH103');if(new Set(options.map(x=>x.text)).size!==options.length)throw new SyntaxFault('Duplicate alternatives in select.',start,s.pos,'NTH103');return node('select',start,{items});}
+    if(/^(?:goal|flow|feature)\b\s+[A-Za-z_][\w-]*\s*\{/u.test(s.rest))s.fail('Declarations cannot be nested.');
+    if(/^#include\b/u.test(s.rest))s.fail('Imports belong before the declaration.');
+    const value=readText(';');s.punct(';');const expression=structuralExpression(value.text);
+    if(expression?.kind==='invalid')throw new SyntaxFault('Do not mix sequence and priority operators in one statement.',start,s.pos,'NTH104');
+    return node('plain',start,{...value,expression});
+  }
+  try{let declared=false;while(true){s.ws();if(s.eof)break;const start=s.pos;const c=s.comment();if(c){ast.items.push(node('comment',start,{text:c.value}));continue;}
+      if(/^#include\b/u.test(s.rest)){if(declared)s.fail('Imports must precede the declaration.');s.take('directive','#include');const p=s.string();const raw=p.value;const target=raw.slice(1,-1).replace(/\\(["\\])/g,'$1');const save=s.pos;s.ws();if(s.rest.startsWith(';'))s.punct(';');else s.pos=save;ast.items.push(node('import',start,{target,raw,pathStart:p.start,pathEnd:p.end}));continue;}
+      const t=s.match(/^(goal|flow|feature)\b/u,'keyword');if(!t)s.fail('Expected goal, flow, feature or #include.');if(declared)s.fail('Only one declaration per file.');declared=true;
+      s.ws();const name=s.match(/^[A-Za-z_][\w-]*/u,'identifier');if(!name)s.fail('Expected a declaration name.');if(KEYWORDS.includes(name.value))throw new SyntaxFault('A declaration name cannot be a keyword.',name.start,name.end);
+      const items=body();ast.items.push(node('declaration',start,{type:t.value,name:name.value,nameStart:name.start,nameEnd:name.end,items}));
+    }if(!declared)s.fail('Expected one goal, flow or feature declaration.');
+  }catch(e){if(!(e instanceof SyntaxFault))throw e;diagnostics.push({code:e.code,message:e.message,start:e.start,end:e.end,severity:'error'});}
+  return {ast,tokens:s.tokens,diagnostics};
+}
+function walk(items,visit){for(const item of items){visit(item);if(item.items)walk(item.items,visit);if(item.alternate)walk(item.alternate,visit);}}
+function format(source){const parsed=parse(source);if(parsed.diagnostics.length)return {text:source,diagnostics:parsed.diagnostics};
+  const lines=[];const emit=(n,text)=>lines.push('    '.repeat(n)+text);
+  function write(items,n){for(const x of items){switch(x.kind){
+    case 'comment':emit(n,x.text);break;
+    case 'import':emit(n,'#include '+x.raw);break;
+    case 'plain':emit(n,x.text+';');break;
+    case 'modifier':emit(n,x.label+': '+x.text+';');break;
+    case 'declaration':emit(n,`${x.type} ${x.name} {`);write(x.items,n+1);emit(n,'}');break;
+    case 'select':emit(n,'select {');write(x.items,n+1);emit(n,'}');break;
+    case 'if':case 'using':emit(n,`${x.kind} (${x.text}) {`);write(x.items,n+1);emit(n,'}');if(x.alternate){write(x.between,n);emit(n,'else {');write(x.alternate,n+1);emit(n,'}');}break;
+  }}}
+  write(parsed.ast.items,0);return {text:lines.join('\n')+'\n',diagnostics:[]};
+}
+function position(source,offset){const before=source.slice(0,offset),lines=before.split(/\r\n|\n|\r/);return {line:lines.length-1,character:lines.at(-1).length};}
+module.exports={TYPES,MODIFIERS,KEYWORDS,Scanner,parse,format,walk,references,position,structuralExpression};

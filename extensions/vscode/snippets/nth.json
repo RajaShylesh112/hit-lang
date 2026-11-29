@@ -1,0 +1,91 @@
+{
+  "goal": {
+    "prefix": "goal",
+    "body": [
+      "goal ${1:name} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "NTH goal"
+  },
+  "flow": {
+    "prefix": "flow",
+    "body": [
+      "flow ${1:name} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "NTH flow"
+  },
+  "feature": {
+    "prefix": "feature",
+    "body": [
+      "feature ${1:name} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "NTH feature"
+  },
+  "why": {
+    "prefix": "why",
+    "body": [
+      "why: ${1:Describe intention};"
+    ],
+    "description": "NTH why"
+  },
+  "must": {
+    "prefix": "must",
+    "body": [
+      "must: ${1:Describe intention};"
+    ],
+    "description": "NTH must"
+  },
+  "expect": {
+    "prefix": "expect",
+    "body": [
+      "expect: ${1:Describe intention};"
+    ],
+    "description": "NTH expect"
+  },
+  "prefer": {
+    "prefix": "prefer",
+    "body": [
+      "prefer: ${1:Describe intention};"
+    ],
+    "description": "NTH prefer"
+  },
+  "if": {
+    "prefix": "if",
+    "body": [
+      "if (${1:situation}) {",
+      "\t${2:Describe behavior};",
+      "}",
+      "else {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "using": {
+    "prefix": "using",
+    "body": [
+      "using (${1:reference}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "select": {
+    "prefix": "select",
+    "body": [
+      "select {",
+      "\t${1:Option A};",
+      "\t${2:Option B};",
+      "}"
+    ]
+  },
+  "include": {
+    "prefix": "include",
+    "body": [
+      "#include \"${1:kits/domain.xml}\""
+    ]
+  }
+}

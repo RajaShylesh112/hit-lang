@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<kit name="software" version="0.3">
+  <topic name="Camera HAL" status="reference">
+    <explanation>Android Camera HAL bridges camera framework and drivers; supplier ISP tuning and device bring-up are required.</explanation>
+    <source url="https://source.android.com/docs/core/camera" />
+  </topic>
+  <topic name="Key storage" status="reference">
+    <explanation>Android Keystore supports protected keys; hardware backing depends on device configuration.</explanation>
+    <source url="https://developer.android.com/privacy-and-security/keystore" />
+  </topic>
+  <topic name="Broker" status="proposal">
+    <explanation>Allowlisted actions become drafts before explicit confirmation. No general agent can bypass this boundary.</explanation>
+  </topic>
+  <topic name="Prototype" status="scope">
+    <explanation>Browser uses no live radio, camera, LLM or telephone integration. It is a functional state-machine demonstration.</explanation>
+  </topic>
+</kit>

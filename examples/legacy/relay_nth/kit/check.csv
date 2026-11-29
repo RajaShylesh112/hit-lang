@@ -1,0 +1,10 @@
+Quality,Method,Evidence,Failure
+Task completion,Counterbalanced trial,Test log,Wrong mission
+Interaction count,Unit test,Participant observation,Missing behavior
+Trust,Instrumented power trace,Scope trace,Wrong design
+Battery runtime,Thermal chamber,CAD clearance report,Compiler mismatch
+Surface temperature,RF lab,Battery cycle data,Unverified assumption
+Capture privacy,Electrical continuity,Supplier datasheet,Physical fit failure
+RF sensitivity,Drop test,Certification report,
+Repairability,Mechanical CAD,,
+Accessibility,,,

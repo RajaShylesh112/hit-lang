@@ -1,0 +1,7 @@
+<kit name="notes">
+  <topic id="Local_storage" name="Local storage">
+    <meaning>Browser key-value storage persisted per origin. It is not an encrypted vault.</meaning>
+    <limitations>Storage can be cleared by the user or browser. Avoid sensitive content without an appropriate threat model.</limitations>
+  </topic>
+  <topic id="IndexedDB" name="IndexedDB"><meaning>Asynchronous browser database for structured records.</meaning></topic>
+</kit>

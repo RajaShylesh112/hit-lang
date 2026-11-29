@@ -1,0 +1,6 @@
+Compute,Display,Input,Camera,Transport,Battery,OS,Privacy
+Snapdragon 8 Elite reference,5.2 inch OLED,Touch,LYTIA 700 class,BLE control,Protected pouch cell,AOSP,Hardware power gate
+Midrange Android SoC,E-paper,Physical button,OV2640 class,Wi-Fi JPEG,Replaceable service cell,Linux mobile,Hardwired LED
+Separate microcontroller,No display,Voice on demand,Fixed focus,USB-C,Dock charging,RTOS accessory,Local data
+,MicroLED,EMG,OIS,NFC,USB PD,Browser simulator,Authenticated pairing
+,,Gesture,Physical shutter,Cellular,,,Keystore

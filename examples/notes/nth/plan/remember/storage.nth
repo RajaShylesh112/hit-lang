@@ -1,0 +1,6 @@
+feature storage {
+    Use @notes.Storage.Local_storage;
+    Simplicity > Customisability;
+    must: Save nonempty notes only;
+    expect: Reload preserves saved notes;
+}

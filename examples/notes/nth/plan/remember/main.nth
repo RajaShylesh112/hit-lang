@@ -1,0 +1,10 @@
+flow remember {
+    Type -> Review -> Save;
+    if (The note is empty) {
+        Explain that the note needs content;
+    }
+    else {
+        Save the note locally;
+    }
+    expect: Saved notes are visible on reload;
+}

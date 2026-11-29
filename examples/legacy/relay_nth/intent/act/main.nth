@@ -1,0 +1,7 @@
+#include "../goal/main.nth"
+#include "../../kit/what.csv"
+#include "../../kit/behavior.xml"
+
+act experience() {
+    Open a single action canvas with four verbs: Call, Go, Remember and Look. Accept typed requests; hardware voice is a future adapter. Call prepares a recipient and waits for explicit confirmation before handing off to the system dialer. Go shows the destination before opening a maps provider; if offline and no local map is available, explain that. Remember saves a local note only after confirmation. Look accepts a one-shot Pin or Core image only when the corresponding physical gate is open and a person presses Capture. Show the image for approval; allow discard or local save, never background recording. Always make the ordinary app drawer and emergency dialer available in the real device. The browser demo represents these actions with local simulations, never real calls or camera access.
+}

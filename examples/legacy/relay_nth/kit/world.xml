@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<kit name="world" version="0.3">
+  <topic name="App-centric computing" status="observation">
+    <explanation>Android supports action-oriented inter-app intents; this does not prove that users dislike app grids.</explanation>
+    <source url="https://developer.android.com/guide/components/intents-common" />
+  </topic>
+  <topic name="Demand" status="hypothesis">
+    <explanation>Commuters and mobile workers may benefit from fewer explicit steps. Interview and observe before investment.</explanation>
+  </topic>
+  <topic name="Scope" status="constraint">
+    <explanation>Keep ordinary apps and precision screen access; do not assume hardware alone creates a market.</explanation>
+  </topic>
+</kit>

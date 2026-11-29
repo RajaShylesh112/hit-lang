@@ -1,0 +1,7 @@
+#include "../act/main.nth"
+#include "../act/privacy.nth"
+#include "../../kit/software.xml"
+
+make software() {
+    Use AOSP and its normal application compatibility layer on the eventual Core. A local action broker holds an allowlist of verbs, creates an inspectable draft, and requires human approval before handing off to a provider. Use Android Keystore for production secrets and system dialer for calls and emergencies. Pin uses authenticated BLE control and a mutually authenticated Wi-Fi data channel for one-shot JPEGs; no streaming. Pairing and hardware transport need implementation and security review. The working prototype is a static browser application with a JavaScript state machine, simulated provider handoffs and session-local notes/capture tokens. Use a Python standard-library structural compiler to validate imports, XML, functions, and generate trace and source bundle; semantic AI transformation is a documented manual step in this release, not automated.
+}

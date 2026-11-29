@@ -1,0 +1,4 @@
+Storage,Layout,Feedback
+Local storage,Single column,Inline confirmation
+IndexedDB,Bento grid,Toast
+SQLite,,

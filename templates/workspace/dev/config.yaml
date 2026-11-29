@@ -1,0 +1,8 @@
+version: 1
+agent: codex
+# Only these routine choices are delegated if the project owner accepts this file.
+delegation:
+  - local variable names
+  - formatting according to existing project conventions
+  - mechanical implementation details not affecting approved behavior or architecture
+approval: explicit-human-confirmation

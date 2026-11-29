@@ -1,0 +1,6 @@
+#include "../goal/main.nth"
+#include "../../kit/behavior.xml"
+
+act privacy() {
+    A locked Core cannot request new captures or approve actions. A disconnected Pin cannot capture. Closing its shutter, disconnecting, or locking cancels any unapproved Pin capture. Cancel discards drafts. No cloud calls or accounts in the demo. Users may clear saved notes and captures. The actual camera and microphone power gates must be electrical, not just icons; an active camera indicator must be hardwired to the camera supply.
+}

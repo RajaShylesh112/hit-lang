@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<kit name="validation" version="0.3">
+  <topic name="Product validation" status="proposal">
+    <explanation>Use counterbalanced within-person comparison; record task steps, completion, time and trust; investigate failures before claiming improvement.</explanation>
+  </topic>
+  <topic name="Hardware validation" status="proposal">
+    <explanation>CAD fit, cell supplier approval, RF, thermal, privacy circuit and compliance must be independently verified.</explanation>
+  </topic>
+  <topic name="Evidence quality" status="rule">
+    <explanation>Simulated tests are not evidence of physical performance, security certification or customer demand.</explanation>
+  </topic>
+</kit>

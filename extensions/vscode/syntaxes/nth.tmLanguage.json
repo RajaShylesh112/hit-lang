@@ -1,0 +1,192 @@
+{
+  "name": "NTH",
+  "scopeName": "source.nth",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#import"
+    },
+    {
+      "include": "#declaration"
+    },
+    {
+      "include": "#modifier"
+    },
+    {
+      "include": "#condition"
+    },
+    {
+      "include": "#block"
+    },
+    {
+      "include": "#punctuation"
+    },
+    {
+      "include": "#prose"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.nth",
+      "match": "(?:(?<=^)|(?<=[;{}]))\\s*//.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.nth",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.nth",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "ref": {
+      "name": "constant.other.reference.nth",
+      "match": "(?<![\\w@])@[A-Za-z_][\\w-]*(?:\\.[A-Za-z0-9_][\\w-]*)+"
+    },
+    "operators": {
+      "name": "keyword.operator.nth",
+      "match": "(?<=\\s)(?:->|>)(?=\\s)"
+    },
+    "escape": {
+      "name": "constant.character.escape.nth",
+      "match": "\\\\."
+    },
+    "modifier": {
+      "begin": "(?:(?<=^)|(?<=[;{}]))\\s*(why|must|expect|prefer)(\\s*:)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.modifier.nth"
+        },
+        "2": {
+          "name": "punctuation.separator.nth"
+        }
+      },
+      "end": ";|(?=\\})",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.nth"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#ref"
+        }
+      ]
+    },
+    "declaration": {
+      "match": "^\\s*(goal|flow|feature)\\s+([A-Za-z_][\\w-]*)(?=\\s*\\{)",
+      "captures": {
+        "1": {
+          "name": "storage.type.nth"
+        },
+        "2": {
+          "name": "entity.name.function.nth"
+        }
+      }
+    },
+    "condition": {
+      "begin": "(?:(?<=^)|(?<=[;{}]))\\s*(if|using)\\s*(\\()",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.nth"
+        },
+        "2": {
+          "name": "punctuation.section.group.begin.nth"
+        }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.group.end.nth"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#parentheses"
+        },
+        {
+          "include": "#ref"
+        }
+      ]
+    },
+    "parentheses": {
+      "begin": "\\(",
+      "end": "\\)",
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#parentheses"
+        }
+      ]
+    },
+    "block": {
+      "name": "keyword.control.nth",
+      "match": "(?:(?<=^)|(?<=[;{}]))\\s*(?:else|select)\\b(?=\\s*\\{)"
+    },
+    "import": {
+      "begin": "^\\s*#include\\b",
+      "beginCaptures": {
+        "0": {
+          "name": "keyword.control.import.nth"
+        }
+      },
+      "end": "$",
+      "patterns": [
+        {
+          "include": "#string"
+        }
+      ]
+    },
+    "punctuation": {
+      "name": "punctuation.section.nth",
+      "match": "[{};]"
+    },
+    "prose": {
+      "begin": "(?=[^\\s{};])",
+      "end": ";|(?=\\})",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.terminator.nth"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#escape"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#parentheses"
+        },
+        {
+          "include": "#ref"
+        },
+        {
+          "include": "#operators"
+        }
+      ]
+    }
+  }
+}

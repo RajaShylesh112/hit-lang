@@ -1,0 +1,60 @@
+{
+  "name": "nth-language",
+  "displayName": "NTH Language",
+  "description": "NTH intent language syntax, compiler diagnostics and knowledge-kit completion",
+  "publisher": "nth-lang",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:nth"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "nth",
+        "aliases": [
+          "NTH",
+          "nth"
+        ],
+        "extensions": [
+          ".nth"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "nth",
+        "scopeName": "source.nth",
+        "path": "./syntaxes/nth.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "nth",
+        "path": "./snippets/nth.json"
+      }
+    ]
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RajaShylesh112/nth-lang"
+  },
+  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme"
+}

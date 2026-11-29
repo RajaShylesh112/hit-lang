@@ -1,0 +1,7 @@
+#include "../act/main.nth"
+#include "../../kit/how.csv"
+#include "../../kit/hardware.xml"
+
+make hardware() {
+    Use a 132 by 68 by 13.2 mm Core, plus a 2.0 mm local rear camera bump. A 5.2 inch 2:1 OLED faces forward; a 3800 mAh nominal 3.85 V cell occupies the central rear region. Use a Snapdragon 8 Elite reference platform, 12 GB RAM, 256 GB UFS storage, 5G, Wi-Fi, Bluetooth and NFC. The top carries a 50 MP Sony LYTIA 700 class rear camera and 8 MP fixed-focus front camera. Put USB-C, speaker and haptics in the bottom region. A 48 by 28 by 14 mm detachable Pin contains an ESP32-S3 class controller, OV2640 class 2 MP JPEG camera, a 180 mAh cell, tactile capture and a mechanical privacy shutter. A rear external charging dock uses keyed magnets and protected pogo contacts; the Pin is not needed for emergency access. Component locations, thickness allowances and interfaces are in the mechanical document. All dimensions are unverified targets, not production CAD.
+}

@@ -1,0 +1,79 @@
+name: Publish NTH
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Registry to publish to (rerun the other target if one fails)
+        required: true
+        type: choice
+        options: [npm, marketplace]
+      version:
+        description: Exact version to release
+        required: true
+        default: '0.1.0'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: nth-publication-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/release-check.cjs
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+      - run: npm run build
+      - run: npm test
+      - run: npm pack
+      - run: node scripts/install-smoke.cjs
+      - run: npm install --no-save --package-lock=false @vscode/test-electron
+      - run: xvfb-run -a node extensions/vscode/test/run.cjs
+      - run: npm run pack:extension
+      - run: mkdir release && cp *.tgz extensions/vscode/*.vsix release/ && cd release && sha256sum *.tgz *.vsix > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-packages
+          path: release/
+          if-no-files-found: error
+  publish-npm:
+    if: inputs.target == 'npm'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-packages
+          path: release
+      - working-directory: release
+        run: sha256sum -c SHA256SUMS && npm publish ./*.tgz --access public --ignore-scripts
+  publish-marketplace:
+    if: inputs.target == 'marketplace'
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: marketplace-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-packages
+          path: release
+      - working-directory: release
+        run: sha256sum -c SHA256SUMS && npx --yes @vscode/vsce publish --oidc --packagePath ./*.vsix

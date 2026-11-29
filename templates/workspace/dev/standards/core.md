@@ -1,0 +1,2 @@
+# Engineering standards
+Respect existing project conventions and tests. Apply KISS, DRY, YAGNI, separation of concerns and relevant SOLID principles. Validate inputs and permissions; protect secrets and private data. Use existing accessibility, lint, type, test and build tools. Do not change architecture, dependencies or product behavior without authority. Explicitly report unavailable checks. Human-approved constraints take precedence over optional conventions; conflicts must be surfaced. Routine mechanical choices can be delegated by the owner, never material choices.

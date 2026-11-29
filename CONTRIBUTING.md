@@ -1,0 +1,2 @@
+# Contributing
+The current grammar is experimental. Keep syntax small; new constructs need a motivating example, semantics, grammar change, formatter behavior and conformance tests. Keep structural validation deterministic; never present AI guesses as approvals or proof. Run `npm run build` and `npm test`, test installation with `npm pack && node scripts/install-smoke.cjs`, and run the real VS Code host tests where available. Changes to shared compiler sources must be reflected in the extension build. No public release until name and licence are confirmed.

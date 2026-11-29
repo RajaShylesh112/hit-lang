@@ -1,0 +1,45 @@
+{
+  "name": "@nth-lang/compiler",
+  "version": "0.1.0",
+  "description": "NTH human-directed intent language: deterministic front end and Codex development workflows",
+  "license": "MIT",
+  "main": "src/index.js",
+  "bin": {
+    "nth": "bin/nth.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "standard",
+    "templates",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/language.test.js tests/project.test.js tests/extension.test.js",
+    "build": "node scripts/build.cjs",
+    "pack:extension": "node scripts/build.cjs && cd extensions/vscode && npx --yes @vscode/vsce package --no-dependencies",
+    "prepack": "node scripts/build.cjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "intent-driven-development",
+    "compiler",
+    "language",
+    "codex",
+    "nth"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RajaShylesh112/nth-lang"
+  },
+  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme"
+}

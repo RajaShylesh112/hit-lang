@@ -42,14 +42,14 @@ function options(args) {
   return { project, selected, tools };
 }
 
-function vscode(args, { quiet = false, file } = {}) {
-  const stdio = quiet ? 'ignore' : 'inherit';
+function vscode(args, { quiet = false, file, capture = false } = {}) {
+  const stdio = capture ? 'pipe' : quiet ? 'ignore' : 'inherit';
   if (windows) {
-    const command = file ? 'code --install-extension "%NTH_SETUP_VSIX%" --force' : 'code --version';
-    return spawnSync(command, { shell: process.env.ComSpec || 'cmd.exe', stdio,
+    const command = file ? 'code --install-extension "%NTH_SETUP_VSIX%" --force' : ['code', ...args].join(' ');
+    return spawnSync(command, { shell: process.env.ComSpec || 'cmd.exe', stdio, encoding: 'utf8',
       env: { ...process.env, ...(file ? { NTH_SETUP_VSIX: file } : {}) } });
   }
-  return spawnSync('code', args, { stdio });
+  return spawnSync('code', args, { stdio, encoding: 'utf8' });
 }
 
 function download(name, destination) {
@@ -76,6 +76,44 @@ function installExtension() {
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
+}
+
+function uninstall(args) {
+  if (args.length !== 1 || args[0] !== '--yes') throw Error('Run nth uninstall --yes to permanently remove NTH tools and editor entries.');
+  const removed = resetSkills(process.cwd(), os.homedir(), { permanent: true });
+  for (const file of removed) console.log('Removed  ' + file);
+
+  let failed = false;
+  if (vscode(['--version'], { quiet: true }).status === 0) {
+    const list = vscode(['--list-extensions'], { quiet: true, capture: true });
+    if (list.status !== 0) {
+      console.error('Could not list VS Code extensions. Check for NTH Language in the Extensions panel.');
+      failed = true;
+    } else if (list.stdout.toLowerCase().split(/\r?\n/).includes('nth-lang.nth-language')) {
+      failed = vscode(['--uninstall-extension', 'nth-lang.nth-language']).status !== 0;
+    }
+  } else {
+    console.log('VS Code CLI unavailable. If you installed NTH Language, remove it in VS Code’s Extensions panel.');
+  }
+
+  if (windows && process.env.LOCALAPPDATA) {
+    const base = path.join(process.env.LOCALAPPDATA, 'NTH');
+    if (fs.lstatSync(base, { throwIfNoEntry: false })?.isDirectory()) {
+      for (const name of ['workflow-0.1.0', 'nth-intent', 'wizard-0.1.0']) {
+        fs.rmSync(path.join(base, name), { recursive: true, force: true });
+      }
+    }
+  }
+
+  const npm = spawnSync(windows ? 'npm.cmd uninstall -g nth-intent nth @nth-lang/compiler' : 'npm',
+    windows ? [] : ['uninstall', '-g', 'nth-intent', 'nth', '@nth-lang/compiler'],
+    { shell: windows, stdio: 'inherit' });
+  if (npm.error || npm.status !== 0) {
+    console.error('Global npm uninstall failed.');
+    failed = true;
+  }
+  console.log('Project files are preserved. Start a fresh editor session to refresh its command menu.');
+  return failed ? 1 : 0;
 }
 
 function banner(title) {
@@ -110,9 +148,9 @@ async function setup(args, check) {
       return 0;
     }
     if (!tools && terminal) {
-      console.log('  Editors    ' + Object.keys(targets).join(', ') + ', all');
-      const choice = (await terminal.question('Editors (comma-separated, Enter for existing settings or shared skills): ')).trim();
-      if (choice) tools = selectTools(choice);
+      console.log('  01  Editor integrations\n      ' + Object.keys(targets).join(' · '));
+      const choice = (await terminal.question('Editors (comma-separated, Enter for all): ')).trim();
+      tools = selectTools(choice || 'all');
     }
     const detected = !selected.has('--compiler-only') && vscode(['--version'], { quiet: true }).status === 0;
     addExtension = selected.has('--vscode') || detected;
@@ -131,18 +169,20 @@ async function setup(args, check) {
   }
 
   const manifest = path.join(root, 'nth', 'dev', 'install.json');
+  console.log('  02  Project and skills');
   for (const [action, file] of install(root, { update: fs.existsSync(manifest), tools })) {
     if (action !== 'unchanged') console.log(`${action.padEnd(10)} ${file}`);
   }
   const installedTools = JSON.parse(fs.readFileSync(manifest, 'utf8')).tools;
   console.log('Editor integrations: ' + installedTools.join(', '));
   if (installedTools.some(tool => targets[tool][1])) {
-    console.log('Start a new editor chat and type /nth-start. Available commands: ' +
+    console.log('In a new editor chat, use: ' +
       workflows.map(([name]) => '/nth-' + name).join(', '));
   }
   if (addExtension) {
     try {
       if (vscode(['--version'], { quiet: true }).status !== 0) throw Error('The VS Code code command is unavailable.');
+      console.log('  03  VS Code language support');
       installExtension();
       console.log('VS Code extension installed.');
     } catch (error) {
@@ -155,4 +195,4 @@ async function setup(args, check) {
   return check(root);
 }
 
-module.exports = { setup };
+module.exports = { setup, uninstall };

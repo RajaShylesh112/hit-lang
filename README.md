@@ -34,38 +34,29 @@ Every invention starts in an imaginary n-dimensional space of possibilities. A d
 
 ## Quick start
 
-### Windows · Antigravity
+### Windows · Command Prompt
 
-Install Node.js 20 or newer. Open **Command Prompt** in the project folder you will open in Antigravity. Run each line separately and wait for it to finish before running the next.
+Install Node.js 20 or newer, then run this single line from your project folder.
 
 ```cmd
-npm.cmd install --prefix "%LOCALAPPDATA%\NTH\workflow-0.1.0" --no-save --no-audit --no-fund "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-workflow/nth-intent-0.1.0.tgz"
-"%LOCALAPPDATA%\NTH\workflow-0.1.0\node_modules\.bin\nth.cmd" setup --yes --compiler-only --tools antigravity
-for %N in (start diff sync) do @if exist ".agent\workflows\nth-%N.md" del /q ".agent\workflows\nth-%N.md"
-dir /b ".agent\workflows\nth-*.md"
+npm.cmd install --prefix "%LOCALAPPDATA%\NTH\wizard-0.1.0" --no-save --no-audit --no-fund "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-intent-0.1.0.tgz" && "%LOCALAPPDATA%\NTH\wizard-0.1.0\node_modules\.bin\nth.cmd" setup
 ```
 
-The download installs the compiler. Setup creates `nth/plan/main.nth`, project templates, and the Antigravity integration. The third line permanently removes the three extra shortcuts shipped by this release. On a clean project the last line lists **build, kit, new, plan, and test**. If an older install still adds entries, use [Uninstall on Windows](#uninstall-on-windows), then run setup again.
+The wizard asks which editor integrations to install. Press Enter to enable all supported targets. It initializes the project, installs the five chat workflows in supported editors, and offers to install the matching NTH Language extension when the VS Code `code` command is available. The VSIX adds syntax highlighting, completion, and diagnostics in VS Code. The Antigravity integration installs skills and workflows.
 
-Reopen the same project folder in Antigravity and start a fresh chat. Use `/nth-kit` to research a domain or `/nth-new` to scaffold intent. Once your intent is ready, use `/nth-plan`, approve the plan, then use `/nth-build` and `/nth-test`.
+Open `nth/plan/main.nth` in your project. Start a new editor chat and use `/nth-kit`, `/nth-new`, `/nth-plan`, `/nth-build`, or `/nth-test`. To run the terminal compiler in this Command Prompt, add its directory to PATH:
 
-### Other editors
-
-Replace `antigravity` with `codex`, `cursor`, `claude`, `github-copilot`, or `agents`. Omit the Antigravity-specific `for` and `dir` lines. For VS Code with Copilot and NTH syntax highlighting, use `--vscode --tools github-copilot` in place of `--compiler-only --tools antigravity` and make sure `code` is on PATH. Run `nth setup` without flags for the interactive wizard.
-
-**macOS or Linux** · Run these from your project in a POSIX shell:
-
-```sh
-npm install --prefix "$HOME/.local/share/nth/workflow-0.1.0" --no-save --no-audit --no-fund "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-workflow/nth-intent-0.1.0.tgz"
-export PATH="$HOME/.local/share/nth/workflow-0.1.0/node_modules/.bin:$PATH"
-nth setup
+```cmd
+set "PATH=%LOCALAPPDATA%\NTH\wizard-0.1.0\node_modules\.bin;%PATH%"
 ```
 
-Open the same project folder in your editor and start a fresh chat. If the editor's terminal cannot find `nth`, add the same PATH entry in that terminal or launch the editor from the terminal you configured. [Release downloads](https://github.com/RajaShylesh112/nth-lang/releases/tag/v0.1.0-workflow)
+### macOS or Linux
+
+Run `npm install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-intent-0.1.0.tgz` and then `nth setup` from your project folder.
 
 ### Optional editor highlighting
 
-For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`. If the language indicator shows Plain Text or another language, click it and choose **NTH**. Syntax highlighting also works in Restricted Mode. From any terminal, run `nth check --tokens nth/plan/main.nth` to see the keywords and symbols the parser detects. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-workflow/nth-language-0.1.0.vsix)
+For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`. If the language indicator shows Plain Text or another language, click it and choose **NTH**. Syntax highlighting also works in Restricted Mode. From any terminal, run `nth check --tokens nth/plan/main.nth` to see the keywords and symbols the parser detects. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-language-0.1.0.vsix)
 
 ## Hello, intention.
 
@@ -151,66 +142,27 @@ Write intent in `plan/`. Review proposals, implementation tasks, and verificatio
 
 ## The toolchain
 
-Run `/nth-start` in Antigravity, Cursor, Claude Code, or Copilot chat in VS Code. In Codex, invoke the corresponding `$nth-*` skill. These are editor chat actions. Use `nth check`, `nth fmt`, and `nth status` in the terminal.
+Use the slash commands below in Antigravity, Cursor, Claude Code, or Copilot chat in VS Code. In Codex, invoke the corresponding `$nth-*` skill. These are editor chat actions. Use `nth check`, `nth fmt`, and `nth status` in the terminal.
 
 | Chat command | Codex skill | What happens |
 | --- | --- | --- |
-| `/nth-start` | `$nth-intent` | Read the starter goal and check the workspace |
 | `/nth-kit` | `$nth-kit` | Give the agent a domain and ask for a CSV or XML knowledge kit |
 | `/nth-new` | `$nth-intent` | Scaffold a goal, flow, or feature you name |
 | `/nth-plan` | `$nth-compile` | Draft proposal, specs, design, and tasks for your review |
 | `/nth-build` | `$nth-apply` | Implement the named change after explicit approval |
-| `/nth-diff` | `$nth-verify` | Compare the implementation diff with intent |
 | `/nth-test` | `$nth-verify` | Run project checks and record evidence |
-| `/nth-sync` | `$nth-verify` | Check drift and archive after you explicitly accept the change |
 
-For a first run, start with `/nth-start`, edit `nth/plan/main.nth`, then use `/nth-plan`. Use `/nth-kit` when you want to research options and `/nth-new` when you want to split out a goal, flow, or feature. Review and approve the plan before building. Check the diff and test evidence before accepting the change. [Agent workflow](docs/workflow.md)
+For a first run, edit `nth/plan/main.nth`, then use `/nth-plan`. Use `/nth-kit` when you want to research options and `/nth-new` when you want to split out a goal, flow, or feature. Review and approve the plan before building. Check the diff and test evidence before accepting the change. [Agent workflow](docs/workflow.md)
 
 ### Uninstall on Windows
 
-Close your editors. Open **PowerShell** in a project that used NTH. The first block permanently removes NTH tools, editor entries, and previous NTH backups in that project and your Windows profile.
+Close your editors. In **Command Prompt**, run this single line from the project where you installed NTH. It also works after you have removed the CLI.
 
-```powershell
-npm.cmd uninstall -g nth-intent nth @nth-lang/compiler
-if (Get-Command code -ErrorAction SilentlyContinue) {
-    if ((code --list-extensions) -contains 'nth-lang.nth-language') {
-        code --uninstall-extension nth-lang.nth-language
-    }
-}
-
-$folders = @(
-    '.agents/skills', '.agent/skills', '.claude/skills', '.cursor/skills',
-    '.github/skills', '.copilot/skills', '.agents/plugins/nth/skills',
-    '.agent/workflows', '.agents/workflows', '.github/prompts',
-    '.claude/commands', '.cursor/commands',
-    '.gemini/config/skills', '.gemini/antigravity/skills',
-    '.gemini/config/workflows', '.gemini/antigravity/global_workflows',
-    '.gemini/config/plugins/nth/skills'
-)
-foreach ($root in @((Get-Location).Path, $HOME) | Select-Object -Unique) {
-    foreach ($relative in $folders) {
-        $folder = Join-Path $root $relative
-        if (Test-Path -LiteralPath $folder -PathType Container) {
-            Get-ChildItem -LiteralPath $folder -Filter 'nth-*' -Force |
-                Where-Object { $_.Name -match '^nth-[\w-]+(?:\.prompt)?(?:\.md)?$' } |
-                Remove-Item -Recurse -Force
-        }
-    }
-    foreach ($relative in @('.claude/commands/nth', '.agents/plugins/nth', '.gemini/config/plugins/nth', '.nth-skill-backups')) {
-        $item = Join-Path $root $relative
-        if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item -Recurse -Force }
-    }
-}
-foreach ($relative in @('workflow-0.1.0', 'nth-intent')) {
-    $item = Join-Path $env:LOCALAPPDATA "NTH/$relative"
-    if (Test-Path -LiteralPath $item) { Remove-Item -LiteralPath $item -Recurse -Force }
-}
-where.exe nth
+```cmd
+npm.cmd exec --yes --package="https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-intent-0.1.0.tgz" -- nth uninstall --yes
 ```
 
-If `where.exe nth` still lists a launcher, check the listed path before deleting it. If `code` is unavailable, uninstall **NTH Language** from the VS Code Extensions panel. Repeat the project cleanup from any other project where you used NTH.
-
-For a full project purge, delete the generated `nth/` folder inside each project. It contains your intent, kits, and change history. Remove the NTH section between the `NTH:BEGIN` and `NTH:END` marker comments in `AGENTS.md`. Delete any NTH installers, tarballs, VSIX files, or source checkouts you saved separately.
+This permanently deletes NTH skills and commands from supported locations in this project and your user profile, removes old NTH backups and known isolated installations, and uninstalls the npm packages and VS Code extension. Your project and `.nth` files are preserved. Start a fresh editor session to refresh its menu.
 
 ## Standing on the shoulders of giants
 

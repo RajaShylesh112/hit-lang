@@ -13,6 +13,20 @@ function install(root,{update=false,tools}={}){root=fs.realpathSync(root);const 
     for(const p of files(path.join(base,'skills')))entries.push({src:p,target:path.join(folder,relative(path.join(base,'skills'),p))});
   }
   for(const tool of tools)entries.push(...commandsFor(tool));
+  if(update){
+    for(const [,folder,suffix] of Object.values(targets)){
+      if(!folder)continue;
+      for(const name of ['start','diff','sync']){
+        const key=folder+'/nth-'+name+suffix;
+        if(!old.files[key])continue;
+        const target=path.join(root,key);safePath(root,target);
+        if(!fs.existsSync(target))delete next[key];
+        else if(fs.statSync(target).isFile()&&hash(fs.readFileSync(target))===old.files[key]){
+          fs.unlinkSync(target);delete next[key];changes.push(['retired',key]);
+        }
+      }
+    }
+  }
   for(const {src,target,data:generated} of entries){const p=path.join(root,target),key=target.split(path.sep).join('/');safePath(root,p);const data=generated||fs.readFileSync(src);if(fs.existsSync(p)){const current=hash(fs.readFileSync(p));if(current===hash(data)){if(old.files[key]===current)next[key]=current;changes.push(['unchanged',key]);continue;}if(!update||old.files[key]!==current||key.startsWith('nth/plan/')||['nth/dev/config.yaml','nth/dev/context.md'].includes(key)){changes.push(['preserved',key]);continue;}}
     fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,data);next[key]=hash(data);changes.push(['installed',key]);}
   const agents=path.join(root,'AGENTS.md');safePath(root,agents);const original=fs.existsSync(agents)?fs.readFileSync(agents,'utf8'):'';

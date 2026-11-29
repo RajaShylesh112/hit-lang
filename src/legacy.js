@@ -59,7 +59,7 @@ function pruneLegacy(root, home = os.homedir()) {
   return changes;
 }
 
-function resetSkills(root, home = os.homedir()) {
+function resetSkills(root, home = os.homedir(), { permanent = false } = {}) {
   const session = require('node:crypto').randomUUID();
   const moved = [];
   const seen = new Set();
@@ -81,12 +81,18 @@ function resetSkills(root, home = os.homedir()) {
         const match = skillFolders ? /^nth-[\w-]+$/i : namespaced ? /^[\w-]+\.md$/i : /^nth-[\w-]+(?:\.prompt)?\.md$/i;
         if (!match.test(entry.name)) continue;
         if (skillFolders ? !(entry.isDirectory() || entry.isSymbolicLink()) : !(entry.isFile() || entry.isSymbolicLink())) continue;
+        const target = path.join(folder, entry.name);
+        if (permanent) {
+          fs.rmSync(target, { recursive: true, force: true });
+          moved.push(target);
+          continue;
+        }
         const backupRoot = path.join(base, '.nth-skill-backups');
         fs.mkdirSync(backupRoot, { recursive: true });
         if (!fs.lstatSync(backupRoot).isDirectory()) throw Error('Backup path must be a local directory: ' + backupRoot);
         const backup = path.join(backupRoot, session, label, relative, entry.name);
         fs.mkdirSync(path.dirname(backup), { recursive: true });
-        fs.renameSync(path.join(folder, entry.name), backup);
+        fs.renameSync(target, backup);
         moved.push(backup);
       }
     }
@@ -95,6 +101,14 @@ function resetSkills(root, home = os.homedir()) {
   collect(home, userSkills, true, 'profile');
   collect(root, workflowFolders, false, 'project');
   collect(home, workflowFolders, false, 'profile');
+  if (permanent) {
+    for (const base of new Set([root, home])) {
+      const backup = path.join(base, '.nth-skill-backups');
+      if (!fs.lstatSync(backup, { throwIfNoEntry: false })) continue;
+      fs.rmSync(backup, { recursive: true, force: true });
+      moved.push(backup);
+    }
+  }
   return moved;
 }
 

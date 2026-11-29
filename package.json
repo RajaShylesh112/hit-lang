@@ -1,6 +1,6 @@
 {
   "name": "@nth-lang/compiler",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "NTH human-directed intent language: deterministic front end and Codex development workflows",
   "license": "MIT",
   "main": "src/index.js",
@@ -25,7 +25,8 @@
     "test": "node --test tests/language.test.js tests/project.test.js tests/extension.test.js",
     "build": "node scripts/build.cjs",
     "pack:extension": "node scripts/build.cjs && cd extensions/vscode && npx --yes @vscode/vsce package --no-dependencies",
-    "prepack": "node scripts/build.cjs"
+    "prepack": "node scripts/build.cjs",
+    "pack:intent": "node scripts/pack-intent.cjs"
   },
   "publishConfig": {
     "access": "public"

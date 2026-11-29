@@ -1,3 +1,7 @@
+# 0.1.4
+- Added an interactive setup command to the compiler and optional verified VSIX installation.
+- Added an npm build for the existing nth-intent distribution.
+
 # 0.1.3
 - Added opt-in cleanup of unchanged legacy skills and slash commands.
 - Enabled parser-backed highlighting in VS Code Restricted Mode and added a terminal token check.

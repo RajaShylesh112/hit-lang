@@ -17,3 +17,18 @@ test('XML topic content, entities, CDATA and no DTD',()=>{const x=parseXML('<?xm
 test('source locations are deterministic',()=>{const r=ok('goal a { must: X; }');const m=r.ast.items[0].items[0];a.equal(m.textStart,15);a.equal(m.text,'X');});
 
 test('formatter keeps CRLF in Windows workspaces',()=>{const source='goal main {\r\n    Plan a note;\r\n}\r\n';a.equal(format(source).text,source);});
+
+test('semantic highlighting recognizes all contextual keywords and syntax',()=>{
+  const {highlightTokens}=require('../src');
+  const programs=[
+    'goal main { Explain why people must act; }',
+    'flow save { Open -> Save; }',
+    '#include "kits/world.csv"\nfeature search\n{\nwhy\n: Use local options;\nmust: Search locally;\nexpect: Fast results;\nprefer: Short labels;\nusing\n(Spotlight) { Copy the flow; }\nif\n(Offline) { Search locally; } else { Search online; }\nselect\n{ Fast; Exact; }\nReadability > Speed;\nUse @world.search.local;\n// note\nSay "must: fake -> @ignored";\n}'
+  ];
+  const items=programs.flatMap(source=>highlightTokens(source).map(t=>[source.slice(t.start,t.end),t.type]));
+  a.deepEqual(new Set(items.filter(([,type])=>type==='keyword').map(([text])=>text)),new Set(KEYWORDS));
+  for(const token of [['#include','macro'],['@world.search.local','enumMember'],['->','operator'],['>','operator'],['{','nthPunctuation'],['// note','comment'],['"must: fake -> @ignored"','string']]){
+    a.ok(items.some(item=>JSON.stringify(item)===JSON.stringify(token)),String(token));
+  }
+  a.equal(items.filter(([text,type])=>text==='must'&&type==='keyword').length,1);
+});

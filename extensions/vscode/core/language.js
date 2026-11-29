@@ -32,14 +32,14 @@ class Scanner {
     return this.take('text',raw);
   }
 }
-function structuralExpression(text){
+function structuralExpression(text, onOperator){
   let quote=false,depth=0,parts=[],ops=[],start=0;
   for(let i=0;i<text.length;i++){
     const c=text[i];if(c==='\\'){i++;continue;}if(c==='"'){quote=!quote;continue;}if(quote)continue;
     if(c==='('){depth++;continue;}if(c===')'){depth--;continue;}if(depth)continue;
     const op=text.startsWith('->',i)?'->':c==='>'?'>':null;
     if(op && i>0 && /\s/u.test(text[i-1]) && /\s/u.test(text[i+op.length]||'')){
-      parts.push(text.slice(start,i).trim());ops.push(op);i+=op.length-1;start=i+1;
+      onOperator?.(i,op.length);parts.push(text.slice(start,i).trim());ops.push(op);i+=op.length-1;start=i+1;
     }
   }
   if(!ops.length)return null;parts.push(text.slice(start).trim());
@@ -107,4 +107,27 @@ function format(source){const parsed=parse(source);if(parsed.diagnostics.length)
   write(parsed.ast.items,0);return {text:lines.join(eol)+eol,diagnostics:[]};
 }
 function position(source,offset){const before=source.slice(0,offset),lines=before.split(/\r\n|\n|\r/);return {line:lines.length-1,character:lines.at(-1).length};}
-module.exports={TYPES,MODIFIERS,KEYWORDS,Scanner,parse,format,walk,references,position,structuralExpression};
+// Semantic highlighting shares the parser's contextual keyword and operator rules.
+function highlightTokens(source) {
+  const {ast,tokens}=parse(source);
+  const kinds={keyword:'keyword',directive:'macro',identifier:'type',punctuation:'nthPunctuation',comment:'comment',string:'string'};
+  const result=[];
+  const add=(start,end,type)=>result.push({start,end,type});
+  for(const token of tokens){
+    if(kinds[token.kind]) add(token.start,token.end,kinds[token.kind]);
+    if(token.kind==='text'){
+      for(const literal of token.value.matchAll(/"(?:\\[\s\S]|[^"\\])*"|\\[\s\S]/g)){
+        const start=token.start+literal.index;
+        add(start,start+literal[0].length,literal[0][0]==='"'?'string':'nthEscape');
+      }
+      for(const ref of references(token.value,token.start)) add(ref.start,ref.end,'enumMember');
+    }
+  }
+  walk(ast.items,node=>{
+    if(node.kind==='plain'&&node.expression){
+      structuralExpression(node.text,(offset,length)=>add(node.textStart+offset,node.textStart+offset+length,'operator'));
+    }
+  });
+  return result.sort((a,b)=>a.start-b.start);
+}
+module.exports={TYPES,MODIFIERS,KEYWORDS,Scanner,parse,format,walk,references,position,structuralExpression,highlightTokens};

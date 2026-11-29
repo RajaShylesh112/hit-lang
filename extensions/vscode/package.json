@@ -3,7 +3,7 @@
   "displayName": "NTH Language",
   "description": "NTH intent language syntax, compiler diagnostics and knowledge-kit completion",
   "publisher": "nth-lang",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "engines": {
     "vscode": "^1.95.0"
@@ -49,6 +49,40 @@
       {
         "language": "nth",
         "path": "./snippets/nth.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[nth]": {
+        "editor.semanticHighlighting.enabled": true
+      }
+    },
+    "semanticTokenTypes": [
+      {
+        "id": "nthPunctuation",
+        "description": "NTH braces, parentheses, and statement separators"
+      },
+      {
+        "id": "nthEscape",
+        "description": "Escaped NTH prose syntax"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "nth",
+        "scopes": {
+          "nthPunctuation": [
+            "punctuation.section.nth"
+          ],
+          "nthEscape": [
+            "constant.character.escape.nth"
+          ],
+          "enumMember": [
+            "constant.other.reference.nth"
+          ],
+          "macro": [
+            "keyword.control.import.nth"
+          ]
+        }
       }
     ]
   },

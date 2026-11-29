@@ -1,90 +1,169 @@
-# NTH Language
+<div align="center">
 
-NTH is an intent language. In `.nth` files, you describe what software should do, which constraints it must respect, and how to recognize a successful result. The CLI parses that intent, validates its structure and references, and gives your coding agent structured context. Your application code still runs in its own language.
+<pre>
+███╗   ██╗████████╗██╗  ██╗
+████╗  ██║╚══██╔══╝██║  ██║
+██╔██╗ ██║   ██║   ███████║
+██║╚██╗██║   ██║   ██╔══██║
+██║ ╚████║   ██║   ██║  ██║
+╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝
+</pre>
 
-## Project home
+<h1>N-Dimensional Thought Harness</h1>
 
-This is the primary repository for NTH Language, its compiler, and its VS Code extension. Open issues and pull requests here. The earlier NTH CLI and agent integration experiments are preserved on the [archive branch](https://github.com/RajaShylesh112/nth-lang/tree/archive/nth). Their original downloads are listed under legacy tags in [Releases](https://github.com/RajaShylesh112/nth-lang/releases).
+<strong>A programming language for things that don't exist yet.</strong>
 
-## Install v0.1.0
+<p><a href="#quick-start">Quick start</a> · <a href="standard/language.md">Language reference</a> · <a href="https://github.com/RajaShylesh112/nth-lang/releases/latest">Latest release</a></p>
 
-Requires Node.js 20 or later. Install the compiler from the public GitHub release. On Windows, use the same commands with `npm.cmd` and `nth.cmd`. The npm registry and VS Code Marketplace listings are pending. [Release assets](https://github.com/RajaShylesh112/nth-lang/releases/tag/v0.1.0)
+</div>
 
-```sh
-npm install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-lang-compiler-0.1.0.tgz
-nth --version
+## What is NTH?
+
+Prompts are too vague. Specs can be tedious. AI is increasingly good at building things, and deciding what to build should still be human.
+
+NTH (pronounced *enth*) is an experimental language and framework for **Intent-Driven Development (IDD)**. Write the outcome you want, the choices you’ve made, and the evidence that would tell you it worked. Your coding agent can use that intent to propose a change and implement it in your project’s application language.
+
+```text
+    PROMPTS              NTH               SPECS
+       │                  │                   │
+       ●──────────────────●───────────────────●
+    Too vague      Structured freedom     Too tedious
 ```
 
-If npm reports that `nth.cmd` already exists, uninstall the earlier NTH CLI packages first, then rerun the install command above. This affects the global CLI only.
+Every invention starts in an imaginary n-dimensional space of possibilities. A decision rules some out and reveals others. Is that actual mathematics? No. Does it sound cool? Yes.
+
+## Quick start
+
+**Windows Command Prompt** · Node.js 20+ and VS Code’s `code` command on PATH. Open Command Prompt **in the project folder you want to initialize**, then paste this entire line.
 
 ```cmd
-npm.cmd uninstall -g nth-intent nth
+npm.cmd install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-lang-compiler-0.1.0.tgz && curl.exe -fL "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix" -o "%TEMP%\nth-language-0.1.0.vsix" && code --install-extension "%TEMP%\nth-language-0.1.0.vsix" && nth.cmd init && nth.cmd check && code .
 ```
 
-For VS Code, download **nth-language-0.1.0.vsix** and choose **Extensions → Install from VSIX…**. The extension adds syntax highlighting, diagnostics, formatting, kit completion, hover help, and go-to-definition. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix)
+This installs the **compiler**, installs the **VS Code extension directly from GitHub**, initializes the **workspace and five agent skills**, checks the starter intent, and opens your project. The VS Code extension and compiler are available as release downloads. [Release assets](https://github.com/RajaShylesh112/nth-lang/releases/tag/v0.1.0)
 
-## Write your first NTH project
+If an older NTH installation blocks the command with `EEXIST` on `nth.cmd`, run `npm.cmd uninstall -g nth-intent nth` on its own line, then retry. If `code` is unavailable, download the VSIX and use **Extensions → ⋯ → Install from VSIX…** in VS Code, then run `nth.cmd init` and `nth.cmd check` in your project. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix)
 
-Open a terminal in the project where you want to work. Run:
+### Use any editor
 
-```sh
-nth init
-```
+With the compiler installed, edit `.nth` files in any text editor and run `nth check`, `nth fmt --check`, and `nth status` from the terminal. The VSIX adds NTH highlighting, inline diagnostics, formatting, kit completion, hover help, and go-to-definition. The CLI and agent workflow work independently of it.
 
-Start with the outcome in `nth/plan/main.nth`:
+On macOS or Linux, use `npm install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-lang-compiler-0.1.0.tgz`, then run `nth init` and `nth check` in your project. You can install the same VSIX through the VS Code UI.
+
+## Hello, intention.
+
+Open `nth/plan/main.nth` and start with an outcome.
 
 ```nth
 goal main {
-    Help people keep track of articles they want to read;
-    why: Bookmarks are easy to lose across tabs;
+    Make saved articles easy to find;
+
+    why: Bookmarks get lost across tabs;
+
     must: Keep saved titles on the local device;
+
     expect: A saved title is still listed after reopening the app;
 }
 ```
 
-When you need more detail, describe the interaction in `nth/plan/save/main.nth`:
+Eleven keywords. Freestyle expressions. A formal grammar. Your brain is still a required dependency.
+
+Once you have a corresponding `flow find` in `nth/plan/find/main.nth`, you can add `nth/plan/find/search.nth`:
 
 ```nth
-flow save {
-    Enter a title -> Save it -> Show it in the list;
-    expect: A successful save shows the title immediately;
+feature search {
+    using (Spotlight) {
+        Adopt its instant search experience;
+    }
+
+    Speed > Customisability;
+
+    if (Internet is unavailable) {
+        Search locally;
+    }
+    else {
+        Include remote results;
+    }
+
+    expect: Results appear within 200 ms;
 }
 ```
 
-Put a specific behavior in `nth/plan/save/normalize.nth`:
+Use `nth check --context nth/plan/find/search.nth` to see that feature and its inherited context as JSON. The parser and structural validator are deterministic. Semantic compilation runs through your coding agent. [Language reference](standard/language.md) · [Formal grammar](standard/grammar.ebnf) · [Working notes example](examples/notes)
 
-```nth
-feature normalize {
-    Trim leading and trailing whitespace from the title;
-    must: Preserve whitespace inside the title;
-    prefer: Show a message when the title is empty;
-    expect: Saving a title padded with spaces shows the trimmed title;
-}
+## The idea
+
+```text
+  WHERE  ── Where is something missing?
+    │
+   WHAT  ── What should exist?          ◄──┐
+    │                                      │
+   HOW   ── How should it exist?       ◄─┐ │
+    │                                    │ │
+  BUILD                                  │ │
+    │                                    │ │
+  VERIFY ── What did we get wrong? ───────┴─┘
 ```
 
-Each statement ends with a semicolon. Use `must:` for requirements, `prefer:` for trade-offs, and `expect:` for observable results. An action's feature inherits the goal and flow context.
+CSV kits expose possibilities. XML kits explain them. You make the decisions.
 
-## Check and use the intent
+**Knowledge → Intention → Implementation → Reality.**
 
-```sh
-nth check
-nth fmt --check
-nth check --context nth/plan/save/normalize.nth
-nth status
+## The workspace
+
+```text
+nth/
+├── plan/
+│   ├── main.nth
+│   ├── kits/
+│   └── <action>/
+│       ├── main.nth
+│       └── <feature>.nth
+└── dev/
+    ├── blueprints/
+    ├── changes/
+    ├── compiler/
+    ├── standards/
+    ├── context.md
+    └── config.yaml
 ```
 
-`nth check` reports syntax, scope, import, and reference errors. `nth fmt --check` checks formatting and `nth fmt` applies it. `nth check --context` prints the parsed feature and relevant context as JSON. To parse a single file outside a workspace, use `nth check --ast path/to/file.nth`.
+Write intent in `plan/`. Review proposals, implementation tasks, and verification evidence in `dev/`. The two directories live alongside your existing application code.
 
-The CLI handles deterministic checks. Semantic compilation runs through your coding agent:
+## The toolchain
 
-1. Open the initialized project in Codex. Ask **“Use `$nth-compile` on `nth/plan/save/normalize.nth`.”**
-2. Review the proposal, design, and task list created under `nth/dev/changes/`. Approve the change before asking `$nth-apply` to implement it in the project's application language.
-3. Ask `$nth-verify` to check the implementation against your `must:` and `expect:` statements. Use `nth status` to review task progress and stale approvals.
+`nth init` installs these skills under `.agents/skills/` for Codex. Open a fresh Codex chat in the project to use them.
 
-Use `$nth-intent` when the goal or behavior is unclear. Use `$nth-kit` to explore options with CSV pickers and XML explanations. Declare the choices you make in the `.nth` source. The five skills are installed under `.agents/skills/`.
+| Skill | Purpose |
+| --- | --- |
+| `$nth-kit` | Research options and write CSV/XML knowledge kits |
+| `$nth-intent` | Turn an idea into goals, flows, and features |
+| `$nth-compile` | Draft a proposal, specs, design, and tasks from intent |
+| `$nth-apply` | Implement a change after you approve it |
+| `$nth-verify` | Check the implementation against your expectations |
 
-## Go further
+Start by asking Codex to **use `$nth-compile` on `nth/plan/main.nth`**. Review the change in `nth/dev/changes/` before applying it. For other editors or agents, the terminal checks still run and the skill instructions are available as Markdown. [Agent workflow](docs/workflow.md)
 
-Read the [language reference](standard/language.md) and [formal grammar](standard/grammar.ebnf) for `if`, `else`, `select`, `using`, priority, and kit references. The [notes example](examples/notes) shows imports and kit-backed choices. The [agent workflow](docs/workflow.md) explains approval, implementation, and verification.
+## Standing on the shoulders of giants
 
-For development, `npm run build` copies the shared compiler into the VS Code extension, `npm test` runs the automated suite, and `npm run pack:extension` builds the VSIX. See [Contributing](CONTRIBUTING.md) and the [release guide](docs/release.md).
+Inspired by [OpenSpec](https://github.com/Fission-AI/OpenSpec) and [Superpowers](https://github.com/obra/superpowers). The earlier NTH CLI experiments and downloads are preserved in this project’s history. [Archive branch](https://github.com/RajaShylesh112/nth-lang/tree/archive/nth) · [Legacy releases](https://github.com/RajaShylesh112/nth-lang/releases)
+
+## Contributing
+
+Break the parser. Challenge the philosophy. Build something weird.
+
+Run `npm run build` and `npm test` to check a source change. Use `npm run pack:extension` to build the VSIX. [Contributing](CONTRIBUTING.md) · [Release guide](docs/release.md)
+
+<div align="center">
+
+<pre>
+ ∞
+ │
+NTH
+ │
+ 1
+</pre>
+
+<strong>Think freely. Compile deliberately.</strong>
+
+</div>

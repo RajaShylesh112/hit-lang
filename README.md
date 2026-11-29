@@ -37,12 +37,19 @@ Every invention starts in an imaginary n-dimensional space of possibilities. A d
 **Windows Command Prompt** · Node.js 20+ and VS Code’s `code` command on PATH. Open Command Prompt **in the project folder you want to initialize**, then paste this entire line.
 
 ```cmd
-npm.cmd install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-lang-compiler-0.1.0.tgz && curl.exe -fL "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix" -o "%TEMP%\nth-language-0.1.0.vsix" && code --install-extension "%TEMP%\nth-language-0.1.0.vsix" && nth.cmd init && nth.cmd check && code .
+npm.cmd install --prefix "%LOCALAPPDATA%\NTH\v0.1.0" --no-save https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-lang-compiler-0.1.0.tgz && curl.exe -fL "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix" -o "%TEMP%\nth-language-0.1.0.vsix" && code --install-extension "%TEMP%\nth-language-0.1.0.vsix" && "%LOCALAPPDATA%\NTH\v0.1.0\node_modules\.bin\nth.cmd" init && "%LOCALAPPDATA%\NTH\v0.1.0\node_modules\.bin\nth.cmd" check && set "PATH=%LOCALAPPDATA%\NTH\v0.1.0\node_modules\.bin;%PATH%" && code .
 ```
 
 This installs the **compiler**, installs the **VS Code extension directly from GitHub**, initializes the **workspace and five agent skills**, checks the starter intent, and opens your project. The VS Code extension and compiler are available as release downloads. [Release assets](https://github.com/RajaShylesh112/nth-lang/releases/tag/v0.1.0)
 
-If an older NTH installation blocks the command with `EEXIST` on `nth.cmd`, run `npm.cmd uninstall -g nth-intent nth` on its own line, then retry. If `code` is unavailable, download the VSIX and use **Extensions → ⋯ → Install from VSIX…** in VS Code, then run `nth.cmd init` and `nth.cmd check` in your project. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix)
+The Windows command installs v0.1.0 under `%LOCALAPPDATA%\NTH\v0.1.0` and uses that copy directly. Existing global `nth.cmd` launchers stay in place. In a new Command Prompt, prepend the v0.1.0 directory to PATH before using the short `nth.cmd` command:
+
+```cmd
+set "PATH=%LOCALAPPDATA%\NTH\v0.1.0\node_modules\.bin;%PATH%"
+nth.cmd --version
+```
+
+If `code` is unavailable, install the downloaded VSIX from **Extensions → ⋯ → Install from VSIX…**. Then use the PATH commands above and run `nth.cmd init` and `nth.cmd check` in your project. If an already-running VS Code instance still uses an earlier CLI, close it and launch `code .` from the prepared Command Prompt. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0/nth-language-0.1.0.vsix)
 
 ### Use any editor
 

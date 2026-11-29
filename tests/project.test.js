@@ -90,3 +90,23 @@ test('skill reset moves both custom NTH workflows and old skills into backups', 
   a.equal(fs.readFileSync(other,'utf8'),'Unrelated');
   a.deepEqual(resetSkills(project,home),[]);
 });
+
+test('permanent cleanup removes the native Antigravity plugin and its registration', t => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nth-native-cleanup-'));
+  t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+  const home = path.join(temp, 'profile');
+  const root = path.join(temp, 'project');
+  const workspacePlugin = path.join(root, '.agents/plugins/nth');
+  const config = path.join(home, '.gemini/config');
+  const profilePlugin = path.join(config, 'plugins/nth');
+  for (const folder of [workspacePlugin, profilePlugin]) {
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'plugin.json'), '{"name":"nth"}');
+  }
+  const registration = path.join(config, 'import_manifest.json');
+  fs.writeFileSync(registration, JSON.stringify({ imports: [{ name: 'nth' }, { name: 'another-plugin' }] }));
+  require('../src/legacy').resetSkills(root, home, { permanent: true });
+  a.equal(fs.existsSync(workspacePlugin), false);
+  a.equal(fs.existsSync(profilePlugin), false);
+  a.deepEqual(JSON.parse(fs.readFileSync(registration, 'utf8')).imports, [{ name: 'another-plugin' }]);
+});

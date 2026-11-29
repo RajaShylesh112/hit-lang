@@ -79,9 +79,14 @@ function installExtension() {
 }
 
 function uninstall(args) {
-  if (args.length !== 1 || args[0] !== '--yes') throw Error('Run nth uninstall --yes to permanently remove NTH tools and editor entries.');
+  const skillsOnly = args.includes('--skills-only');
+  if (!args.includes('--yes') || args.length !== (skillsOnly ? 2 : 1)) {
+    throw Error('Usage: nth uninstall --yes [--skills-only]');
+  }
   const removed = resetSkills(process.cwd(), os.homedir(), { permanent: true });
   for (const file of removed) console.log('Removed  ' + file);
+  console.log(`Removed ${removed.length} NTH editor entries. Reopen your editor and start a new chat.`);
+  if (skillsOnly) return 0;
 
   let failed = false;
   if (vscode(['--version'], { quiet: true }).status === 0) {

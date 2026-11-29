@@ -102,11 +102,30 @@ function resetSkills(root, home = os.homedir(), { permanent = false } = {}) {
   collect(root, workflowFolders, false, 'project');
   collect(home, workflowFolders, false, 'profile');
   if (permanent) {
+    const pluginPaths = ['.agents/plugins/nth', '.gemini/config/plugins/nth', '.gemini/antigravity/plugins/nth'];
     for (const base of new Set([root, home])) {
-      const backup = path.join(base, '.nth-skill-backups');
-      if (!fs.lstatSync(backup, { throwIfNoEntry: false })) continue;
-      fs.rmSync(backup, { recursive: true, force: true });
-      moved.push(backup);
+      for (const relative of ['.nth-skill-backups', ...pluginPaths]) {
+        const parent = directory(base, path.posix.dirname(relative));
+        if (!parent) continue;
+        const target = path.join(parent, path.posix.basename(relative));
+        if (!fs.lstatSync(target, { throwIfNoEntry: false })) continue;
+        fs.rmSync(target, { recursive: true, force: true });
+        moved.push(target);
+      }
+    }
+    const config = directory(home, '.gemini/config');
+    if (config) {
+      const file = path.join(config, 'import_manifest.json');
+      if (fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
+        const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+        if (Array.isArray(manifest.imports)) {
+          const remaining = manifest.imports.filter(entry => entry?.name !== 'nth');
+          if (remaining.length !== manifest.imports.length) {
+            fs.writeFileSync(file, JSON.stringify({ ...manifest, imports: remaining }, null, 2) + '\n');
+            moved.push(file + ' (NTH plugin registration)');
+          }
+        }
+      }
     }
   }
   return moved;

@@ -39,7 +39,7 @@ Every invention starts in an imaginary n-dimensional space of possibilities. A d
 Install Node.js 20 or newer, then run this single line from your project folder.
 
 ```cmd
-npm.cmd install --prefix "%LOCALAPPDATA%\NTH\wizard-0.1.0" --no-save --no-audit --no-fund "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-intent-0.1.0.tgz" && "%LOCALAPPDATA%\NTH\wizard-0.1.0\node_modules\.bin\nth.cmd" setup
+npm.cmd install --prefix "%LOCALAPPDATA%\NTH\wizard-0.1.0" --no-save --no-audit --no-fund "https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-cleanup/nth-intent-0.1.0.tgz" && "%LOCALAPPDATA%\NTH\wizard-0.1.0\node_modules\.bin\nth.cmd" setup
 ```
 
 The wizard asks which editor integrations to install. Press Enter to enable all supported targets. It initializes the project, installs the five chat workflows in supported editors, and offers to install the matching NTH Language extension when the VS Code `code` command is available. The VSIX adds syntax highlighting, completion, and diagnostics in VS Code. The Antigravity integration installs skills and workflows.
@@ -52,11 +52,11 @@ set "PATH=%LOCALAPPDATA%\NTH\wizard-0.1.0\node_modules\.bin;%PATH%"
 
 ### macOS or Linux
 
-Run `npm install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-intent-0.1.0.tgz` and then `nth setup` from your project folder.
+Run `npm install -g https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-cleanup/nth-intent-0.1.0.tgz` and then `nth setup` from your project folder.
 
 ### Optional editor highlighting
 
-For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`. If the language indicator shows Plain Text or another language, click it and choose **NTH**. Syntax highlighting also works in Restricted Mode. From any terminal, run `nth check --tokens nth/plan/main.nth` to see the keywords and symbols the parser detects. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-language-0.1.0.vsix)
+For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`. If the language indicator shows Plain Text or another language, click it and choose **NTH**. Syntax highlighting also works in Restricted Mode. From any terminal, run `nth check --tokens nth/plan/main.nth` to see the keywords and symbols the parser detects. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-cleanup/nth-language-0.1.0.vsix)
 
 ## Hello, intention.
 
@@ -159,10 +159,12 @@ For a first run, edit `nth/plan/main.nth`, then use `/nth-plan`. Use `/nth-kit` 
 Close your editors. In **Command Prompt**, run this single line from the project where you installed NTH. It also works after you have removed the CLI.
 
 ```cmd
-npm.cmd exec --yes --package="https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-wizard/nth-intent-0.1.0.tgz" -- nth uninstall --yes
+npm.cmd exec --yes --package="https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-cleanup/nth-intent-0.1.0.tgz" -- nth uninstall --yes
 ```
 
-This permanently deletes NTH skills and commands from supported locations in this project and your user profile, removes old NTH backups and known isolated installations, and uninstalls the npm packages and VS Code extension. Your project and `.nth` files are preserved. Start a fresh editor session to refresh its menu.
+Append `--skills-only` to remove only editor entries, Antigravity plugin registrations, and old backups. Run the command from the exact folder open in Antigravity.
+
+The full uninstall permanently deletes NTH skills and commands from supported locations in this project and your user profile, removes old NTH backups and known isolated installations, and uninstalls the npm packages and VS Code extension. Your project and `.nth` files are preserved. Start a fresh editor session to refresh its menu.
 
 ## Standing on the shoulders of giants
 

@@ -1,3 +1,7 @@
+# 0.1.0 — unified distribution
+- Aligned the compiler, npm package, and VS Code extension at 0.1.0. The unified GitHub tag preserves the original v0.1.0 release.
+- Polished the setup wizard and added a skill reset that keeps backups.
+
 # 0.1.4
 - Added an interactive setup command to the compiler and optional verified VSIX installation.
 - Added an npm build for the existing nth-intent distribution.

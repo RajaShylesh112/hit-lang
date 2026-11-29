@@ -64,3 +64,29 @@ test('cleanup retires only fingerprinted NTH skills and commands', t=>{
   a.match(fs.readFileSync(custom,'utf8'),/Customized/);
   a.equal(fs.readFileSync(unrelated,'utf8'),'Custom skill');
 });
+
+test('skill reset moves both custom NTH workflows and old skills into backups', t=>{
+  const {resetSkills}=require('../src/legacy');
+  const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'nth-reset-'));
+  t.after(()=>fs.rmSync(scratch,{recursive:true,force:true}));
+  const project=path.join(scratch,'project'),home=path.join(scratch,'profile');
+  function put(base, relative, content){
+    const file=path.join(base,relative);
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    fs.writeFileSync(file,content);
+    return file;
+  }
+  const skill=put(project,'.agents/skills/nth-kit/SKILL.md','Customized kit');
+  const command=put(project,'.agent/workflows/nth-review.md','Old slash command');
+  const global=put(home,'.gemini/config/skills/nth-plan/SKILL.md','Retired skill');
+  const other=put(home,'.agents/skills/other/SKILL.md','Unrelated');
+  const intent=put(project,'nth/plan/main.nth','goal main {}');
+  const backups=resetSkills(project,home);
+  a.equal(backups.length,3);
+  a.deepEqual(backups.map(file=>fs.readFileSync(fs.statSync(file).isDirectory()?path.join(file,'SKILL.md'):file,'utf8')).sort(),
+    ['Customized kit','Old slash command','Retired skill']);
+  for(const removed of [skill,command,global])a.equal(fs.existsSync(removed),false);
+  a.equal(fs.readFileSync(intent,'utf8'),'goal main {}');
+  a.equal(fs.readFileSync(other,'utf8'),'Unrelated');
+  a.deepEqual(resetSkills(project,home),[]);
+});

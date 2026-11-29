@@ -3,7 +3,7 @@
   "displayName": "NTH Language",
   "description": "NTH intent language syntax, compiler diagnostics and knowledge-kit completion",
   "publisher": "nth-lang",
-  "version": "0.1.4",
+  "version": "0.1.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.95.0"

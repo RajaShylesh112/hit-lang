@@ -6,16 +6,17 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createInterface } = require('node:readline/promises');
+const { resetSkills } = require('./legacy');
 const { install } = require('./install');
 const pkg = require('../package.json');
 
 const windows = process.platform === 'win32';
 const release = pkg.nthRelease || pkg.version;
 const releaseUrl = 'https://github.com/RajaShylesh112/nth-lang/releases/download/v' + release;
-const vsixName = 'nth-language-' + release + '.vsix';
+const vsixName = 'nth-language-' + pkg.version + '.vsix';
 
 function options(args) {
-  const flags = new Set(['--yes', '--compiler-only', '--vscode']);
+  const flags = new Set(['--yes', '--compiler-only', '--vscode', '--clean-skills']);
   const selected = new Set();
   let project;
   for (let index = 0; index < args.length; index++) {
@@ -23,7 +24,7 @@ function options(args) {
     if (value === '--project' && project === undefined && args[index + 1] && !args[index + 1].startsWith('--')) {
       project = args[++index];
     } else if (!flags.has(value) || selected.has(value)) {
-      throw Error('Usage: nth setup [--project <directory>] [--yes] [--compiler-only | --vscode]');
+      throw Error('Usage: nth setup [--project <directory>] [--yes] [--compiler-only | --vscode | --clean-skills]');
     } else {
       selected.add(value);
     }
@@ -31,13 +32,16 @@ function options(args) {
   if (selected.has('--compiler-only') && selected.has('--vscode')) {
     throw Error('Choose either --compiler-only or --vscode.');
   }
+  if (selected.has('--clean-skills') && (selected.has('--compiler-only') || selected.has('--vscode'))) {
+    throw Error('--clean-skills is a separate operation.');
+  }
   return { project, selected };
 }
 
 function vscode(args, { quiet = false, file } = {}) {
   const stdio = quiet ? 'ignore' : 'inherit';
   if (windows) {
-    const command = file ? 'code --install-extension "%NTH_SETUP_VSIX%"' : 'code --version';
+    const command = file ? 'code --install-extension "%NTH_SETUP_VSIX%" --force' : 'code --version';
     return spawnSync(command, { shell: process.env.ComSpec || 'cmd.exe', stdio,
       env: { ...process.env, ...(file ? { NTH_SETUP_VSIX: file } : {}) } });
   }
@@ -63,27 +67,43 @@ function installExtension() {
       .find(match => match && match[2] === vsixName)?.[1];
     const actual = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
     if (!expected || expected.toLowerCase() !== actual) throw Error('The VSIX did not match the release checksum.');
-    const result = vscode(['--install-extension', file], { file });
+    const result = vscode(['--install-extension', file, '--force'], { file });
     if (result.error || result.status !== 0) throw Error('VS Code could not install the verified VSIX.');
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }
 }
 
+function banner(title) {
+  const colour = process.stdout.isTTY && !('NO_COLOR' in process.env);
+  const line = colour ? '\x1b[1;36m' : '';
+  const end = colour ? '\x1b[0m' : '';
+  console.log(`\n${line}N T H  /  ${title}  ${pkg.version}${end}\n`);
+}
+
 async function setup(args, check) {
   const { project, selected } = options(args);
   const interactive = !selected.has('--yes') && process.stdin.isTTY && process.stdout.isTTY;
   const terminal = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : null;
+  const clean = selected.has('--clean-skills');
+  if (clean && !terminal && !selected.has('--yes')) throw Error('Use --yes to confirm cleanup in a non-interactive terminal.');
   let root;
   let addExtension;
   try {
-    console.log('NTH setup');
+    banner(clean ? 'Skill reset' : 'Setup wizard');
     const answer = !project && terminal ? await terminal.question(`Project directory [${process.cwd()}]: `) : '';
     const requested = path.resolve(project || answer.trim() || process.cwd());
     if (!fs.statSync(requested, { throwIfNoEntry: false })?.isDirectory()) {
       throw Error('Project directory does not exist: ' + requested);
     }
     root = fs.realpathSync(requested);
+    if (clean) {
+      if (terminal && !/^y(?:es)?$/i.test((await terminal.question('Move NTH skills and commands from this project and your user profile to backups? [y/N]: ')).trim())) return 0;
+      const moved = resetSkills(root);
+      for (const backup of moved) console.log('Backed up  ' + backup);
+      console.log(`Moved ${moved.length} NTH skill or command entries. Restart the editor before checking its menu.`);
+      return 0;
+    }
     const detected = !selected.has('--compiler-only') && vscode(['--version'], { quiet: true }).status === 0;
     addExtension = selected.has('--vscode') || detected;
     if (detected && terminal && !selected.has('--vscode')) {
@@ -91,7 +111,7 @@ async function setup(args, check) {
       addExtension = !/^no?$/i.test(choice);
     }
     const scope = addExtension ? 'compiler, project skills, and VS Code extension' : 'compiler and project skills';
-    console.log(`Setting up ${scope} in ${root}`);
+    console.log(`  Project    ${root}\n  Includes   ${scope}`);
     if (terminal && /^no?$/i.test((await terminal.question('Continue? [Y/n]: ')).trim())) {
       console.log('Setup cancelled.');
       return 0;

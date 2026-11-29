@@ -37,22 +37,22 @@ Every invention starts in an imaginary n-dimensional space of possibilities. A d
 **Windows Command Prompt** · Node.js 20+. Run this from your project. It installs the maintained `nth-intent` npm package into an isolated directory, then opens the setup wizard.
 
 ```cmd
-npm.cmd install --prefix "%LOCALAPPDATA%\NTH\v0.5.0" --no-save nth-intent@0.5.0 && set "PATH=%LOCALAPPDATA%\NTH\v0.5.0\node_modules\.bin;%PATH%" && nth.cmd setup
+npm.cmd install --prefix "%LOCALAPPDATA%\NTH\nth-intent\0.1.0" --no-save nth-intent@0.1.0 && set "PATH=%LOCALAPPDATA%\NTH\nth-intent\0.1.0\node_modules\.bin;%PATH%" && nth.cmd setup
 ```
 
-The wizard confirms the project path, initializes or updates the project, installs the five skills, and checks the intent. If `code` is on PATH, it offers to download and verify the matching VSIX before installing it. Use `nth setup --compiler-only` for any other editor, or `nth setup --yes --compiler-only` for unattended setup. In a new Command Prompt, run `set "PATH=%LOCALAPPDATA%\NTH\v0.5.0\node_modules\.bin;%PATH%"` to use this version.
+The wizard confirms the project path, initializes or updates the project, installs the five skills, and checks the intent. If `code` is on PATH, it offers to download and verify the matching VSIX before installing it. Use `nth setup --compiler-only` for any other editor, or `nth setup --yes --compiler-only` for unattended setup. In a new Command Prompt, run `set "PATH=%LOCALAPPDATA%\NTH\nth-intent\0.1.0\node_modules\.bin;%PATH%"` to use this version.
 
 **macOS or Linux** · Run this from your project in a POSIX shell:
 
 ```sh
-npm install --prefix "$HOME/.local/share/nth/v0.5.0" --no-save nth-intent@0.5.0 && export PATH="$HOME/.local/share/nth/v0.5.0/node_modules/.bin:$PATH" && nth setup
+npm install --prefix "$HOME/.local/share/nth/nth-intent/0.1.0" --no-save nth-intent@0.1.0 && export PATH="$HOME/.local/share/nth/nth-intent/0.1.0/node_modules/.bin:$PATH" && nth setup
 ```
 
-The GitHub release also provides a compiler tarball and VSIX for direct installation. [Release downloads](https://github.com/RajaShylesh112/nth-lang/releases/tag/v0.1.4)
+The GitHub release also provides a compiler tarball and VSIX for direct installation. [Release downloads](https://github.com/RajaShylesh112/nth-lang/releases/tag/v0.1.0-unified)
 
 ### Optional editor highlighting
 
-For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`. If the language indicator shows Plain Text or another language, click it and choose **NTH**. Syntax highlighting also works in Restricted Mode. From any terminal, run `nth check --tokens nth/plan/main.nth` to see the keywords and symbols the parser detects. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.4/nth-language-0.1.4.vsix)
+For VS Code, download the VSIX and select **Extensions → ⋯ → Install from VSIX…**. Open a file ending in `.nth`. If the language indicator shows Plain Text or another language, click it and choose **NTH**. Syntax highlighting also works in Restricted Mode. From any terminal, run `nth check --tokens nth/plan/main.nth` to see the keywords and symbols the parser detects. The extension highlights contextual keywords and syntax and adds diagnostics, formatting, kit completion, hover help, and go-to-definition. The terminal compiler works with any editor. [Download the VSIX](https://github.com/RajaShylesh112/nth-lang/releases/download/v0.1.0-unified/nth-language-0.1.0.vsix)
 
 ## Hello, intention.
 
@@ -150,9 +150,11 @@ Write intent in `plan/`. Review proposals, implementation tasks, and verificatio
 
 Start by asking Codex to **use `$nth-compile` on `nth/plan/main.nth`**. Review the change in `nth/dev/changes/` before applying it. For other editors or agents, the terminal checks still run and the skill instructions are available as Markdown. [Agent workflow](docs/workflow.md)
 
-### Too many NTH commands?
+### Start over with a clean skill menu
 
-After installing this version, run `nth update --prune-legacy` in your initialized project and restart the editor. The option removes known, unchanged NTH files from earlier installers in the project and user profile. It preserves customized files and reports them. If an older extension also claims `.nth`, disable it in your editor and select **NTH** as the file’s language mode.
+From your project, run `nth setup --clean-skills`. It asks before moving existing `nth-*` skills and slash commands from the project and your user profile into `.nth-skill-backups`. Use `nth setup --clean-skills --yes` to confirm without a prompt. Then restart the editor and run `nth setup` in the project to install the five current skills. Your intent and development files stay in place.
+
+For a conservative update, `nth update --prune-legacy` removes only retired files that match a shipped version and keeps customized files.
 
 ## Standing on the shoulders of giants
 

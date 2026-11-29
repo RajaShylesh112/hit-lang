@@ -7,6 +7,19 @@ const { hash } = require('./project');
 const skills = require('../templates/legacy-skill-hashes.json');
 const commands = require('../templates/legacy-command-hashes.json');
 
+const projectSkills = [
+    '.agents/skills', '.agent/skills', '.claude/skills', '.cursor/skills',
+    '.github/skills', '.agents/plugins/nth/skills'
+];
+const userSkills = [
+    '.agents/skills', '.claude/skills', '.cursor/skills', '.copilot/skills',
+    '.gemini/config/skills', '.gemini/antigravity/skills', '.gemini/config/plugins/nth/skills'
+];
+
+const workflowFolders = [
+  '.agent/workflows', '.agents/workflows', '.github/prompts', '.claude/commands/nth',
+  '.cursor/commands', '.gemini/antigravity/global_workflows', '.gemini/config/workflows'
+];
 function pruneLegacy(root, home = os.homedir()) {
   const changes = [];
   function consider(base, relative, fingerprints) {
@@ -32,14 +45,6 @@ function pruneLegacy(root, home = os.homedir()) {
     changes.push(['retired', target]);
   }
 
-  const projectSkills = [
-    '.agents/skills', '.agent/skills', '.claude/skills', '.cursor/skills',
-    '.github/skills', '.agents/plugins/nth/skills'
-  ];
-  const userSkills = [
-    '.agents/skills', '.claude/skills', '.cursor/skills', '.copilot/skills',
-    '.gemini/config/skills', '.gemini/antigravity/skills', '.gemini/config/plugins/nth/skills'
-  ];
   for (const [name, hashes] of Object.entries(skills)) {
     for (const folder of projectSkills) consider(root, folder + '/' + name + '/SKILL.md', hashes);
     for (const folder of userSkills) consider(home, folder + '/' + name + '/SKILL.md', hashes);
@@ -54,4 +59,43 @@ function pruneLegacy(root, home = os.homedir()) {
   return changes;
 }
 
-module.exports = { pruneLegacy };
+function resetSkills(root, home = os.homedir()) {
+  const session = require('node:crypto').randomUUID();
+  const moved = [];
+  const seen = new Set();
+  function directory(base, relative) {
+    let target = base;
+    for (const segment of relative.split('/')) {
+      target = path.join(target, segment);
+      if (!fs.lstatSync(target, { throwIfNoEntry: false })?.isDirectory()) return null;
+    }
+    return target;
+  }
+  function collect(base, folders, skillFolders, label) {
+    for (const relative of folders) {
+      const folder = directory(base, relative);
+      if (!folder || seen.has(folder)) continue;
+      seen.add(folder);
+      for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+        const namespaced = relative === '.claude/commands/nth';
+        const match = skillFolders ? /^nth-[\w-]+$/i : namespaced ? /^[\w-]+\.md$/i : /^nth-[\w-]+(?:\.prompt)?\.md$/i;
+        if (!match.test(entry.name)) continue;
+        if (skillFolders ? !(entry.isDirectory() || entry.isSymbolicLink()) : !(entry.isFile() || entry.isSymbolicLink())) continue;
+        const backupRoot = path.join(base, '.nth-skill-backups');
+        fs.mkdirSync(backupRoot, { recursive: true });
+        if (!fs.lstatSync(backupRoot).isDirectory()) throw Error('Backup path must be a local directory: ' + backupRoot);
+        const backup = path.join(backupRoot, session, label, relative, entry.name);
+        fs.mkdirSync(path.dirname(backup), { recursive: true });
+        fs.renameSync(path.join(folder, entry.name), backup);
+        moved.push(backup);
+      }
+    }
+  }
+  collect(root, projectSkills, true, 'project');
+  collect(home, userSkills, true, 'profile');
+  collect(root, workflowFolders, false, 'project');
+  collect(home, workflowFolders, false, 'profile');
+  return moved;
+}
+
+module.exports = { pruneLegacy, resetSkills };

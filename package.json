@@ -1,6 +1,6 @@
 {
   "name": "@nth-lang/compiler",
-  "version": "0.1.4",
+  "version": "0.1.0",
   "description": "NTH human-directed intent language: deterministic front end and Codex development workflows",
   "license": "MIT",
   "main": "src/index.js",
@@ -42,5 +42,6 @@
     "type": "git",
     "url": "https://github.com/RajaShylesh112/nth-lang"
   },
-  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme"
+  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme",
+  "nthRelease": "0.1.0-unified"
 }

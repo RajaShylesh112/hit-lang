@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const pkg = require('../package.json');
-const version = process.argv[2];
+const version = process.argv[2] || pkg.version;
 
 if (!/^\d+\.\d+\.\d+$/.test(version || '')) throw Error('Usage: npm run pack:intent -- <npm-version>');
 if (!process.env.npm_execpath) throw Error('Run this command through npm run pack:intent.');
@@ -19,7 +19,7 @@ try {
     ...pkg,
     name: 'nth-intent',
     version,
-    nthRelease: pkg.version,
+    nthRelease: pkg.nthRelease || pkg.version,
     scripts: undefined
   }, null, 2) + '\n');
   execFileSync(process.execPath, [process.env.npm_execpath, 'pack', '--ignore-scripts', '--pack-destination', root], {

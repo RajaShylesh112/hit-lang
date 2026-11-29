@@ -18,7 +18,7 @@ const userSkills = [
 
 const workflowFolders = [
   '.agent/workflows', '.agents/workflows', '.github/prompts', '.claude/commands/nth',
-  '.cursor/commands', '.gemini/antigravity/global_workflows', '.gemini/config/workflows'
+  '.cursor/commands', '.claude/commands', '.gemini/antigravity/global_workflows', '.gemini/config/workflows'
 ];
 function pruneLegacy(root, home = os.homedir()) {
   const changes = [];

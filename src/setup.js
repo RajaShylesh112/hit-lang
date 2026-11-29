@@ -8,6 +8,7 @@ const path = require('node:path');
 const { createInterface } = require('node:readline/promises');
 const { resetSkills } = require('./legacy');
 const { install } = require('./install');
+const { selectTools, targets, workflows } = require('./editors');
 const pkg = require('../package.json');
 
 const windows = process.platform === 'win32';
@@ -19,12 +20,15 @@ function options(args) {
   const flags = new Set(['--yes', '--compiler-only', '--vscode', '--clean-skills']);
   const selected = new Set();
   let project;
+  let tools;
   for (let index = 0; index < args.length; index++) {
     const value = args[index];
     if (value === '--project' && project === undefined && args[index + 1] && !args[index + 1].startsWith('--')) {
       project = args[++index];
+    } else if (value === '--tools' && tools === undefined && args[index + 1]) {
+      tools = selectTools(args[++index]);
     } else if (!flags.has(value) || selected.has(value)) {
-      throw Error('Usage: nth setup [--project <directory>] [--yes] [--compiler-only | --vscode | --clean-skills]');
+      throw Error('Usage: nth setup [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode | --clean-skills]');
     } else {
       selected.add(value);
     }
@@ -32,10 +36,10 @@ function options(args) {
   if (selected.has('--compiler-only') && selected.has('--vscode')) {
     throw Error('Choose either --compiler-only or --vscode.');
   }
-  if (selected.has('--clean-skills') && (selected.has('--compiler-only') || selected.has('--vscode'))) {
-    throw Error('--clean-skills is a separate operation.');
+  if (selected.has('--clean-skills') && (selected.has('--compiler-only') || selected.has('--vscode') || tools)) {
+    throw Error('--clean-skills is a separate operation. Run setup with --tools after cleanup.');
   }
-  return { project, selected };
+  return { project, selected, tools };
 }
 
 function vscode(args, { quiet = false, file } = {}) {
@@ -82,13 +86,14 @@ function banner(title) {
 }
 
 async function setup(args, check) {
-  const { project, selected } = options(args);
+  const { project, selected, tools: requestedTools } = options(args);
   const interactive = !selected.has('--yes') && process.stdin.isTTY && process.stdout.isTTY;
   const terminal = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : null;
   const clean = selected.has('--clean-skills');
   if (clean && !terminal && !selected.has('--yes')) throw Error('Use --yes to confirm cleanup in a non-interactive terminal.');
   let root;
   let addExtension;
+  let tools = requestedTools;
   try {
     banner(clean ? 'Skill reset' : 'Setup wizard');
     const answer = !project && terminal ? await terminal.question(`Project directory [${process.cwd()}]: `) : '';
@@ -103,6 +108,11 @@ async function setup(args, check) {
       for (const backup of moved) console.log('Backed up  ' + backup);
       console.log(`Moved ${moved.length} NTH skill or command entries. Restart the editor before checking its menu.`);
       return 0;
+    }
+    if (!tools && terminal) {
+      console.log('  Editors    ' + Object.keys(targets).join(', ') + ', all');
+      const choice = (await terminal.question('Editors (comma-separated, Enter for existing settings or shared skills): ')).trim();
+      if (choice) tools = selectTools(choice);
     }
     const detected = !selected.has('--compiler-only') && vscode(['--version'], { quiet: true }).status === 0;
     addExtension = selected.has('--vscode') || detected;
@@ -121,8 +131,14 @@ async function setup(args, check) {
   }
 
   const manifest = path.join(root, 'nth', 'dev', 'install.json');
-  for (const [action, file] of install(root, { update: fs.existsSync(manifest) })) {
+  for (const [action, file] of install(root, { update: fs.existsSync(manifest), tools })) {
     if (action !== 'unchanged') console.log(`${action.padEnd(10)} ${file}`);
+  }
+  const installedTools = JSON.parse(fs.readFileSync(manifest, 'utf8')).tools;
+  console.log('Editor integrations: ' + installedTools.join(', '));
+  if (installedTools.some(tool => targets[tool][1])) {
+    console.log('Start a new editor chat and type /nth-start. Available commands: ' +
+      workflows.map(([name]) => '/nth-' + name).join(', '));
   }
   if (addExtension) {
     try {

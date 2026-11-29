@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('node:fs'),path=require('node:path');const {parse,format,position,highlightTokens}=require('../src/language');const {loadProject,findRoot,context,files,relative}=require('../src/project');const {install}=require('../src/install');const {status}=require('../src/status');const {pruneLegacy}=require('../src/legacy');const {setup}=require('../src/setup');const version=require('../package.json').version;
-const HELP=`NTH ${version} — Think freely. Compile deliberately.\n\nUsage: nth <command>\n  setup [--yes]           Set up a project and optionally install the VS Code extension\n  setup --clean-skills    Back up and remove existing NTH skills and commands\n  init                    Install a workspace in the current directory\n  update [--prune-legacy] Update managed files; optionally retire old NTH skills\n  check [file]            Validate syntax, scope, imports and kit references\n  check --context <file>  Emit structured context for an AI agent\n  check --ast <file>      Emit deterministic AST and diagnostics\n  check --tokens <file>   List contextual syntax tokens and source locations\n  status                  Show choices, errors and active changes\n  fmt [--check] [file]    Format structural syntax only\n  --version               Print version\n\nAI workflows: $nth-kit, $nth-intent, $nth-compile, $nth-apply, $nth-verify\n`;
+const {selectTools}=require('../src/editors');
+const HELP=`NTH ${version} — Think freely. Compile deliberately.\n\nUsage: nth <command>\n  setup [--tools <list>]  Set up editor integrations and optionally install the VS Code extension\n  setup --clean-skills    Back up and remove existing NTH skills and commands\n  init [--tools <list>]   Install a workspace in the current directory\n  update [--prune-legacy] Update managed files; optionally retire old NTH skills\n  check [file]            Validate syntax, scope, imports and kit references\n  check --context <file>  Emit structured context for an AI agent\n  check --ast <file>      Emit deterministic AST and diagnostics\n  check --tokens <file>   List contextual syntax tokens and source locations\n  status                  Show choices, errors and active changes\n  fmt [--check] [file]    Format structural syntax only\n  --version               Print version\n\nAI workflows: $nth-kit, $nth-intent, $nth-compile, $nth-apply, $nth-verify\n`;
 function diagnostic(d){let loc={line:0,character:0};try{loc=position(fs.readFileSync(d.file,'utf8'),d.start);}catch{}console.error(`${path.relative(process.cwd(),d.file)||d.file}:${loc.line+1}:${loc.character+1} ${d.severity} ${d.code}: ${d.message}`);}
 function main(args){const [cmd,...rest]=args;if(!cmd||['-h','--help','help'].includes(cmd)){console.log(HELP);return 0;}if(['--version','-v'].includes(cmd)){console.log(version);return 0;}
   if(cmd==='setup')return setup(rest,root=>{
     const previous=process.cwd();
     try{process.chdir(root);return main(['check']);}finally{process.chdir(previous);}
   });
-  if(['init','update'].includes(cmd)){const prune=cmd==='update'&&rest.length===1&&rest[0]==='--prune-legacy';if(rest.length&&!prune)throw Error('Unexpected argument.');const root=cmd==='init'?process.cwd():findRoot();if(!root)throw Error('Workspace not found.');if(prune){
+  if(['init','update'].includes(cmd)){const prune=cmd==='update'&&rest.length===1&&rest[0]==='--prune-legacy';const tools=cmd==='init'&&rest.length===2&&rest[0]==='--tools'?selectTools(rest[1]):undefined;if(rest.length&&!prune&&!tools)throw Error('Unexpected argument.');const root=cmd==='init'?process.cwd():findRoot();if(!root)throw Error('Workspace not found.');if(prune){
     const installed=path.join(root,'nth/dev/install.json');
     if(!fs.existsSync(installed))throw Error('Run nth init before retiring legacy skills.');
     JSON.parse(fs.readFileSync(installed,'utf8'));
-  }const retired=prune?pruneLegacy(root):[];for(const [action,file] of [...retired,...install(root,{update:cmd==='update'})])console.log(`${action.padEnd(10)} ${file}`);return 0;}
+  }const retired=prune?pruneLegacy(root):[];for(const [action,file] of [...retired,...install(root,{update:cmd==='update',tools})])console.log(`${action.padEnd(10)} ${file}`);return 0;}
   const root=findRoot();if(cmd==='check'){
     if(rest[0]==='--tokens'){
       if(rest.length!==2)throw Error('Usage: nth check --tokens <file>');

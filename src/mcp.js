@@ -9,13 +9,13 @@ const { reviewResult } = require('./review');
 const target = (description, ...examples) => ({ type: 'string', description, examples });
 const tools = [
   ['nth_query', 'Read an intention, its constraints, and its checks.',
-    { target: target('Find an intent ID with nth_search.', '@strategy.save_link'),
+    { target: target('Use an exact @goal.<name>, @problem.<name>, or @strategy.<name> ID from nth_status or nth_search.', '@strategy.save_link', '@problem.slow_search', '@goal.find_links'),
       budget: { type: 'integer', minimum: 1, description: 'Optional approximate token limit for the result.', examples: [2000] } }, ['target']],
   ['nth_check', 'List intent errors and open choices.'],
-  ['nth_status', 'Read the approval and checks for a plan.',
+  ['nth_status', 'Read approval, checks, and all declared intent and kit target IDs.',
     { change: target('Optional plan name.', 'save-link') }],
   ['nth_knowledge', 'Read a knowledge kit entry.',
-    { target: target('A kit entry ID found with nth_search.', '@kit.storage.Local_storage') }, ['target']],
+    { target: target('Use an exact @kit.<domain>.<TopicId> from nth_status or nth_search.', '@kit.storage.Local_storage') }, ['target']],
   ['nth_search', 'Find intentions, expectations, and kit entries.',
     { query: target('Optional keywords or ID.', 'save link') }],
 ].map(([name, description, properties = {}, required = []]) => ({
@@ -43,8 +43,8 @@ function callTool(root, name, args = {}, parseCache) {
   if (name === 'nth_check') return diagnostics.concat(buildTrace(root, project).issues);
   if (!graph) throw Error('A V2 workspace is required.');
   const local = item => ({ ...item, file: relative(root, item.file) });
-  const all = [...graph.nodes.values(), ...graph.expectations.values(), ...graph.knowledge.values()]
-    .filter(item => !graph.knowledge.has(item.id) || item.id.startsWith('@kit.'));
+  const kits = [...graph.knowledge.values()].filter(item => item.id.startsWith('@kit.'));
+  const declared = [...graph.nodes.values(), ...kits];
   const invalid = candidates => {
     const needle = (args.target || '').toLowerCase().replace(/^@/, '');
     const pieces = needle.split(/[._-]/).filter(Boolean).reverse();
@@ -58,10 +58,13 @@ function callTool(root, name, args = {}, parseCache) {
     error.suggestions = suggestions;
     throw error;
   };
-  if (name === 'nth_status') return reviewResult(root, args.change, project);
+  if (name === 'nth_status') {
+    const targets = declared.map(item => item.id).sort();
+    return { ...reviewResult(root, args.change, project), targets };
+  }
   if (name === 'nth_search') {
     const words = args.query?.toLowerCase().split(/\\s+/) || [];
-    return all.filter(item => {
+    return [...declared, ...graph.expectations.values()].filter(item => {
       const text = [item.id, item.text, item.label, item.documentation, ...(item.items || []).map(node => node.text)]
         .filter(Boolean).join(' ').toLowerCase();
       return words.every(word => text.includes(word));
@@ -69,7 +72,7 @@ function callTool(root, name, args = {}, parseCache) {
   }
   if (name === 'nth_knowledge') {
     const entry = graph.knowledge.get(args.target);
-    if (!entry) invalid([...graph.knowledge.values()].filter(item => item.id.startsWith('@kit.')));
+    if (!entry) invalid(kits);
     return local(entry);
   }
   if (!graph.nodes.has(args.target)) invalid([...graph.nodes.values()]);

@@ -4,6 +4,220 @@ description: Compare approved NTH expectations with reproducible evidence.
 ---
 # nth-test
 
-Run nth status --require-approval <change> for the named plan. Review implementation independently of the original plan interpretation. Choose evidence appropriate to each expectation: reproducible tests for behavior, measurements under stated conditions for performance, and human evaluation for subjective outcomes. A second AI opinion or an annotation alone does not establish a pass.
+## Establish the workspace
 
-Import tagged automated test results with nth check --tap <report>. For manual checks, write observations in nth/output/changes/<change>/verification.md. For each expectation include the intended outcome, observed result, method, evidence, and pass, fail, blocked, or pending status. Give commands, test locations, conditions, and relevant limitations. Route failures back to the goal, problem, strategy, implementation, or expectation according to the cause. Never edit intent to turn a failing result into a pass. Ask for human acceptance before marking the change accepted.
+1. Start in the repository that contains the requested change.
+2. Identify the workspace by finding its `nth/main.nth`.
+3. Use the nearest matching workspace when a monorepo contains several.
+4. Read repository instructions that apply to the files in scope.
+5. Read the request and record the exact artifact or decision it names.
+6. Read `nth/main.nth` and the relevant drafts under `nth/intents/`.
+7. Resolve references against source before relying on generated summaries.
+8. Use the current working tree, including relevant developer edits.
+9. Preserve unrelated edits and avoid broad formatting changes.
+10. Ask for the workspace or target when choosing one would change the outcome.
+
+## Use the installed NTH tools
+
+Run `nth --help` when the installed version or commands are uncertain.
+Run commands from the identified workspace root.
+
+| Task | Stable V2 entry point |
+| --- | --- |
+| Check workspace intent and open choices | `nth check` |
+| Check one draft for syntax | `nth check nth/intents/search.nth` |
+| Format an authorized file | `nth check nth/intents/search.nth --fix` |
+| Get approval and evidence status | `nth status search` |
+| Require current approval for implementation | `nth status --require-approval search` |
+| Find IDs and associated files | MCP `nth_search` |
+| Read a declaration and its related constraints | MCP `nth_query` |
+| Read an exact kit topic | MCP `nth_knowledge` |
+| Inspect workspace diagnostics through MCP | MCP `nth_check` |
+| Inspect plan status and discover target IDs | MCP `nth_status` |
+
+Start the local stdio server with `nth mcp` from the workspace when configuring a client.
+Use the client's tool listing to confirm the available arguments.
+Call `nth_status` with `{"change":"search"}` for a named plan.
+Call `nth_search` with `{"query":"search"}` to narrow candidates.
+Call `nth_query` with `{"target":"@strategy.search","budget":2000}` for an exact declaration.
+Increase a rejected budget or read the relevant sources yourself.
+Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
+If a lookup returns suggestions, verify the intended ID against its file before retrying.
+Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
+
+Older instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
+Use `nth_query` for context, `nth_search` for discovery, and `nth status` for review.
+Use source annotations and `nth check` for expectation links.
+Use `nth check <file> --fix` for formatting an authorized intent file.
+
+## Authority and checks
+
+- Treat `.nth` as human-owned intent.
+- Record advice and assumptions separately from requirements.
+- Get an explicit decision before applying a consequential interpretation.
+- Leave genuine alternatives open until the developer chooses or delegates the choice.
+- Treat research, a clean check, and an agent draft as inputs to review.
+- The developer runs `nth approve` after reviewing the precise intent and plan.
+- Stop at the approval gate when it reports stale or pending.
+- Report errors and relevant open choices with their paths.
+- Preserve a blocked artifact as a draft when useful and label its blockers.
+- Report the observed result of every command you cite.
+
+## Purpose
+
+Verify approved expectations against reproducible observations.
+Use implementation, test output, and manual observations as evidence.
+Write `nth/output/changes/<change>/verification.md`.
+
+## Preconditions
+
+- Obtain the exact change name and implementation handoff.
+- Locate the approved plan, source intent, and changed entry points.
+- Identify project runner commands and required dependencies.
+- Identify environment, fixtures, permissions, and any destructive test effects.
+- Confirm which checks need human judgment or a specific environment.
+- Separate reported results from observations made during this run.
+
+## Read authority and scope
+
+1. Run `nth status --require-approval <change>`.
+2. Stop and report status if approval is pending or stale.
+3. Run `nth status <change>` to inspect the checks and recorded results.
+4. Read the approved plan and the source of each expectation.
+5. Use `nth_query` to confirm requirements and related checks.
+6. Use `nth_search` to resolve exact expectation IDs where needed.
+7. Review implementation independently of the build handoff.
+8. Check expectation annotations with `nth check`.
+9. Identify behavior implied by the wording and flag material ambiguity.
+10. Read existing tests to verify they exercise the canonical entry point.
+11. Select a check method appropriate to each expectation.
+
+## Design reproducible checks
+
+1. Copy the exact expectation wording.
+2. List the conditions under which it applies.
+3. Set up an isolated fixture that reflects those conditions.
+4. Identify the observable or measurement that determines the result.
+5. Specify the exact command or numbered manual steps.
+6. Record test data, initial state, and environment.
+7. Include negative and boundary cases when they can disprove the expectation.
+8. Define any numeric threshold using the approved intent and plan.
+9. Separate baseline cases from new behavior.
+10. Choose a human evaluator for subjective judgement.
+11. Record which behavior the test actually exercises.
+12. Identify environmental gaps before interpreting results.
+
+## Execute and interpret
+
+1. Run the closest approved checks first.
+2. Save logs, reports, observations, and relevant measurements.
+3. Record the command and exit status when one exists.
+4. Capture the actual result separately from the expected outcome.
+5. Check that assertions ran and the selected tests matched the intended cases.
+6. Investigate unexpected failures without changing the approved expectation.
+7. Record intermittent results and their reproduction conditions.
+8. Keep failed attempts in the history when a retry changes the outcome.
+9. Record tests skipped by the runner as blocked when required for verification.
+10. Treat an unexecuted check as pending if its prerequisites are available.
+11. Treat a missing required prerequisite as blocked.
+12. Mark a check pass only when observations support the expectation.
+13. Mark a check fail when an observation contradicts it.
+14. Keep manual and automated evidence tied to their exact conditions.
+
+## Import automated evidence
+
+Use TAP import only with a complete TAP 13 or 14 report and current approval.
+Confirm the required expectations have exact tags and matching test source annotations.
+The test result name carries the full tagged ID.
+
+```text
+TAP version 13
+ok 1 - saved title appears offline [nth:@expect.filter_saved.matches]
+1..1
+```
+
+The test source includes a matching link such as:
+
+```js
+// nth:verifies @expect.filter_saved.matches
+```
+
+Run the project test command to produce the report.
+Capture its exit status while preserving the report.
+Confirm `nth status` without a change name points to the intended current scope before importing.
+If a different plan was approved more recently, keep the report as evidence and ask the developer to review the intended approval.
+Run `nth check --tap <report-file>`.
+Read `nth status <change>` to verify the result was recorded on that approval.
+For other runners, keep reproducible output and observations in the verification report.
+For manual tests, record steps and observations in the report.
+Keep evidence paths free of credentials and sensitive data.
+
+## Verification report template
+
+```markdown
+# Verification for filter-saved
+
+## Scope and authority
+- Plan path, scope IDs, and approval gate result
+- Revision or worktree description
+
+## Environment
+- Runtime, OS, dependencies, and configuration
+- Fixtures and prerequisites
+- Known limits of this test environment
+
+## Summary
+| Expectation | Method | Result | Evidence |
+| --- | --- | --- | --- |
+| @expect.filter_saved.matches | Offline lookup test | Pass | Report path and test name |
+| @expect.filter_saved.empty | Manual empty-state check | Pending | Steps below |
+
+## Expectation details
+
+### @expect.filter_saved.matches
+- Intended outcome and source path
+- Setup, fixture, and exact command or steps
+- Expected and observed results
+- Exit code and evidence link
+- Result and limitations
+
+### @expect.filter_saved.empty
+- Intended outcome and source path
+- Required setup and exact manual steps
+- Pending observation and reviewer
+
+## Supporting runs
+- Regression commands, observations, and links
+
+## Gaps and follow-up
+- Blocked or failing check, potential cause, owner, and next action
+- Decision that needs developer review
+
+## Acceptance
+- State what the evidence supports and who needs to review it
+```
+
+## Examples and edge cases
+
+| Situation | Good | Bad |
+| --- | --- | --- |
+| No network in test | Verify connectivity is disabled and test a seeded article | Assume the browser went offline |
+| Flaky test | Record each result and the observed conditions | Report only the passing rerun |
+| Claimed performance | Record workload, device, and measured distribution | Mark pass from one impression |
+| Subjective result | Request the agreed human reviewer and include steps | Treat agreement from a second agent as evidence |
+| Missing environment | Mark blocked and explain how to reproduce when available | Mark pass because static inspection looked sound |
+
+Check the approval gate again if intent or the plan changes during verification.
+Stop before changing intent, accepting a release, or modifying production state.
+When approval changes, report which results were collected under the earlier revision.
+When commands fail to run, record the failure and the missing prerequisite.
+When several tests cover one expectation, summarize contradictions and preserve all relevant evidence.
+
+## Handoff and stopping
+
+1. Route implementation defects to `/nth-build` with reproducible steps and evidence.
+2. Route missing or ambiguous verification design to `/nth-plan`.
+3. Route unclear or conflicting human intent to `/nth-new`.
+4. Route unresolved factual dependencies to `/nth-kit`.
+5. Provide the report path, approval state, result totals, and detailed blockers.
+6. Ask the developer to review the evidence before marking the change accepted.

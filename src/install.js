@@ -13,6 +13,13 @@ function install(root,{update=false,tools,agentGuidance,version=2}={}){root=fs.r
   }else if(update)throw Error('No installation manifest. Run nth init.');
   agentGuidance=agentGuidance??old.agentGuidance??true;
   tools=tools||old.tools||['agents'];
+  if (version === 2) {
+    for (const directory of ['nth/intents', 'nth/kits']) {
+      const target = path.join(root, directory);
+      safePath(root, target);
+      fs.mkdirSync(target, { recursive: true });
+    }
+  }
   const changes=[],next={...old.files};const entries=[];
   entries.push({ target: 'nth/main.nth', data: Buffer.from('goal main {\n    // Describe what should change.\n}\n') });
   for (const folder of new Set(tools.map(tool => targets[tool][0]))) {

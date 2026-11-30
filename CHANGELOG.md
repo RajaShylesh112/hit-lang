@@ -1,3 +1,11 @@
+# 2.0.1
+
+- Expand all five editor skills with operational workflows and examples.
+- Lead Markdown kit topics with block diagrams and add PlantUML examples.
+- Create intent and kit directories during setup.
+- Show approval next steps and expose target IDs through local MCP.
+- Fix VS Code highlighting and align standalone diagnostics with the CLI.
+
 # 2.0.0
 
 - Simplify NTH to four commands, eight keywords, and five editor skills.

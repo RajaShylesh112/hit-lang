@@ -58,6 +58,14 @@ function showChanges(previous, current) {
   }
 }
 
+function nextApprovalStep(diagnostics, checks, change, planHash) {
+  if (diagnostics.some(item => item.severity === 'error')) return 'run "nth check" and fix the errors.';
+  if (diagnostics.some(item => item.code === 'NTH300')) return 'resolve open select blocks with the developer.';
+  if (!checks.length) return 'add an expect: statement with the developer.';
+  if (change && !planHash) return 'prepare the plan for ' + change + ' with /nth-plan.';
+  return 'review the current intent and plan, then run "nth approve' + (change ? ' ' + change : '') + '".';
+}
+
 function reviewCommand(command, args, cwd = process.cwd(), { summary = false } = {}) {
   if (command === 'start') {
     const title = args.join(' ').trim();
@@ -166,6 +174,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
   }
 
   console.log(planApproved ? 'Approval: current' : approval ? 'Approval: stale' : 'Approval: pending');
+  if (!planApproved) console.log('Next: ' + nextApprovalStep(diagnostics, checks, change, planHash));
   if (gate) return planApproved ? 0 : 1;
   if (summary) return blocked ? 1 : 0;
   if (blocked) console.log('Resolve validation errors and open selections. Run nth check.');
@@ -177,7 +186,8 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
   if (!checks.length) console.log('Add at least one expect: statement.');
   for (const [index, check] of checks.entries()) {
     const evidence = planApproved ? readRecord(path.join(dir, evidenceName(index + 1))) : undefined;
-    console.log((index + 1) + '. [' + (evidence ? (evidence.method === 'tap' ? 'test ' : 'reported ') + evidence.result : 'unverified') + '] ' + (check.id ? check.id + '  ' : '') + check.text + ' (' + check.file + ')');
+    const label = evidence ? '[' + (evidence.method === 'tap' ? 'test ' : 'reported ') + evidence.result + '] ' : '';
+    console.log((index + 1) + '. ' + label + (check.id ? check.id + '  ' : '') + check.text + ' (' + check.file + ')');
     if (evidence) console.log('   ' + evidence.note);
   }
   return 0;
@@ -194,7 +204,7 @@ function readPlanHash(root, change) {
 function reviewResult(root, change, project = loadProject(root)) {
   const approval = readApproval(root, change);
   const state = inspect(project, approval?.scope);
-  const planHash = readPlanHash(root, approval?.change);
+  const planHash = readPlanHash(root, approval?.change || change);
   const blocked = state.diagnostics.some(item => item.severity === 'error' || item.code === 'NTH300');
   const before = new Map(approval?.inputs);
   const after = new Map(state.inputs);
@@ -209,6 +219,7 @@ function reviewResult(root, change, project = loadProject(root)) {
     change: approval?.change || change,
     scope: approval?.scope || [],
     planChanged, changes,
+    ...(!current && { next: nextApprovalStep(state.diagnostics, state.checks, approval?.change || change, planHash) }),
     checks: state.checks.map((check, index) => ({ ...check, number: index + 1,
       evidence: current ? readRecord(path.join(directory, 'evidence-' + approval.id + '-' + (index + 1) + '.json')) ?? null : null })),
   };

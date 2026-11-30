@@ -12,8 +12,9 @@ function workspaceVersion(root) {
   return root && fs.existsSync(path.join(root, 'nth/main.nth')) ? 2 : 1;
 }
 function syntaxOptions(file) {
+  file = path.resolve(file);
   const root = inferRoot(file);
-  if (root && inside(path.join(root, 'nth/plan'), file)) return { version: 1 };
+  if (root && workspaceVersion(root) === 1 && inside(path.join(root, 'nth/plan'), file)) return { version: 1 };
   return { version: 2 };
 }
 function loadProject(root,{overrides=new Map(),entry=null,parseCache,readLegacyKit}={}){

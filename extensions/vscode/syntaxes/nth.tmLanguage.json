@@ -84,7 +84,7 @@
       ]
     },
     "declaration": {
-      "match": "^\\s*(goal|problem|strategy|flow|feature)\\s+([A-Za-z_][\\w-]*)(?=\\s*\\{)",
+      "match": "^\\s*(goal|problem|strategy|flow|feature)\\s+([A-Za-z_][\\w-]*)(?=\\s*(?:\\(|:|\\{))",
       "captures": {
         "1": {
           "name": "storage.type.nth"

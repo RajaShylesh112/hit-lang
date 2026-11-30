@@ -25,6 +25,10 @@ test('extension provider integration with mock VS Code API',()=>{const providers
   const code=doc('// nth:verifies saved-links',path.resolve(sourcePath,'../../../../save.test.js'));code.languageId='javascript';
   const jump=providers.traceDefinition.provideDefinition(code,new Position(0,20));
   a.equal(jump.uri.fsPath,sourcePath);a.equal(jump.range.line,1);
+  const standalone = doc('problem retrieval: Saved titles are hard to find;\nstrategy search (@problem.retrieval) { must: Preserve offline access; }', path.resolve(sourcePath,'../../../../draft.nth'));
+  providers.open(standalone);
+  a.deepEqual(sets.at(-1), []);
+  a.ok(providers.semantic.provideDocumentSemanticTokens(standalone).filter(item=>item.type==='keyword').length >= 3);
   const main=path.resolve(sourcePath,'../../main.nth');const md=doc(fs.readFileSync(main,'utf8'),main);const importPos=md.positionAt(md.getText().indexOf('kits/notes.csv')+3);a.ok(providers.definition.provideDefinition(md,importPos).uri.fsPath.endsWith('notes.csv'));disposables.forEach(x=>x.dispose?.());
 });
 
@@ -50,4 +54,17 @@ test('restricted mode registers highlighting before workspace analysis',()=>{
     delete require.cache[file];
     if(cached)require.cache[file]=cached;
   }
+});
+
+test('TextMate highlights V2 declarations with bodies, parents, and inline prose', () => {
+  const grammar = JSON.parse(fs.readFileSync(path.join(ext, 'syntaxes/nth.tmLanguage.json'), 'utf8'));
+  const declaration = new RegExp(grammar.repository.declaration.match);
+  for (const [source, keyword, name] of [
+    ['goal reading {', 'goal', 'reading'],
+    ['    problem retrieval: Saved titles are hard to find;', 'problem', 'retrieval'],
+    ['strategy search (@problem.retrieval) {', 'strategy', 'search'],
+  ]) {
+    a.deepEqual(declaration.exec(source)?.slice(1), [keyword, name]);
+  }
+  a.equal(declaration.test('strategy search quickly;'), false);
 });

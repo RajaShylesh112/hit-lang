@@ -38,7 +38,7 @@ test('the default parser supports all three V2 blocks and preserves parent refer
 test('init, scoped approval, and local MCP use the minimal interface', t => {
   const { cwd, run, write } = fixture(t);
   assert.equal(run('init', 'Save links', '--yes', '--compiler-only', '--tools', 'github-copilot').status, 0);
-  assert.deepEqual(fs.readdirSync(path.join(cwd, 'nth')).sort(), ['.internal', 'main.nth']);
+  assert.deepEqual(fs.readdirSync(path.join(cwd, 'nth')).sort(), ['.internal', 'intents', 'kits', 'main.nth']);
   assert.match(fs.readFileSync(path.join(cwd, '.github/skills/nth-plan/SKILL.md'), 'utf8'), /name: nth-plan/);
   assert.match(fs.readFileSync(path.join(cwd, '.github/prompts/nth-plan.prompt.md'), 'utf8'), /skills\/nth-plan\/SKILL.md/);
   for (const command of ['start', 'graph', 'impact', 'trace', 'context', 'evidence', 'review']) {
@@ -69,6 +69,8 @@ test('init, scoped approval, and local MCP use the minimal interface', t => {
     { id: 4, method: 'tools/call', params: { name: 'nth_search', arguments: { query: 'search' } } },
     { id: 5, method: 'tools/call', params: { name: 'nth_status', arguments: { change: 'search' } } },
     { id: 6, method: 'tools/call', params: { name: 'nth_query', arguments: { target: '@strategy.search', budget: 1 } } },
+    { id: 7, method: 'tools/call', params: { name: 'nth_query', arguments: { target: '@strategy.searc' } } },
+    { id: 8, method: 'tools/call', params: { name: 'nth_knowledge', arguments: { target: '@kit.storage.Local_storag' } } },
   ];
   const mcp = spawnSync(process.execPath, [cli, 'mcp', '--workspace', cwd], {
     cwd: os.tmpdir(), encoding: 'utf8',
@@ -83,7 +85,16 @@ test('init, scoped approval, and local MCP use the minimal interface', t => {
   assert.equal(content(2).expectations[0].links.length, 2);
   assert.ok(content(3).some(item => item.id === '@strategy.search'));
   assert.equal(content(4).approval, 'stale');
+  assert.deepEqual(content(4).targets, ['@goal.knowledge', '@goal.unrelated', '@kit.storage.Local_storage', '@problem.retrieval', '@strategy.search']);
+  const querySchema = results[1].result.tools[0].inputSchema;
+  assert.match(querySchema.properties.target.description, /@strategy/);
+  assert.equal(querySchema.properties.budget.minimum, 1);
+  assert.equal(querySchema.required.includes('budget'), false);
   assert.equal(results[5].result.isError, true);
+  assert.equal(results[6].result.isError, true);
+  assert.equal(results[6].result.structuredContent.suggestions[0], '@strategy.search');
+  assert.equal(results[7].result.isError, true);
+  assert.equal(results[7].result.structuredContent.suggestions[0], '@kit.storage.Local_storage');
 });
 
 test('init migrates V1 while preserving the original source', t => {

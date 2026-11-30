@@ -42,4 +42,4 @@ An MCP client can launch the local stdio server with:
 }
 ```
 
-Use `nth_search` to discover IDs. `nth_query` reads intent and accepts an optional approximate `budget`. `nth_check`, `nth_status`, and `nth_knowledge` report checks, approvals, and kit entries. The server reads your workspace locally.
+Use `nth_status` to list every declared intent and kit ID, or `nth_search` to find matching declarations, expectations, and knowledge topics. `nth_query` reads intent and accepts an optional approximate `budget`. `nth_check`, `nth_status`, and `nth_knowledge` report checks, approvals, and kit entries. The server reads your workspace locally.

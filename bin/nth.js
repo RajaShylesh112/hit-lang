@@ -21,7 +21,7 @@ const help = [
   '  nth status [change]                See choices, approval, and checks',
   '',
   'Editor skills: nth-kit, nth-new, nth-plan, nth-build, nth-test',
-  'Docs: https://nth-lang.readthedocs.io/en/v2.0.0/',
+  'Docs: https://nth-lang.readthedocs.io/en/v2.0.1/',
 ].join('\n');
 
 function diagnostic(item) {

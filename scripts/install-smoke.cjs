@@ -78,7 +78,7 @@ try {
     assert.match(run(exe, ['check'], dir), /0 errors/);
     run(exe, ['check', '--fix'], dir);
     assert.match(run(exe, ['status'], dir), /Approval: pending/);
-    assert.deepEqual(fs.readdirSync(path.join(dir, 'nth')).sort(), ['.internal', 'main.nth']);
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'nth')).sort(), ['.internal', 'intents', 'kits', 'main.nth']);
     const commands = ['build', 'kit', 'new', 'plan', 'test'];
     const sharedSkills = path.join(dir, '.agents/skills');
     assert.deepEqual(fs.readdirSync(sharedSkills).sort(), commands.map(name => 'nth-' + name));

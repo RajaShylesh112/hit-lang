@@ -4,19 +4,70 @@ Ask `/nth-kit` for help with a decision. Keep research in `nth/kits/`. Use Markd
 
 ## Markdown and CSV
 
-Save a Markdown kit as `nth/kits/storage.md`. Each level-two heading introduces a topic:
+Start each topic with a brief description and a block diagram. Put a short caption directly below the diagram that explains the main takeaway. Show the system boundary, component responsibilities, inputs, outputs, and dependencies. Use PlantUML, Mermaid, or ASCII. For workflows involving multiple steps or actors, add a PlantUML sequence diagram under Explanation. Use a state or activity diagram when the important detail is a lifecycle transition or a branching process.
 
-```markdown
+Save this example as `nth/kits/storage.md`. Each level-two heading introduces a referenceable topic.
+
+~~~~markdown
 # Browser storage
 
 ## Local storage
 
-A browser API that stores strings for the current origin.
+### Description
 
-[Window.localStorage, MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+During startup, the reader loads preferences saved by the same origin.
+
+### Block diagram
+
+```plantuml
+@startuml
+actor Reader
+rectangle "Browser origin" {
+  component "Reading app" as App
+  database "Local storage" as Store
+}
+Reader --> App : Open reader
+App --> Store : Read theme key
+Store --> App : Theme string or missing value
+App --> Reader : Render theme
+@enduml
 ```
 
-Reference that topic as `@kit.storage.Local_storage`. For a CSV kit, give each independent choice a named column on the first line. For example, `Storage,Presentation` can hold storage options and layout options.
+The app crosses the storage boundary once to load the preference and owns the fallback.
+
+### Explanation
+
+- Input: a theme key and the current browser origin.
+- Output: a theme string or a missing value.
+- Dependency: access to the browser Web Storage API.
+- Trade-off: this design is simple for preferences but does not sync across devices.
+- Unknown: verify the behavior in the project's supported private browsing modes.
+
+```plantuml
+@startuml
+actor Reader
+participant "Reading app" as App
+participant "Local storage" as Store
+Reader -> App : Open reader
+App -> Store : getItem("theme")
+alt value available
+  Store --> App : theme string
+  App --> Reader : Render saved theme
+else missing or inaccessible
+  App --> Reader : Render default theme
+end
+@enduml
+```
+
+### Sources
+
+- API behavior and exceptions. [MDN Window.localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage)
+- Missing-key behavior. [MDN Storage.getItem](https://developer.mozilla.org/en-US/docs/Web/API/Storage/getItem)
+~~~~
+
+The topic ID is `@kit.storage.Local_storage`. Use MCP's `nth_knowledge` to look it up. A renderer that supports PlantUML can turn the fenced source into a diagram. Include an ASCII block diagram when readers need the visual in a plain-text viewer.
+
+For a CSV kit, give each independent choice a named column on the first line. For example, `Storage,Presentation` can hold storage options and layout options. Record rules about which options work together in a Markdown topic.
 
 ## Eight-page HTML presentations
 

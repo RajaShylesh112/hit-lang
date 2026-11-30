@@ -56,8 +56,8 @@ function activateWorkspaceFeatures(ctx){
       return new vscode.Location(vscode.Uri.file(path.resolve(root, match.file)), new vscode.Position(match.line - 1, 0));
     },
   }));
-  function refresh(doc){if(doc.languageId!=='nth'||doc.uri.scheme!=='file')return;try{const p=project(doc);const issues=p?.diagnostics.filter(d=>path.resolve(d.file)===path.resolve(doc.uri.fsPath));
-    const ds=issues?.length||p?.docs.has(path.resolve(doc.uri.fsPath))?issues:ast(doc).diagnostics;
+  function refresh(doc){if(doc.languageId!=='nth'||doc.uri.scheme!=='file')return;try{const p=project(doc);const file=path.resolve(doc.uri.fsPath);
+    const ds=p?.docs.has(file)?p.diagnostics.filter(d=>path.resolve(d.file)===file):ast(doc).diagnostics;
     diagnostics.set(doc.uri,ds.map(d=>{const v=new vscode.Diagnostic(range(doc,d.start,d.end),d.message,d.severity==='warning'?vscode.DiagnosticSeverity.Warning:vscode.DiagnosticSeverity.Error);v.code=d.code;v.source='nth';return v;}));}catch(e){const d=new vscode.Diagnostic(range(doc,0,0),String(e.message),vscode.DiagnosticSeverity.Error);d.source='nth';diagnostics.set(doc.uri,[d]);}}
   let timer;function schedule(){clearTimeout(timer);timer=setTimeout(()=>vscode.workspace.textDocuments.forEach(refresh),180);}
   const watcher=vscode.workspace.createFileSystemWatcher('**/nth/**/*.{nth,csv,md,xml}');ctx.subscriptions.push(watcher,watcher.onDidChange(schedule),watcher.onDidCreate(schedule),watcher.onDidDelete(schedule),vscode.workspace.onDidOpenTextDocument(refresh),vscode.workspace.onDidChangeTextDocument(schedule),vscode.workspace.onDidCloseTextDocument(doc=>{diagnostics.delete(doc.uri);schedule();}),{dispose(){clearTimeout(timer);}});vscode.workspace.textDocuments.forEach(refresh);

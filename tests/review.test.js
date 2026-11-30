@@ -18,7 +18,7 @@ test('approval and test results are tied to the currently approved intent', t =>
   const file = path.join(cwd, 'nth/main.nth');
   const source = 'goal main {\n    Save articles;\n    expect: [reload] A saved article appears after reload;\n}\n';
   fs.writeFileSync(file, source.replace(/\n/g, '\r\n'));
-  assert.match(run('status').stdout, /Approval: pending/);
+  assert.match(run('status').stdout, /Approval: pending\nNext: .*nth approve/);
   assert.equal(run('status', '--require-approval').status, 1);
   assert.equal(run('approve').status, 0);
   fs.writeFileSync(path.join(cwd, 'verify.test.js'), '// nth:verifies @expect.main.reload\n');
@@ -30,8 +30,22 @@ test('approval and test results are tied to the currently approved intent', t =>
   const stale = run('status');
   assert.match(stale.stdout, /Approval: stale/);
   assert.match(stale.stdout, /- +expect:.*after reload/);
-  assert.match(stale.stdout, /\[unverified\].*without an internet connection/);
+  assert.match(stale.stdout, /^1\. @expect\.main\.reload  A saved article appears without an internet connection/m);
+  assert.match(stale.stdout, /^Next: .*nth approve/m);
   assert.equal(run('check', '--tap', 'report.tap').status, 1);
   assert.equal(run('approve').status, 0);
-  assert.match(run('status').stdout, /\[unverified\]/);
+  const current = run('status').stdout;
+  assert.doesNotMatch(current, /\[unverified\]|^Next:/m);
+  assert.match(current, /^1\. @expect\.main\.reload/m);
+});
+
+test('pending review identifies a blocking open choice before recommending approval', t => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'nth blocked '));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const run = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+  assert.equal(run('init', '--yes', '--compiler-only').status, 0);
+  fs.writeFileSync(path.join(cwd, 'nth/main.nth'), 'goal main { select { Keep local; Sync across devices; } expect: Saved titles are visible; }');
+  const output = run('status', 'filter-saved').stdout;
+  assert.match(output, /^Approval: pending\nNext: resolve open select blocks/m);
+  assert.equal(output.match(/^Next:/gm).length, 1);
 });

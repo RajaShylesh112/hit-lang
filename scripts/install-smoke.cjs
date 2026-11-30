@@ -37,14 +37,24 @@ try {
   fs.writeFileSync(codeScript, `
     const assert = require('node:assert/strict');
     const fs = require('node:fs');
-    if (process.argv[2] === '--version') process.exit(0);
+    if (process.argv[2] === '--help') {
+      console.log('--install-extension <path>');
+      process.exit(0);
+    }
+    if (process.argv[2] === '--list-extensions') {
+      if (fs.existsSync(process.env.HIT_SMOKE_MARKER)) console.log('hit-lang.hit-language@' + process.env.HIT_SMOKE_VERSION);
+      process.exit(0);
+    }
     assert.deepEqual(process.argv.slice(2), ['--install-extension', process.env.HIT_SMOKE_VSIX, '--force']);
     assert.equal(fs.readFileSync(process.argv[3]).subarray(0, 4).toString('hex'), '504b0304');
-    fs.writeFileSync(process.env.HIT_SMOKE_MARKER, 'installed');
+    fs.appendFileSync(process.env.HIT_SMOKE_MARKER, process.env.HIT_SMOKE_EDITOR);
   `);
-  fs.writeFileSync(path.join(tmp, windows ? 'code.cmd' : 'code'),
-    windows ? '@"%HIT_SMOKE_NODE%" "%HIT_SMOKE_CODE%" %*\r\n' : '#!/bin/sh\nexec "$HIT_SMOKE_NODE" "$HIT_SMOKE_CODE" "$@"\n',
-    { mode: 0o755 });
+  for (const editor of ['code', 'antigravity', 'cursor']) {
+    const launcher = windows
+      ? '@set "HIT_SMOKE_EDITOR=' + editor + '"\r\n@"%HIT_SMOKE_NODE%" "%HIT_SMOKE_CODE%" %*\r\n'
+      : '#!/bin/sh\nHIT_SMOKE_EDITOR=' + editor + ' exec "$HIT_SMOKE_NODE" "$HIT_SMOKE_CODE" "$@"\n';
+    fs.writeFileSync(path.join(tmp, windows ? editor + '.cmd' : editor), launcher, { mode: 0o755 });
+  }
   const pathKey = Object.keys(process.env).find(key => key.toUpperCase() === 'PATH') || 'PATH';
   const marker = path.join(tmp, 'extension-installed');
   const env = {
@@ -53,6 +63,7 @@ try {
     HIT_SMOKE_NODE: process.execPath,
     HIT_SMOKE_CODE: codeScript,
     HIT_SMOKE_VSIX: vsix,
+    HIT_SMOKE_VERSION: meta.version,
     HIT_SMOKE_MARKER: marker,
   };
 
@@ -66,10 +77,10 @@ try {
     assert.equal(run(exe, ['--version'], dir).trim(), meta.version);
     const setupArgs = ['init', '--yes', '--tools', 'all'];
     if (name === 'empty') {
-      const output = run(exe, setupArgs, dir, env);
+      const output = run(exe, [...setupArgs, '--vscode'], dir, env);
       assert.match(output, /Installed HIT Language/);
       assert.match(output, /0 errors/);
-      assert.equal(fs.readFileSync(marker, 'utf8'), 'installed');
+      assert.equal(fs.readFileSync(marker, 'utf8'), 'code');
     } else {
       assert.match(run(exe, [...setupArgs, '--compiler-only'], dir), /0 errors/);
     }
@@ -107,6 +118,23 @@ try {
     }
     console.log(`PASS installed executable in unrelated ${name} repository`);
   }
+  const existing = path.join(tmp, 'existing');
+  for (const [args, terminal, expected] of [
+    [['--tools', 'antigravity'], '', 'antigravity'],
+    [[], '', 'antigravity'],
+    [[], 'cursor', 'cursor'],
+    [[], 'antigravity', 'antigravity'],
+    [['--editor', 'antigravity'], 'cursor', 'antigravity'],
+  ]) {
+    fs.unlinkSync(marker);
+    run(exe, ['update', '--yes', ...args], existing, {
+      ...env, TERM_PROGRAM: terminal, VSCODE_GIT_ASKPASS_NODE: '', VSCODE_GIT_ASKPASS_MAIN: '', VSCODE_IPC_HOOK_CLI: '',
+    });
+    assert.equal(fs.readFileSync(marker, 'utf8'), expected);
+  }
+  fs.unlinkSync(marker);
+  run(exe, ['update', '--yes', '--compiler-only'], existing, { ...env, TERM_PROGRAM: 'antigravity' });
+  assert.equal(fs.existsSync(marker), false);
   if (windows) {
     const localAppData = path.join(tmp, 'User AppData');
     const localBin = path.join(localAppData, 'Programs', 'Microsoft VS Code', 'bin');
@@ -116,11 +144,11 @@ try {
     fs.mkdirSync(failingBin);
     fs.writeFileSync(path.join(failingBin, 'code.cmd'), '@exit /b 1\r\n');
     fs.unlinkSync(marker);
-    const output = run(exe, ['update', '--yes'], path.join(tmp, 'existing'), {
+    const output = run(exe, ['update', '--yes', '--vscode'], path.join(tmp, 'existing'), {
       ...env, LOCALAPPDATA: localAppData, [pathKey]: failingBin + path.delimiter + (process.env[pathKey] || ''),
     });
     assert.match(output, /Installed HIT Language/);
-    assert.equal(fs.readFileSync(marker, 'utf8'), 'installed');
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'code');
   }
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

@@ -10,17 +10,16 @@
 
 Run `hit init "Describe the change"` to create a starter goal from a title. Run `hit check --fix` to fix indentation.
 
-## Install or refresh HIT Language in VS Code
+## Install or refresh HIT Language in your editor
 
-The npm package bundles HIT Language. Setup installs it into VS Code when it finds the editor. Run these from your project folder to explicitly install or refresh it:
+HIT bundles the language extension. Run `hit update` inside your editor’s integrated terminal or select Antigravity or Cursor in setup. HIT uses the active editor when it can identify it, then uses the saved editor choices. You can explicitly name the editor from any terminal:
 
 ```cmd
 npm install -g hit-intent
-hit --version
-hit init --yes --vscode
+hit update --yes --editor antigravity
 ```
 
-If HIT cannot locate VS Code, open **Extensions → Install from VSIX** and select the file printed by setup. Check that both the CLI and extension report the same release version. Run **Developer: Reload Window** in VS Code and reopen `hit/main.hit`. The stable release includes the updated compiler in the VSIX. If the terminal finds an older install, use `where hit` to see which launcher runs first.
+Use `hit init` instead of `hit update` for a new project. Other targets are `--editor cursor` and `--editor vscode`. Reload the editor window after installation. If HIT cannot verify the installation through the editor’s CLI, choose **Extensions → Install from VSIX** in that editor and select the printed file. For a named editor profile, use that profile’s Extensions panel if the CLI installed the extension into a different profile.
 
 ## Upgrade a V1 or alpha workspace
 

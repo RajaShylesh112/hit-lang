@@ -1,3 +1,8 @@
+# HIT 1.0.3
+
+- Route bundled extension installs and updates to Antigravity, Cursor, or VS Code.
+- Let users select an editor explicitly and verify the installed extension version in that editor.
+
 # HIT 1.0.2
 
 - Find VS Code in standard install locations and print the bundled VSIX path when automatic installation is unavailable.

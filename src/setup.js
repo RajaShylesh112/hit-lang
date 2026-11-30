@@ -1,8 +1,6 @@
 'use strict';
 
-const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { emitKeypressEvents } = require('node:readline');
 const { createInterface } = require('node:readline/promises');
@@ -11,79 +9,38 @@ const { findRoot } = require('./project');
 const { install, installVersion, manifestPath } = require('./install');
 const { selectTools, targets, workflows } = require('./editors');
 const pkg = require('../package.json');
-
-const windows = process.platform === 'win32';
-const vsix = path.join(__dirname, '../extensions/vscode/hit-language.vsix');
+const { editors, activeEditor, editorTargets, findLauncher, installExtension, showManualInstallation } = require('./editor-extension');
 
 function options(args, command = 'init') {
   const flags = new Set(['--yes', '--compiler-only', '--vscode', '--clean-skills']);
   const selected = new Set();
   let project;
   let tools;
+  let editor;
   for (let index = 0; index < args.length; index++) {
     const value = args[index];
     if (value === '--project' && project === undefined && args[index + 1] && !args[index + 1].startsWith('--')) {
       project = args[++index];
     } else if (value === '--tools' && tools === undefined && args[index + 1]) {
       tools = selectTools(args[++index]);
+    } else if (value === '--editor' && !editor && Object.hasOwn(editors, args[index + 1])) {
+      editor = args[++index];
     } else if (!flags.has(value) || selected.has(value)) {
       const mode = command === 'init' ? ' | --clean-skills' : '';
-      throw Error(`Usage: hit ${command} [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode${mode}]`);
+      throw Error(`Usage: hit ${command} [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --editor antigravity|cursor|vscode | --vscode${mode}]`);
     } else {
       selected.add(value);
     }
   }
-  if (selected.has('--compiler-only') && selected.has('--vscode')) {
-    throw Error('Choose either --compiler-only or --vscode.');
+  if ((editor || selected.has('--vscode')) && selected.has('--compiler-only')) {
+    throw Error('Choose either --compiler-only or an editor to install into.');
   }
-  if (selected.has('--clean-skills') && (selected.has('--compiler-only') || selected.has('--vscode') || tools)) {
+  if (editor && selected.has('--vscode')) throw Error('Use either --editor or --vscode.');
+  if (selected.has('--vscode')) editor = 'vscode';
+  if (selected.has('--clean-skills') && (selected.has('--compiler-only') || editor || tools)) {
     throw Error('--clean-skills is a separate operation. Run setup with --tools after cleanup.');
   }
-  return { project, selected, tools };
-}
-
-function runCode(command, args, file) {
-  const options = { stdio: 'pipe', encoding: 'utf8' };
-  if (!windows) return spawnSync(command, args, options);
-  const invocation = file ? '--install-extension "%HIT_SETUP_VSIX%" --force' : '--version';
-  return spawnSync('"%HIT_SETUP_CODE%" ' + invocation, {
-    ...options,
-    shell: process.env.ComSpec || 'cmd.exe',
-    env: { ...process.env, HIT_SETUP_CODE: command, ...(file && { HIT_SETUP_VSIX: file }) },
-  });
-}
-
-function findCode() {
-  let paths;
-  if (windows) {
-    paths = [
-      process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'),
-      process.env.ProgramW6432, process.env.ProgramFiles, process.env['ProgramFiles(x86)'],
-    ].filter(Boolean).map(root => path.join(root, 'Microsoft VS Code', 'bin', 'code.cmd'));
-  } else if (process.platform === 'darwin') {
-    paths = ['/Applications', path.join(os.homedir(), 'Applications')]
-      .map(root => path.join(root, 'Visual Studio Code.app', 'Contents', 'Resources', 'app', 'bin', 'code'));
-  } else {
-    paths = ['/usr/share/code/bin/code', '/snap/bin/code', '/usr/bin/code'];
-  }
-  return [...new Set([windows ? 'code.cmd' : 'code', ...paths])]
-    .find(command => runCode(command, ['--version']).status === 0);
-}
-
-function installExtension(code) {
-  if (!fs.existsSync(vsix)) throw Error('Bundled VSIX missing. Reinstall the npm package, or run npm run pack:extension in a source checkout.');
-  if (!code) throw Error('VS Code was not found on PATH or in its standard install locations.');
-  const result = runCode(code, ['--install-extension', vsix, '--force'], vsix);
-  if (result.error || result.status !== 0) {
-    const detail = result.stderr?.trim() || result.stdout?.trim() || result.error?.message;
-    throw Error('VS Code could not install the bundled VSIX.' + (detail ? '\n' + detail : ''));
-  }
-  console.log('Installed HIT Language ' + pkg.version + '. Reload the VS Code window to use it.');
-}
-
-function showManualInstallation() {
-  if (fs.existsSync(vsix)) console.error('In VS Code, use Extensions → Install from VSIX and select:\n' + vsix);
-  else console.error('Bundled VSIX missing. Reinstall hit-intent to restore it.');
+  return { project, selected, tools, editor };
 }
 
 const color = process.stdout.isTTY && !('NO_COLOR' in process.env) && process.env.TERM !== 'dumb';
@@ -154,7 +111,7 @@ function menu(title, choices, { checked, initial = 0 } = {}) {
 }
 
 async function setup(args, check, { refresh = false } = {}) {
-  const { project, selected, tools: requestedTools } = options(args, refresh ? 'update' : 'init');
+  const { project, selected, tools: requestedTools, editor } = options(args, refresh ? 'update' : 'init');
   const interactive = !selected.has('--yes') && process.stdin.isTTY && process.stdout.isTTY;
   const clean = selected.has('--clean-skills');
   if (refresh && clean) throw Error('Use hit init --clean-skills to back up and remove editor entries.');
@@ -206,7 +163,12 @@ async function setup(args, check, { refresh = false } = {}) {
   }
 
   const editorIds = Object.keys(targets);
+  const active = activeEditor();
   let tools = requestedTools || previous?.tools;
+  const current = editor || active;
+  if (!requestedTools && (current === 'antigravity' || current === 'cursor')) {
+    tools = [...new Set([...(tools || ['agents']), current])];
+  }
   if (!requestedTools && customize) {
     const labels = editorIds.map(id => editorLabels[id]);
     const defaults = tools || ['agents'];
@@ -223,21 +185,20 @@ async function setup(args, check, { refresh = false } = {}) {
     agentGuidance = choice === 0;
   }
 
-  const compilerOnly = selected.has('--compiler-only');
-  const code = compilerOnly ? undefined : findCode();
-  const detected = Boolean(code);
-  let addExtension = selected.has('--vscode') || detected;
-  if (customize && detected && !selected.has('--vscode')) {
-    const choice = await menu('VS Code language support', ['Install bundled extension', 'Skip extension'], { initial: 0 });
-    if (choice === null) return cancel();
-    addExtension = choice === 0;
+  const extensionTargets = selected.has('--compiler-only') ? [] : editorTargets(editor, active, tools);
+  let installTargets = extensionTargets;
+  if (customize && !editor && extensionTargets.length) {
+    const labels = extensionTargets.map(id => editors[id].label);
+    const choices = await menu('Install HIT Language in', labels, { checked: labels.map((_, index) => index) });
+    if (!choices) return cancel();
+    installTargets = extensionTargets.filter(id => choices.includes(editors[id].label));
   }
 
   if (interactive) {
     console.log('\n' + paint('03  Review', '1;36'));
     console.log('  Editors      ' + (tools || ['agents']).map(id => editorLabels[id]).join(', '));
     console.log('  AGENTS.md    ' + (agentGuidance ? 'Include HIT guidance' : 'Skip adding guidance'));
-    console.log('  VS Code      ' + (addExtension ? 'Install bundled extension' : 'Skip extension'));
+    console.log('  Language     ' + (installTargets.map(id => editors[id].label).join(', ') || 'Skip extension'));
     if (await menu('Apply setup?', ['Apply configuration', 'Cancel']) !== 0) return cancel();
   }
 
@@ -261,22 +222,24 @@ async function setup(args, check, { refresh = false } = {}) {
     console.log('Codex skills: ' + workflows.map(([name]) => '$hit-' + name).join(', '));
   }
   if (slashEditors.length) console.log('Open this workspace in your editor and start a new chat.');
-  if (addExtension) {
+  let extensionFailed = false;
+  for (const id of installTargets) {
+    const launcher = findLauncher(id);
     try {
-      console.log('Installing bundled VS Code extension...');
-      installExtension(code);
+      if (!launcher && !editor && id === 'vscode' && !active) {
+        console.error('VS Code was not found. The HIT Language extension was not installed.');
+        showManualInstallation(id);
+        continue;
+      }
+      installExtension(id, launcher);
     } catch (error) {
       console.error(`Compiler and project skills are ready. ${error.message}`);
-      showManualInstallation();
-      return check(root) || 1;
+      showManualInstallation(id);
+      extensionFailed = true;
     }
   }
-  if (!compilerOnly && !detected) {
-    console.error('VS Code was not found. The HIT Language extension was not installed.');
-    showManualInstallation();
-  }
   console.log('Open ' + (version === 2 ? 'hit/main.hit' : 'hit/plan/main.hit') + ' to get started.');
-  return check(root);
+  return check(root) || Number(extensionFailed);
 }
 
 module.exports = { setup, options };

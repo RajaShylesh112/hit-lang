@@ -3,7 +3,7 @@
   "displayName": "NTH Language",
   "description": "NTH intent language syntax, compiler diagnostics and knowledge-kit completion",
   "publisher": "nth-lang",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "license": "MIT",
   "engines": {
     "vscode": "^1.95.0"
@@ -13,7 +13,9 @@
   ],
   "main": "./extension.js",
   "activationEvents": [
-    "onLanguage:nth"
+    "onLanguage:nth",
+    "workspaceContains:nth/plan/main.nth",
+    "workspaceContains:nth/main.nth"
   ],
   "extensionKind": [
     "workspace"
@@ -84,6 +86,24 @@
             "keyword.control.import.nth"
           ]
         }
+      }
+    ],
+    "commands": [
+      {
+        "command": "nth.browseIntent",
+        "title": "NTH: Browse Intent"
+      },
+      {
+        "command": "nth.browseKnowledge",
+        "title": "NTH: Browse Knowledge"
+      },
+      {
+        "command": "nth.previewContext",
+        "title": "NTH: Preview Context"
+      },
+      {
+        "command": "nth.resolveSelection",
+        "title": "NTH: Resolve Selection"
       }
     ]
   },

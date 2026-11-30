@@ -10,7 +10,7 @@ on:
       version:
         description: Exact version to release
         required: true
-        default: '0.1.0'
+        default: '2.0.0'
         type: string
 permissions:
   contents: read
@@ -34,7 +34,6 @@ jobs:
       - run: node scripts/install-smoke.cjs
       - run: npm install --no-save --package-lock=false @vscode/test-electron
       - run: xvfb-run -a node extensions/vscode/test/run.cjs
-      - run: npm run pack:extension
       - run: mkdir release && cp *.tgz extensions/vscode/*.vsix release/ && cd release && sha256sum *.tgz *.vsix > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:

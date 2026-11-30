@@ -1,37 +1,111 @@
 #!/usr/bin/env node
 'use strict';
-const fs=require('node:fs'),path=require('node:path');const {parse,format,position,highlightTokens}=require('../src/language');const {loadProject,findRoot,context,files,relative}=require('../src/project');const {install}=require('../src/install');const {status}=require('../src/status');const {pruneLegacy}=require('../src/legacy');const {setup,uninstall}=require('../src/setup');const version=require('../package.json').version;
-const {selectTools}=require('../src/editors');
-const HELP=`NTH ${version} — Think freely. Compile deliberately.\n\nUsage: nth <command>\n  setup [--tools <list>]  Set up editor integrations and optionally install the VS Code extension\n  setup --clean-skills    Back up and remove existing NTH skills and commands\n  uninstall --yes [--skills-only]  Remove NTH tools and editor entries\n  init [--tools <list>]   Install a workspace in the current directory\n  update [--prune-legacy] Update managed files; optionally retire old NTH skills\n  check [file]            Validate syntax, scope, imports and kit references\n  check --context <file>  Emit structured context for an AI agent\n  check --ast <file>      Emit deterministic AST and diagnostics\n  check --tokens <file>   List contextual syntax tokens and source locations\n  status                  Show choices, errors and active changes\n  fmt [--check] [file]    Format structural syntax only\n  --version               Print version\n\nAI workflows: $nth-kit, $nth-intent, $nth-compile, $nth-apply, $nth-verify\n`;
-function diagnostic(d){let loc={line:0,character:0};try{loc=position(fs.readFileSync(d.file,'utf8'),d.start);}catch{}console.error(`${path.relative(process.cwd(),d.file)||d.file}:${loc.line+1}:${loc.character+1} ${d.severity} ${d.code}: ${d.message}`);}
-function main(args){const [cmd,...rest]=args;if(!cmd||['-h','--help','help'].includes(cmd)){console.log(HELP);return 0;}if(['--version','-v'].includes(cmd)){console.log(version);return 0;}
-  if(cmd==='uninstall')return uninstall(rest);
-  if(cmd==='setup')return setup(rest,root=>{
-    const previous=process.cwd();
-    try{process.chdir(root);return main(['check']);}finally{process.chdir(previous);}
-  });
-  if(['init','update'].includes(cmd)){const prune=cmd==='update'&&rest.length===1&&rest[0]==='--prune-legacy';const tools=cmd==='init'&&rest.length===2&&rest[0]==='--tools'?selectTools(rest[1]):undefined;if(rest.length&&!prune&&!tools)throw Error('Unexpected argument.');const root=cmd==='init'?process.cwd():findRoot();if(!root)throw Error('Workspace not found.');if(prune){
-    const installed=path.join(root,'nth/dev/install.json');
-    if(!fs.existsSync(installed))throw Error('Run nth init before retiring legacy skills.');
-    JSON.parse(fs.readFileSync(installed,'utf8'));
-  }const retired=prune?pruneLegacy(root):[];for(const [action,file] of [...retired,...install(root,{update:cmd==='update',tools})])console.log(`${action.padEnd(10)} ${file}`);return 0;}
-  const root=findRoot();if(cmd==='check'){
-    if(rest[0]==='--tokens'){
-      if(rest.length!==2)throw Error('Usage: nth check --tokens <file>');
-      const file=path.resolve(rest[1]),source=fs.readFileSync(file,'utf8'),parsed=parse(source);
-      for(const token of highlightTokens(source)){
-        const loc=position(source,token.start);
-        console.log(`${loc.line+1}:${loc.character+1} ${token.type} ${JSON.stringify(source.slice(token.start,token.end))}`);
-      }
-      parsed.diagnostics.forEach(d=>diagnostic({...d,file}));
-      return parsed.diagnostics.length?1:0;
-    }
-    if(rest[0]==='--ast'){if(rest.length!==2)throw Error('Usage: nth check --ast <file>');const p=path.resolve(rest[1]);const r=parse(fs.readFileSync(p,'utf8'));console.log(JSON.stringify(r,null,2));return r.diagnostics.length?1:0;}
-    if(!root)throw Error('No workspace. Use nth init or nth check --ast <file>.');
-    if(rest[0]==='--context'){if(rest.length!==2)throw Error('Usage: nth check --context <file>');const p=path.resolve(rest[1]);const r=loadProject(root,{entry:p});if(!r.docs.has(p)){r.diagnostics.forEach(diagnostic);return 1;}console.log(JSON.stringify(context(r,p),null,2));return r.diagnostics.some(d=>d.severity==='error')?1:0;}
-    if(rest.length>1||rest[0]?.startsWith('-'))throw Error('Usage: nth check [file]');const r=loadProject(root,rest[0]?{entry:path.resolve(rest[0])}:{});r.diagnostics.forEach(diagnostic);const count=r.diagnostics.filter(d=>d.severity==='error').length;console.log(`${r.docs.size} intent files, ${r.kits.size} kits, ${count} errors. Semantic verification requires an agent.`);return count?1:0;
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { parse, format, position } = require('../src/language');
+const { findRoot, loadProject, syntaxOptions, workspaceVersion } = require('../src/project');
+const { setup, options: setupOptions } = require('../src/setup');
+const { reviewCommand } = require('../src/review');
+const { migrate } = require('../src/migrate');
+const { serveMcp } = require('../src/mcp');
+const { buildTrace } = require('../src/trace');
+const { version } = require('../package.json');
+
+const help = [
+  'NTH ' + version,
+  '',
+  '  nth init ["Describe the change"]   Set up intent and editor skills',
+  '  nth check [file] [--fix]           Check intent or fix formatting',
+  '  nth approve [change]               Approve intent or a named plan',
+  '  nth status [change]                See choices, approval, and checks',
+  '',
+  'Editor skills: nth-kit, nth-new, nth-plan, nth-build, nth-test',
+  'Docs: https://nth-lang.readthedocs.io/en/v2.0.0/',
+].join('\n');
+
+function diagnostic(item) {
+  const source = fs.existsSync(item.file) ? fs.readFileSync(item.file, 'utf8') : '';
+  const line = item.line || position(source, item.start || 0).line + 1;
+  console.error((path.relative(process.cwd(), item.file) || item.file) + ':' + line +
+    ' ' + (item.severity || 'error') + ' ' + (item.code ? item.code + ': ' : '') + item.message);
+}
+
+function check(args, root) {
+  const fix = args.includes('--fix');
+  const options = args.filter(arg => arg !== '--fix');
+  if (options[0] === '--tap') {
+    if (fix || options.length !== 2) throw Error('Usage: nth check --tap <report-file>');
+    return reviewCommand('evidence', options);
   }
-  if(cmd==='status'){if(!root)throw Error('Workspace not found.');if(rest.length)throw Error('Unexpected argument.');const r=status(root);console.log(`${r.files} intent files | ${r.unresolved} unresolved select blocks | ${r.errors} structural errors`);for(const c of r.changes)console.log(`${c.name}: ${c.done}/${c.total} tasks; ${c.state}`);if(!r.changes.length)console.log('No active changes.');return r.errors?1:0;}
-  if(cmd==='fmt'){const check=rest.includes('--check'),names=rest.filter(x=>x!=='--check');if(names.length>1||names[0]?.startsWith('-'))throw Error('Usage: nth fmt [--check] [file]');if(!names.length&&!root)throw Error('Workspace not found.');const targets=names.length?[path.resolve(names[0])]:files(path.join(root,'nth/plan'),p=>p.endsWith('.nth'));let fail=false;for(const p of targets){if(path.extname(p)!=='.nth'||fs.lstatSync(p).isSymbolicLink())throw Error('Only regular .nth files may be formatted.');const old=fs.readFileSync(p,'utf8'),r=format(old);if(r.diagnostics.length){r.diagnostics.forEach(d=>diagnostic({...d,file:p}));fail=true;continue;}if(r.text!==old){console.log(`${check?'needs format':'formatted'} ${p}`);if(check)fail=true;else fs.writeFileSync(p,r.text);}}return fail?1:0;}
-  throw Error('Unknown command '+cmd+'; see nth --help.');}
-Promise.resolve().then(()=>main(process.argv.slice(2))).then(code=>{process.exitCode=code;}).catch(e=>{console.error('NTH: '+e.message);process.exitCode=1;});
+  if (options.length > 1 || options[0]?.startsWith('-') || args.length - options.length > 1) {
+    throw Error('Usage: nth check [file] [--fix]');
+  }
+  const target = options[0] && path.resolve(options[0]);
+  if (!root && !target) throw Error('Run nth init to start a workspace.');
+  if (target && path.extname(target) !== '.nth') throw Error('Expected an .nth file.');
+  const project = root && loadProject(root, target ? { entry: target } : {});
+  const selected = target ? [target] : [...project.docs.keys()];
+  let issues = project ? project.diagnostics : [];
+  if (target && !project?.docs.has(target)) {
+    if (!fs.lstatSync(target).isFile()) throw Error('Expected a regular .nth file.');
+    const source = fs.readFileSync(target, 'utf8');
+    issues = parse(source, syntaxOptions(target, source)).diagnostics.map(item => ({ ...item, file: target }));
+  }
+  if (project && !target) issues = issues.concat(buildTrace(root, project).issues.map(item => ({ ...item, file: path.resolve(root, item.file) })));
+  for (const issue of issues) diagnostic(issue);
+  const errors = issues.filter(item => item.severity !== 'warning').length;
+  const choices = issues.filter(item => item.code === 'NTH300').length;
+  if (!errors && fix) for (const file of selected) {
+    if (!fs.lstatSync(file).isFile()) throw Error('Expected a regular .nth file.');
+    const source = fs.readFileSync(file, 'utf8');
+    const formatted = format(source, syntaxOptions(file, source));
+    if (!formatted.diagnostics.length && formatted.text !== source) {
+      fs.writeFileSync(file, formatted.text);
+      console.log('Formatted ' + path.relative(process.cwd(), file));
+    }
+  }
+  console.log(errors + ' errors, ' + choices + ' open choices.');
+  return errors ? 1 : 0;
+}
+
+function main([command, ...args]) {
+  if (!command || ['-h', '--help', 'help'].includes(command)) { console.log(help); return 0; }
+  if (command === '--version' || command === '-v') { console.log(version); return 0; }
+  const root = findRoot();
+  if (command === 'init') {
+    const title = args[0] && !args[0].startsWith('-') ? args.shift() : undefined;
+    const migrateProject = args.includes('--migrate');
+    if (migrateProject) {
+      if (title || args.filter(flag => flag === '--migrate').length !== 1) throw Error('Usage: nth init --migrate');
+      args = args.filter(flag => flag !== '--migrate');
+      if (setupOptions(args).project) throw Error('Run nth init --migrate from the workspace to migrate.');
+      migrate(root, ['--write']);
+    }
+    if (!migrateProject && root && workspaceVersion(root) === 1) {
+      throw Error('This workspace uses V1. Run nth init --migrate to create nth/main.nth.');
+    }
+    if (title) {
+      if (setupOptions(args).project) throw Error('Run nth init with a title from the project folder.');
+      reviewCommand('start', [title]);
+    }
+    return setup(args, directory => check([], directory));
+  }
+  if (command === 'check') return check(args, root);
+  if (command === 'approve') return reviewCommand(command, args);
+  if (command === 'status') {
+    if (!root) throw Error('Run nth init to start a workspace.');
+    return reviewCommand('review', args);
+  }
+  if (command === 'mcp') {
+    if (!args.length) return serveMcp(root, version);
+    if (args.length !== 2 || args[0] !== '--workspace') throw Error('Usage: nth mcp [--workspace <directory>]');
+    const directory = path.resolve(args[1]);
+    if (!fs.statSync(directory, { throwIfNoEntry: false })?.isDirectory()) throw Error('MCP workspace directory does not exist.');
+    return serveMcp(findRoot(directory), version);
+  }
+  throw Error('Unknown command ' + command + '. See nth --help.');
+}
+
+Promise.resolve().then(() => main(process.argv.slice(2))).then(code => { process.exitCode = code; })
+  .catch(error => { console.error('NTH: ' + error.message); process.exitCode = 1; });

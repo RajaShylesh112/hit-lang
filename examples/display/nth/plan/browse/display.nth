@@ -1,5 +1,5 @@
 #include "../kits/display.csv"
-#include "../kits/display.xml"
+#include "../kits/display.md"
 feature display {
     Create an edge-to-edge display;
     why: Maximise usable screen area;

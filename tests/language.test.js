@@ -1,7 +1,9 @@
 'use strict';
-const test=require('node:test'),a=require('node:assert/strict');const {parse,format,KEYWORDS,references,structuralExpression,parseCSV,parseXML,topics}=require('../src');
+const test=require('node:test'),a=require('node:assert/strict');const {parse:parseSource,format:formatSource,KEYWORDS,LEGACY_TYPES,references,structuralExpression,parseCSV,parseMarkdown}=require('../src');
+const {parseXML,topics}=require('../src/legacy-xml');
+const parse=s=>parseSource(s,{version:1});const format=s=>formatSource(s,{version:1});
 const ok=s=>{const r=parse(s);a.deepEqual(r.diagnostics,[]);return r;};const bad=s=>a.ok(parse(s).diagnostics.length);
-test('exactly 11 contextual keywords',()=>a.equal(KEYWORDS.length,11));
+test('exactly eight V2 contextual keywords',()=>a.equal(KEYWORDS.length,8));
 test('ordinary English keyword words remain text',()=>{const r=ok('feature camera { The user must know why it failed; must: Explain why; }');const decl=r.ast.items[0];a.equal(decl.items[0].kind,'plain');a.equal(decl.items[1].label,'must');a.deepEqual(r.tokens.filter(t=>t.kind==='keyword').map(t=>t.value),['feature','must']);});
 test('all declaration types and modifiers',()=>{for(const type of ['goal','flow','feature']){const r=ok(`${type} main { why: reason; must: constraint; expect: outcome; prefer: option; }`);a.equal(r.ast.items[0].items.length,4);}});
 test('nested if, else, using and interstitial comment',()=>{const r=ok('flow main { if (A (nested) state) { using (Reference) { Adopt only this; } } // comment\n else { Try another; } }');const n=r.ast.items[0].items[0];a.equal(n.text,'A (nested) state');a.equal(n.items[0].kind,'using');a.equal(n.alternate[0].text,'Try another');a.equal(n.between.length,1);});
@@ -25,10 +27,24 @@ test('semantic highlighting recognizes all contextual keywords and syntax',()=>{
     'flow save { Open -> Save; }',
     '#include "kits/world.csv"\nfeature search\n{\nwhy\n: Use local options;\nmust: Search locally;\nexpect: Fast results;\nprefer: Short labels;\nusing\n(Spotlight) { Copy the flow; }\nif\n(Offline) { Search locally; } else { Search online; }\nselect\n{ Fast; Exact; }\nReadability > Speed;\nUse @world.search.local;\n// note\nSay "must: fake -> @ignored";\n}'
   ];
-  const items=programs.flatMap(source=>highlightTokens(source).map(t=>[source.slice(t.start,t.end),t.type]));
-  a.deepEqual(new Set(items.filter(([,type])=>type==='keyword').map(([text])=>text)),new Set(KEYWORDS));
+  const items=programs.flatMap(source=>highlightTokens(source,{version:1}).map(t=>[source.slice(t.start,t.end),t.type]));
+  a.deepEqual(new Set(items.filter(([,type])=>type==='keyword').map(([text])=>text)),new Set([...LEGACY_TYPES,...KEYWORDS.slice(3),'if','else','using']));
   for(const token of [['#include','macro'],['@world.search.local','enumMember'],['->','operator'],['>','operator'],['{','nthPunctuation'],['// note','comment'],['"must: fake -> @ignored"','string']]){
     a.ok(items.some(item=>JSON.stringify(item)===JSON.stringify(token)),String(token));
   }
   a.equal(items.filter(([text,type])=>text==='must'&&type==='keyword').length,1);
+});
+
+test('Markdown kits preserve diagrams and sources, and reject duplicate topic IDs', () => {
+  const input = [
+    '# Web', '## Server rendering {#SSR}', '### Block diagram', '```text',
+    '## This is part of the diagram', '[Client] -> [Server]', '```', '### Sources',
+    '- [Source](https://example.org)', '## Client Rendering', 'Render in the browser.',
+  ].join('\r\n');
+  const [server, client] = parseMarkdown(input);
+  a.equal(server.id, 'SSR');
+  a.match(server.description, /## This is part of the diagram/);
+  a.match(server.description, /https:\/\/example\.org/);
+  a.equal(client.id, 'Client_Rendering');
+  a.throws(() => parseMarkdown('## A {#SSR}\n## B {#SSR}'), /Duplicate Markdown topic identifier/);
 });

@@ -1,5 +1,5 @@
 #include "kits/notes.csv"
-#include "kits/notes.xml"
+#include "kits/notes.md"
 goal notes {
     Let people remember things without unnecessary steps;
     must: Keep notes private on the device;

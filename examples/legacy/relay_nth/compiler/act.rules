@@ -1,8 +1,0 @@
-INPUT: act functions and imported kit values
-OUTPUT: User flows, state model, requirements and exceptions
-PRESERVE: Every explicit intent; distinguish knowledge from decisions.
-ON AMBIGUITY: Stop affected transformation; emit question and focused picker.
-ON CONFLICT: Report both source locations; do not choose.
-ON MISSING: Mark unresolved; do not invent requirements.
-TRACE: Output must cite function and revision.
-APPROVAL: Human approves semantic interpretation and generated artifacts.

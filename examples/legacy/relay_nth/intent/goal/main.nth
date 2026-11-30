@@ -1,6 +1,0 @@
-#include "../../kit/where.csv"
-#include "../../kit/world.xml"
-
-goal north() {
-    Replace application hunting with direct, deliberate actions. A person should reach communication, navigation, remembering and capturing without opening an app grid. Keep a full screen and ordinary apps available when precision matters. I want computing to retreat into the background without secretly observing people. The first users are mobile professionals and commuters; this is a hypothesis, not validated demand. Success means fewer deliberate interaction steps without lower task completion or trust.
-}

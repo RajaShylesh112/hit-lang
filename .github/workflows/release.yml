@@ -15,10 +15,8 @@ jobs:
           node-version: 22
       - run: npm run build
       - run: npm test
-      - run: npm pack --dry-run
       - run: npm pack
       - run: node scripts/install-smoke.cjs
-      - run: npm run pack:extension
       - run: sha256sum *.tgz extensions/vscode/*.vsix > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:

@@ -8,24 +8,6 @@
     ],
     "description": "NTH goal"
   },
-  "flow": {
-    "prefix": "flow",
-    "body": [
-      "flow ${1:name} {",
-      "\t$0",
-      "}"
-    ],
-    "description": "NTH flow"
-  },
-  "feature": {
-    "prefix": "feature",
-    "body": [
-      "feature ${1:name} {",
-      "\t$0",
-      "}"
-    ],
-    "description": "NTH feature"
-  },
   "why": {
     "prefix": "why",
     "body": [
@@ -54,25 +36,6 @@
     ],
     "description": "NTH prefer"
   },
-  "if": {
-    "prefix": "if",
-    "body": [
-      "if (${1:situation}) {",
-      "\t${2:Describe behavior};",
-      "}",
-      "else {",
-      "\t$0",
-      "}"
-    ]
-  },
-  "using": {
-    "prefix": "using",
-    "body": [
-      "using (${1:reference}) {",
-      "\t$0",
-      "}"
-    ]
-  },
   "select": {
     "prefix": "select",
     "body": [
@@ -85,7 +48,25 @@
   "include": {
     "prefix": "include",
     "body": [
-      "#include \"${1:kits/domain.xml}\""
+      "#include \"${1:kits/domain.md}\""
     ]
+  },
+  "problem": {
+    "prefix": "problem",
+    "body": [
+      "problem \\${1:name} {",
+      "\\t$0",
+      "}"
+    ],
+    "description": "NTH problem"
+  },
+  "strategy": {
+    "prefix": "strategy",
+    "body": [
+      "strategy \\${1:name} {",
+      "\\t$0",
+      "}"
+    ],
+    "description": "NTH strategy"
   }
 }

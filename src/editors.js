@@ -3,23 +3,18 @@
 const targets = {
   agents: ['.agents/skills'],
   codex: ['.agents/skills'],
-  antigravity: ['.agent/skills', '.agent/workflows', '.md'],
+  antigravity: ['.agents/skills'],
   cursor: ['.cursor/skills', '.cursor/commands', '.md'],
   claude: ['.claude/skills', '.claude/commands', '.md'],
   'github-copilot': ['.github/skills', '.github/prompts', '.prompt.md'],
 };
 
 const workflows = [
-  ['kit', 'kit', 'Research and create a CSV or XML knowledge kit.',
-    'Ask for the domain if it is missing, then follow the kit workflow.'],
-  ['new', 'intent', 'Scaffold a requested goal, flow, or feature.',
-    'Ask for the declaration kind and name if missing. Scaffold the requested file without choosing its intent or overwriting a file.'],
-  ['plan', 'compile', 'Draft an implementation plan for the named intent.',
-    'Follow the compile workflow for the requested scope. Present the plan for explicit approval.'],
-  ['build', 'apply', 'Implement a specific approved NTH plan.',
-    'Verify approval and fingerprints for the named change before applying it.'],
-  ['test', 'verify', 'Run relevant checks and record verification evidence.',
-    'Review the implementation diff and run checks. Record evidence in review.md. Sync or archive only after explicit acceptance.'],
+  ['kit', 'Research a domain or create a knowledge kit.'],
+  ['new', 'Help write a goal, problem, or strategy.'],
+  ['plan', 'Draft a plan for the selected intent.'],
+  ['build', 'Implement an approved plan within its scope.'],
+  ['test', 'Run the checks and report the observed results.'],
 ];
 
 function selectTools(value) {
@@ -33,15 +28,14 @@ function selectTools(value) {
 function commandsFor(tool) {
   const [skills, commands, suffix] = targets[tool];
   if (!commands) return [];
-  return workflows.map(([name, skill, description, instruction]) => {
-    const header = tool === 'github-copilot' ? { name: 'nth-' + name, description } : { description };
+  return workflows.map(([name, description]) => {
+    const id = 'nth-' + name;
+    const header = tool === 'github-copilot' ? { name: id, description } : { description };
     const frontmatter = Object.entries(header).map(([key, value]) => key + ': ' + JSON.stringify(value));
     return {
-      target: commands + '/nth-' + name + suffix,
-      data: Buffer.from(['---', ...frontmatter, '---', '',
-        '# NTH ' + name, '',
-        'Read `' + skills + '/nth-' + skill + '/SKILL.md` and follow its constraints.',
-        instruction, '',
+      target: commands + '/' + id + suffix,
+      data: Buffer.from(['---', ...frontmatter, '---', '', '# ' + id, '',
+        'Read `' + skills + '/' + id + '/SKILL.md` and follow its instructions.', '',
       ].join('\n')),
     };
   });

@@ -1,18 +1,17 @@
-(* NTH 0.1 — contextual lexical rules in language.md *)
-program     = { comment | import }, declaration, { comment }, EOF ;
-import      = "#include", quoted_path, [ ";" ] ;
-declaration = ( "goal" | "flow" | "feature" ), identifier, body ;
-body        = "{", { statement }, "}" ;
-statement   = comment | modifier | conditional | reference | selection | plain ;
-modifier    = ( "why" | "must" | "expect" | "prefer" ), ":", prose, ";" ;
-conditional = "if", "(", condition_text, ")", body, [ {comment}, "else", body ] ;
-reference   = "using", "(", condition_text, ")", body ;
-selection   = "select", "{", {comment}, alternative, {comment}, alternative,
-              {comment | alternative}, "}" ;
-alternative = prose, ";" ; (* no sequence/priority expression *)
-plain       = prose, ";" ; (* may contain homogeneous sequence or priority chain *)
-identifier  = ( ASCII_letter | "_" ), { ASCII_letter | digit | "_" | "-" } ;
-comment     = "//", { non_newline_character } ;
-quoted_path = '"', { path_character | escaped_quote | escaped_backslash }, '"' ;
-(* prose and condition_text are contextual tokens, not English grammar.
-   They consume nonempty text up to the matching unquoted/unescaped delimiter. *)
+(* NTH 2.0 — prose is contextual text ending at an unquoted semicolon. *)
+program          = { comment | import }, { comment | declaration }, EOF ;
+import           = "#include", quoted_path, [ ";" ] ;
+declaration      = declaration_type, identifier, [ parents ], ( declaration_body | ":", prose, ";" ) ;
+declaration_type = "goal" | "problem" | "strategy" ;
+parents          = "(", parent, { ",", parent }, ")" ;
+parent           = "@", declaration_type, ".", identifier ;
+declaration_body = "{", { declaration | statement }, "}" ;
+statement        = comment | modifier | selection | plain ;
+modifier         = ( "why" | "must" | "prefer" | "expect" ), ":", prose, ";" ;
+selection        = "select", "{", { comment }, alternative, { comment }, alternative,
+                   { comment | alternative }, "}" ;
+alternative      = prose, ";" ;
+plain            = prose, ";" ;
+identifier       = ( ASCII_letter | "_" ), { ASCII_letter | digit | "_" | "-" } ;
+comment          = "//", { non_newline_character } ;
+quoted_path      = '"', { path_character | escaped_quote | escaped_backslash }, '"' ;

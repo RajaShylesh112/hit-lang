@@ -1,9 +1,0 @@
-Actor,Trigger,Action,State,Constraint,Feedback
-Owner,Typed request,Call,Idle,No background recording,Action card
-Bystander,Physical press,Go,Draft,Explicit confirmation,Error explanation
-Recipient,Lock,Remember,Awaiting confirmation,Offline explanation,Tactile pulse
-Accessibility user,Disconnect,Look,Done,Physical gate,Capture LED
-Service provider,Shutter close,Open app drawer,Blocked,No hidden cloud,Local receipt
-,Confirm,Clear history,Locked,Cancelable draft,Provider handoff
-,Discard,Emergency dialer,Disconnected,,
-,Offline,,,,

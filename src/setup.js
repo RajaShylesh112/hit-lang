@@ -1,20 +1,19 @@
 'use strict';
 
 const { spawnSync } = require('node:child_process');
-const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { emitKeypressEvents } = require('node:readline');
 const { createInterface } = require('node:readline/promises');
 const { resetSkills } = require('./legacy');
-const { install } = require('./install');
+const { findRoot } = require('./project');
+const { install, installVersion, manifestPath } = require('./install');
 const { selectTools, targets, workflows } = require('./editors');
 const pkg = require('../package.json');
 
 const windows = process.platform === 'win32';
-const release = pkg.nthRelease || pkg.version;
-const releaseUrl = 'https://github.com/RajaShylesh112/nth-lang/releases/download/v' + release;
-const vsixName = 'nth-language-' + pkg.version + '.vsix';
+const vsix = path.join(__dirname, '../extensions/vscode/nth-language.vsix');
 
 function options(args) {
   const flags = new Set(['--yes', '--compiler-only', '--vscode', '--clean-skills']);
@@ -28,7 +27,7 @@ function options(args) {
     } else if (value === '--tools' && tools === undefined && args[index + 1]) {
       tools = selectTools(args[++index]);
     } else if (!flags.has(value) || selected.has(value)) {
-      throw Error('Usage: nth setup [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode | --clean-skills]');
+      throw Error('Usage: nth init [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode | --clean-skills]');
     } else {
       selected.add(value);
     }
@@ -52,152 +51,207 @@ function vscode(args, { quiet = false, file, capture = false } = {}) {
   return spawnSync('code', args, { stdio, encoding: 'utf8' });
 }
 
-function download(name, destination) {
-  const curl = windows ? 'curl.exe' : 'curl';
-  const result = spawnSync(curl, ['--fail', '--silent', '--show-error', '--location',
-    '--max-time', '90', '--output', destination, releaseUrl + '/' + name], { stdio: 'inherit' });
-  if (result.error || result.status !== 0) throw Error('Could not download ' + name + '. Check your connection and curl installation.');
-}
-
 function installExtension() {
-  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nth-vscode-'));
-  try {
-    const checksums = path.join(temp, 'SHA256SUMS');
-    const file = path.join(temp, vsixName);
-    download('SHA256SUMS', checksums);
-    download(vsixName, file);
-    const expected = fs.readFileSync(checksums, 'utf8').split(/\r?\n/)
-      .map(line => /^([a-f\d]{64})\s+\*?(.+)$/i.exec(line))
-      .find(match => match && match[2] === vsixName)?.[1];
-    const actual = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-    if (!expected || expected.toLowerCase() !== actual) throw Error('The VSIX did not match the release checksum.');
-    const result = vscode(['--install-extension', file, '--force'], { file });
-    if (result.error || result.status !== 0) throw Error('VS Code could not install the verified VSIX.');
-  } finally {
-    fs.rmSync(temp, { recursive: true, force: true });
+  if (!fs.existsSync(vsix)) throw Error('Bundled VSIX missing. Reinstall the npm package, or run npm run pack:extension in a source checkout.');
+  const result = vscode(['--install-extension', vsix, '--force'], { file: vsix, capture: true });
+  if (result.error || result.status !== 0) {
+    const detail = result.stderr?.trim() || result.stdout?.trim() || result.error?.message;
+    throw Error('VS Code could not install the bundled VSIX.' + (detail ? '\n' + detail : ''));
   }
 }
 
-function uninstall(args) {
-  const skillsOnly = args.includes('--skills-only');
-  if (!args.includes('--yes') || args.length !== (skillsOnly ? 2 : 1)) {
-    throw Error('Usage: nth uninstall --yes [--skills-only]');
+function refreshExtension() {
+  if (vscode(['--version'], { quiet: true }).status !== 0) {
+    throw Error('The VS Code code command is unavailable. Enable the VS Code CLI or install the bundled VSIX manually.');
   }
-  const removed = resetSkills(process.cwd(), os.homedir(), { permanent: true });
-  for (const file of removed) console.log('Removed  ' + file);
-  console.log(`Removed ${removed.length} NTH editor entries. Reopen your editor and start a new chat.`);
-  if (skillsOnly) return 0;
-
-  let failed = false;
-  if (vscode(['--version'], { quiet: true }).status === 0) {
-    const list = vscode(['--list-extensions'], { quiet: true, capture: true });
-    if (list.status !== 0) {
-      console.error('Could not list VS Code extensions. Check for NTH Language in the Extensions panel.');
-      failed = true;
-    } else if (list.stdout.toLowerCase().split(/\r?\n/).includes('nth-lang.nth-language')) {
-      failed = vscode(['--uninstall-extension', 'nth-lang.nth-language']).status !== 0;
-    }
-  } else {
-    console.log('VS Code CLI unavailable. If you installed NTH Language, remove it in VS Code’s Extensions panel.');
-  }
-
-  if (windows && process.env.LOCALAPPDATA) {
-    const base = path.join(process.env.LOCALAPPDATA, 'NTH');
-    if (fs.lstatSync(base, { throwIfNoEntry: false })?.isDirectory()) {
-      for (const name of ['workflow-0.1.0', 'nth-intent', 'wizard-0.1.0']) {
-        fs.rmSync(path.join(base, name), { recursive: true, force: true });
-      }
-    }
-  }
-
-  const npm = spawnSync(windows ? 'npm.cmd uninstall -g nth-intent nth @nth-lang/compiler' : 'npm',
-    windows ? [] : ['uninstall', '-g', 'nth-intent', 'nth', '@nth-lang/compiler'],
-    { shell: windows, stdio: 'inherit' });
-  if (npm.error || npm.status !== 0) {
-    console.error('Global npm uninstall failed.');
-    failed = true;
-  }
-  console.log('Project files are preserved. Start a fresh editor session to refresh its command menu.');
-  return failed ? 1 : 0;
+  installExtension();
+  console.log('Installed NTH Language ' + pkg.version + '. Reload the VS Code window to use it.');
 }
+
+const color = process.stdout.isTTY && !('NO_COLOR' in process.env) && process.env.TERM !== 'dumb';
+const paint = (text, code) => color ? '\x1b[' + code + 'm' + text + '\x1b[0m' : text;
+const editorLabels = {
+  agents: 'Shared agent skills',
+  codex: 'Codex',
+  antigravity: 'Antigravity',
+  cursor: 'Cursor',
+  claude: 'Claude Code',
+  'github-copilot': 'GitHub Copilot',
+};
 
 function banner(title) {
-  const colour = process.stdout.isTTY && !('NO_COLOR' in process.env);
-  const line = colour ? '\x1b[1;36m' : '';
-  const end = colour ? '\x1b[0m' : '';
-  console.log(`\n${line}N T H  /  ${title}  ${pkg.version}${end}\n`);
+  console.log('\n' + paint(' NTH ', '1;30;46') + '  ' + paint(title, '1') + '  ' + paint('v' + pkg.version, '2'));
+  console.log('      Intent -> Plan -> Build -> Verify');
+}
+
+function menu(title, choices, { checked, initial = 0 } = {}) {
+  const input = process.stdin;
+  const output = process.stdout;
+  const multiple = checked !== undefined;
+  const selected = new Set(checked);
+  let cursor = initial;
+  const render = () => {
+    const width = Math.max(1, (output.columns || 80) - 1);
+    for (const [index, label] of choices.entries()) {
+      const focused = cursor === index;
+      const marker = multiple ? (selected.has(index) ? '[x]' : '[ ]') : (focused ? '(*)' : '( )');
+      const row = ((focused ? ' > ' : '   ') + marker + ' ' + label).slice(0, width);
+      output.clearLine(0);
+      output.write(paint(row, focused ? '1;30;46' : selected.has(index) ? '32' : '0') + '\n');
+    }
+  };
+
+  console.log('\n' + paint(title, '1;36'));
+  console.log(paint('Up/Down: move  ' + (multiple ? 'Space: toggle  ' : '') + 'Enter: select  Esc: cancel', '2'));
+  render();
+  const wasRaw = input.isRaw;
+  emitKeypressEvents(input);
+  return new Promise(resolve => {
+    const finish = value => {
+      input.off('keypress', onKey);
+      input.setRawMode(wasRaw);
+      input.pause();
+      resolve(value);
+    };
+    const onKey = (_text, key = {}) => {
+      if (key.name === 'escape' || (key.ctrl && key.name === 'c')) return finish(null);
+      if (key.name === 'return' || key.name === 'enter') {
+        if (!multiple) return finish(cursor);
+        if (selected.size) return finish(choices.filter((_label, index) => selected.has(index)));
+        return;
+      }
+      if (key.name === 'up') cursor = (cursor + choices.length - 1) % choices.length;
+      else if (key.name === 'down') cursor = (cursor + 1) % choices.length;
+      else if (key.name === 'space' && multiple) {
+        if (selected.has(cursor)) selected.delete(cursor);
+        else selected.add(cursor);
+      } else return;
+      output.moveCursor(0, -choices.length);
+      render();
+    };
+    input.on('keypress', onKey);
+    input.setRawMode(true);
+    input.resume();
+  });
 }
 
 async function setup(args, check) {
   const { project, selected, tools: requestedTools } = options(args);
   const interactive = !selected.has('--yes') && process.stdin.isTTY && process.stdout.isTTY;
-  const terminal = interactive ? createInterface({ input: process.stdin, output: process.stdout }) : null;
   const clean = selected.has('--clean-skills');
-  if (clean && !terminal && !selected.has('--yes')) throw Error('Use --yes to confirm cleanup in a non-interactive terminal.');
-  let root;
-  let addExtension;
-  let tools = requestedTools;
-  try {
-    banner(clean ? 'Skill reset' : 'Setup wizard');
-    const answer = !project && terminal ? await terminal.question(`Project directory [${process.cwd()}]: `) : '';
-    const requested = path.resolve(project || answer.trim() || process.cwd());
-    if (!fs.statSync(requested, { throwIfNoEntry: false })?.isDirectory()) {
-      throw Error('Project directory does not exist: ' + requested);
+  if (clean && !interactive && !selected.has('--yes')) throw Error('Use --yes to confirm cleanup in a non-interactive terminal.');
+  banner(clean ? 'Skill reset' : 'Setup wizard');
+  let requested = path.resolve(project || findRoot() || process.cwd());
+  if (interactive && !project) {
+    const choice = await menu('01  Workspace', [findRoot() ? 'Use this workspace' : 'Use current folder', 'Choose another folder', 'Cancel']);
+    if (choice === null || choice === 2) return 0;
+    if (choice === 1) {
+      const terminal = createInterface({ input: process.stdin, output: process.stdout });
+      try {
+        const answer = await terminal.question('Project directory: ');
+        if (!answer.trim()) return 0;
+        requested = path.resolve(answer.trim());
+      } finally {
+        terminal.close();
+      }
     }
-    root = fs.realpathSync(requested);
-    if (clean) {
-      if (terminal && !/^y(?:es)?$/i.test((await terminal.question('Move NTH skills and commands from this project and your user profile to backups? [y/N]: ')).trim())) return 0;
-      const moved = resetSkills(root);
-      for (const backup of moved) console.log('Backed up  ' + backup);
-      console.log(`Moved ${moved.length} NTH skill or command entries. Restart the editor before checking its menu.`);
-      return 0;
-    }
-    if (!tools && terminal) {
-      console.log('  01  Editor integrations\n      ' + Object.keys(targets).join(' · '));
-      const choice = (await terminal.question('Editors (comma-separated, Enter for all): ')).trim();
-      tools = selectTools(choice || 'all');
-    }
-    const detected = !selected.has('--compiler-only') && vscode(['--version'], { quiet: true }).status === 0;
-    addExtension = selected.has('--vscode') || detected;
-    if (detected && terminal && !selected.has('--vscode')) {
-      const choice = (await terminal.question('Install the NTH extension in VS Code? [Y/n]: ')).trim();
-      addExtension = !/^no?$/i.test(choice);
-    }
-    const scope = addExtension ? 'compiler, project skills, and VS Code extension' : 'compiler and project skills';
-    console.log(`  Project    ${root}\n  Includes   ${scope}`);
-    if (terminal && /^no?$/i.test((await terminal.question('Continue? [Y/n]: ')).trim())) {
-      console.log('Setup cancelled.');
-      return 0;
-    }
-  } finally {
-    terminal?.close();
+  }
+  if (!fs.statSync(requested, { throwIfNoEntry: false })?.isDirectory()) {
+    throw Error('Project directory does not exist: ' + requested);
+  }
+  const root = fs.realpathSync(requested);
+  console.log(paint('  Folder: ', '2') + root);
+  const cancel = () => {
+    console.log('Setup cancelled.');
+    return 0;
+  };
+
+  if (clean) {
+    if (interactive && await menu('Back up and remove NTH editor entries?', ['Yes', 'No'], { initial: 1 }) !== 0) return cancel();
+    const moved = resetSkills(root);
+    for (const backup of moved) console.log('Backed up  ' + backup);
+    console.log(`Moved ${moved.length} NTH skill or command entries. Restart the editor before checking its menu.`);
+    return 0;
   }
 
-  const manifest = path.join(root, 'nth', 'dev', 'install.json');
-  console.log('  02  Project and skills');
-  for (const [action, file] of install(root, { update: fs.existsSync(manifest), tools })) {
-    if (action !== 'unchanged') console.log(`${action.padEnd(10)} ${file}`);
+  const version = installVersion(root);
+  const manifest = manifestPath(root, version);
+  const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : undefined;
+  let customize = interactive;
+  if (interactive && previous) {
+    const choice = await menu('02  Existing workspace', ['Use saved editor settings', 'Customize setup', 'Cancel']);
+    if (choice === null || choice === 2) return cancel();
+    customize = choice === 1;
   }
+
+  const editorIds = Object.keys(targets);
+  let tools = requestedTools || previous?.tools;
+  if (!requestedTools && customize) {
+    const labels = editorIds.map(id => editorLabels[id]);
+    const defaults = tools || ['agents'];
+    const choices = await menu('Editor integrations', labels, {
+      checked: editorIds.flatMap((id, index) => defaults.includes(id) ? [index] : []),
+    });
+    if (!choices) return cancel();
+    tools = editorIds.filter(id => choices.includes(editorLabels[id]));
+  }
+  let agentGuidance = previous?.agentGuidance ?? true;
+  if (customize) {
+    const choice = await menu('Project instructions', ['Include NTH guidance in AGENTS.md', 'Skip adding project instructions'], { initial: agentGuidance ? 0 : 1 });
+    if (choice === null) return cancel();
+    agentGuidance = choice === 0;
+  }
+
+  const detected = !selected.has('--compiler-only') && vscode(['--version'], { quiet: true }).status === 0;
+  let addExtension = selected.has('--vscode') || detected;
+  if (customize && detected && !selected.has('--vscode')) {
+    const choice = await menu('VS Code language support', ['Install bundled extension', 'Skip extension'], { initial: 0 });
+    if (choice === null) return cancel();
+    addExtension = choice === 0;
+  } else if (customize && !selected.has('--compiler-only') && !detected) {
+    console.log(paint('  VS Code command unavailable. Extension setup skipped.', '2'));
+  }
+
+  if (interactive) {
+    console.log('\n' + paint('03  Review', '1;36'));
+    console.log('  Editors      ' + (tools || ['agents']).map(id => editorLabels[id]).join(', '));
+    console.log('  AGENTS.md    ' + (agentGuidance ? 'Include NTH guidance' : 'Skip adding guidance'));
+    console.log('  VS Code      ' + (addExtension ? 'Install bundled extension' : 'Skip extension'));
+    if (await menu('Apply setup?', ['Apply configuration', 'Cancel']) !== 0) return cancel();
+  }
+
+  const changes = install(root, { update: Boolean(previous), tools, agentGuidance, version });
   const installedTools = JSON.parse(fs.readFileSync(manifest, 'utf8')).tools;
-  console.log('Editor integrations: ' + installedTools.join(', '));
-  if (installedTools.some(tool => targets[tool][1])) {
-    console.log('In a new editor chat, use: ' +
+  if (interactive) {
+    const written = changes.filter(([action]) => action === 'installed').length;
+    console.log('\n' + paint(' Workspace ready ', '1;30;42') + '  ' + written + ' entries written');
+  } else {
+    for (const [action, file] of changes) {
+      if (action !== 'unchanged') console.log(`${action.padEnd(10)} ${file}`);
+    }
+  }
+  console.log('Editor integrations: ' + installedTools.map(id => editorLabels[id]).join(', '));
+  const slashEditors = installedTools.filter(tool => tool === 'antigravity' || targets[tool][1]);
+  if (slashEditors.length) {
+    console.log(slashEditors.map(tool => editorLabels[tool]).join(', ') + ' chat: ' +
       workflows.map(([name]) => '/nth-' + name).join(', '));
   }
+  if (installedTools.includes('codex') || installedTools.includes('agents')) {
+    console.log('Codex skills: ' + workflows.map(([name]) => '$nth-' + name).join(', '));
+  }
+  if (slashEditors.length) console.log('Open this workspace in your editor and start a new chat.');
   if (addExtension) {
     try {
-      if (vscode(['--version'], { quiet: true }).status !== 0) throw Error('The VS Code code command is unavailable.');
-      console.log('  03  VS Code language support');
-      installExtension();
-      console.log('VS Code extension installed.');
+      console.log('Installing bundled VS Code extension...');
+      refreshExtension();
     } catch (error) {
       console.error(`Compiler and project skills are ready. ${error.message}`);
-      console.error(`Install the VSIX manually from ${releaseUrl}/${vsixName}`);
+      if (fs.existsSync(vsix)) console.error('In VS Code, use Install from VSIX with: ' + vsix);
       return check(root) || 1;
     }
   }
-  console.log('Open nth/plan/main.nth to get started.');
+  console.log('Open ' + (version === 2 ? 'nth/main.nth' : 'nth/plan/main.nth') + ' to get started.');
   return check(root);
 }
 
-module.exports = { setup, uninstall };
+module.exports = { setup, options };

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NTH presentation kit</title>
+<style>
+:root {
+  color-scheme: dark;
+  --accent: #aaff48;
+  --surface: #111;
+  --ink: #f5f5f5;
+  --muted: #b7b7b7;
+  --line: #393939;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #070707; color: var(--ink); }
+main { max-width: 68rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { padding: 1.3rem 0 1.65rem; border-top: 2px solid var(--accent); }
+h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; margin: 0 0 .5rem; }
+header p, #position { color: var(--muted); margin: 0; }
+nav { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .55rem; margin-bottom: 1rem; }
+button {
+  appearance: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 0; min-height: 2.85rem; padding: .6rem .8rem; cursor: pointer;
+  font: inherit; transition: border-color .2s, background .2s, color .2s, transform .2s;
+}
+nav button { text-align: left; display: flex; align-items: center; gap: .5rem; }
+nav b { color: var(--accent); font-family: ui-monospace, monospace; }
+button:hover, button:focus-visible { border-color: var(--accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button[aria-current="page"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+button:active:not(:disabled) { transform: translateY(2px); }
+button:disabled { color: #888; cursor: default; }
+article { min-height: 24rem; border: 1px solid var(--line); padding: clamp(1.1rem, 4vw, 2.5rem); background: var(--surface); }
+article > div { animation: appear .32s ease both; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+#position { text-transform: uppercase; letter-spacing: .13em; font: .82rem ui-monospace, monospace; color: var(--accent); }
+h2 { font-size: clamp(1.75rem, 4vw, 2.9rem); margin: .4rem 0 1rem; line-height: 1.1; }
+article p, article ul { max-width: 66ch; line-height: 1.6; }
+article ul { padding-left: 1.25rem; }
+li + li { margin-top: .4rem; }
+code { font-family: ui-monospace, monospace; white-space: pre-wrap; }
+.diagram { border-left: 2px solid var(--accent); padding: .75rem 1rem; background: #080808; overflow-wrap: anywhere; }
+a { color: var(--accent); text-underline-offset: .2em; }
+.controls { display: flex; justify-content: space-between; gap: .75rem; margin-top: .8rem; }
+@media (max-width: 38rem) { nav { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="title"></h1><p id="subtitle"></p></header>
+  <nav id="pages" aria-label="Presentation pages"></nav>
+  <article id="page" aria-live="polite" aria-atomic="true"></article>
+  <div class="controls"><button id="previous" type="button">Previous</button><button id="next" type="button">Next</button></div>
+  <noscript>Enable JavaScript locally to navigate the eight presentation pages.</noscript>
+</main>
+<script id="kit-data" type="application/json">
+{
+  "title": "How should saved articles work offline?",
+  "subtitle": "Strategy research for a personal reading list",
+  "accent": "lime",
+  "pages": [
+    {"title":"The question","body":"A reader wants to save useful articles and reopen them later. The first decision is whether offline means seeing the saved list or reading the article itself.","points":["The product should state what it promises before implementation.","The scope can start with one device."]},
+    {"title":"Current reality","body":"A browser can persist a list of saved titles and URLs for its origin. Opening a remote URL still depends on the network.","diagram":"[Reader] → [Local saved list] → [Remote article]","points":["The saved list and the article content have different availability."]},
+    {"title":"The problem","body":"A reader who saves an article on a fast connection may later try to read it on a train. A list that loads successfully can still lead to a broken article experience.","points":["Separate out-of-network behavior from ordinary reload behavior.","Make unsupported offline content visible in the interface."]},
+    {"title":"Constraints","body":"Keeping the first release local limits what the app needs to store and how it can recover lost data.","points":["Saved links should stay on this device.","A browser or user may clear stored data.","Readers need clear feedback when a remote page cannot load."]},
+    {"title":"Options","body":"Compare saving links with storing an article copy. A third option is to offer a separate download action for selected articles.","points":["Links and titles only","Store a readable copy for every saved article","Download individual articles on demand"]},
+    {"title":"Trade-offs","body":"Links keep storage and implementation small. Copies support reading offline and introduce storage limits, retrieval constraints, and freshness questions.","points":["Compare cache size, privacy, deletion, and accessibility.","Keep assumptions explicit until checked on target browsers."]},
+    {"title":"Verification","body":"Save an article, reload the app, and check that the title remains. Repeat while offline. If offline reading is promised, open the content offline as a separate check.","points":["Record the browser and network conditions.","Report which expectation was actually observed."]},
+    {"title":"Sources and decision","body":"Decide whether the release promises an offline list or offline reading. Record that decision and its check in the .nth file.","sources":[{"label":"MDN: Window.localStorage","url":"https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"},{"label":"MDN: Cache API","url":"https://developer.mozilla.org/en-US/docs/Web/API/Cache"}]}
+  ]
+}
+</script>
+<script>
+'use strict';
+const kit = JSON.parse(document.getElementById('kit-data').textContent);
+const accents = {lime:'#aaff48', cyan:'#50edff', pink:'#ff69d2', violet:'#bd9bff', amber:'#ffda52', mint:'#57ffc6', coral:'#ff8a82', blue:'#78acff'};
+document.documentElement.style.setProperty('--accent', Object.hasOwn(accents, kit.accent) ? accents[kit.accent] : accents.lime);
+document.title = kit.title + ' | NTH';
+document.getElementById('title').textContent = kit.title;
+document.getElementById('subtitle').textContent = kit.subtitle;
+const panel = document.getElementById('page');
+const previous = document.getElementById('previous');
+const next = document.getElementById('next');
+const buttons = [];
+let current = 0;
+function element(tag, text) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function show(index) {
+  if (index < 0 || index >= kit.pages.length) return;
+  current = index;
+  const page = kit.pages[index];
+  const body = element('div');
+  const position = element('p', 'Page ' + (index + 1) + ' of ' + kit.pages.length);
+  position.id = 'position';
+  body.append(position, element('h2', page.title), element('p', page.body));
+  if (page.diagram) {
+    const diagram = element('p');
+    diagram.className = 'diagram';
+    diagram.append(element('code', page.diagram));
+    body.append(diagram);
+  }
+  if (page.points?.length) {
+    const list = element('ul');
+    for (const point of page.points) list.append(element('li', point));
+    body.append(list);
+  }
+  if (page.sources?.length) {
+    const list = element('ul');
+    for (const source of page.sources) {
+      let url;
+      try { url = new URL(source.url); } catch { continue; }
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') continue;
+      const item = element('li');
+      const link = element('a', source.label);
+      link.href = url.href;
+      item.append(link);
+      list.append(item);
+    }
+    body.append(list);
+  }
+  panel.replaceChildren(body);
+  buttons.forEach((button, i) => {
+    if (i === index) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  });
+  previous.disabled = index === 0;
+  next.disabled = index === kit.pages.length - 1;
+}
+kit.pages.forEach((page, index) => {
+  const button = element('button');
+  button.type = 'button';
+  button.append(element('b', String(index + 1).padStart(2, '0')), element('span', page.title));
+  button.addEventListener('click', () => show(index));
+  buttons.push(button);
+  document.getElementById('pages').append(button);
+});
+previous.addEventListener('click', () => show(current - 1));
+next.addEventListener('click', () => show(current + 1));
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const target = {ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: kit.pages.length - 1}[event.key];
+  if (target === undefined) return;
+  event.preventDefault();
+  show(target);
+});
+show(0);
+</script>
+</body>
+</html>

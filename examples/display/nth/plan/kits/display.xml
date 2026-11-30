@@ -1,8 +1,0 @@
-<kit>
-  <topic id="Matte" name="Matte">
-    <meaning>A diffuse surface scatters reflected light. Compare glare and apparent contrast on the actual panel.</meaning>
-  </topic>
-  <topic id="E-ink" name="E-ink">
-    <meaning>A reflective display can use ambient light for reading. Check refresh speed against the interaction requirements.</meaning>
-  </topic>
-</kit>

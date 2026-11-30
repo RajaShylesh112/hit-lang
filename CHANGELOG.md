@@ -1,3 +1,39 @@
+# 2.0.0
+
+- Simplify NTH to four commands, eight keywords, and five editor skills.
+- Bundle the V2 compiler and an eight-page HTML presentation template.
+- Convert older syntax and XML kits during migration.
+
+# 2.0.0-alpha.3
+
+- Reinstall the bundled VS Code compiler with nth update --vscode.
+- Detect standalone V2 drafts and explain V2 syntax in V1 workspaces.
+
+# 2.0.0-alpha.2
+
+- Expand local MCP discovery, graph queries, and review.
+- Add scoped approvals, source-derived anchors, expectation rename, and TAP evidence.
+- Unify V2 skills and simplify workspace setup and syntax.
+
+# 0.5.4
+
+- Replace new XML kits with Markdown topics, diagrams, explanations, and sources. Existing XML imports remain readable.
+
+# 0.5.3
+
+- Install five slash-discoverable workspace skills for Antigravity and use matching skill names in Codex.
+- Reinstall missing skills on update and replace unchanged legacy Antigravity entries.
+
+# 0.5.2
+
+- Refresh terminal setup with highlighted selections, saved settings on reruns, and an option to skip AGENTS.md guidance.
+
+# 0.5.1
+
+- Bundle the VS Code extension in the npm package so setup installs it from disk.
+- Open the setup wizard from `nth init` in a terminal.
+- Guide interactive setup with an ASCII diagram, editor checkboxes, and radio choices.
+
 # 0.1.0 — unified distribution
 - Aligned the compiler, npm package, and VS Code extension at 0.1.0. The unified GitHub tag preserves the original v0.1.0 release.
 - Polished the setup wizard and added a skill reset that keeps backups.
@@ -15,7 +51,7 @@
 - Added empty CSV and XML kit templates to new and existing workspaces.
 - Clarified task resumption and code review in the five-skill workflow.
 
-# 0.1.1
+# 0.5.1
 - Added parser-backed syntax highlighting in VS Code.
 - Documented IDE-independent setup commands for Windows, macOS, and Linux.
 

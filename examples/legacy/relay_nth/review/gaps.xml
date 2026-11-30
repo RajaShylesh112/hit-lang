@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<review status="experiment">
-  <gap layer="goal" status="open"><expected>25% fewer deliberate steps without lower completion or trust</expected><actual>No participant study performed</actual><next>Counterbalanced user trial</next></gap>
-  <gap layer="act" status="partial"><expected>Real provider handoff and one-shot imaging</expected><actual>Browser simulations and capture token only</actual><next>Android and Pin adapters</next></gap>
-  <gap layer="make" status="open"><expected>Physical fit and safe power system</expected><actual>Allocation drawings and modeled estimates only</actual><next>Supplier data, CAD, power and safety lab validation</next></gap>
-  <gap layer="compiler" status="open"><expected>AI rule-driven semantic transformation with approval gate</expected><actual>Structural compiler only; assistant authored reference artifacts manually</actual><next>Implement semantic intermediate representation and approval enforcement</next></gap>
-</review>

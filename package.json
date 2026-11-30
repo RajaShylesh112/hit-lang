@@ -1,7 +1,7 @@
 {
-  "name": "@nth-lang/compiler",
-  "version": "0.1.0",
-  "description": "NTH human-directed intent language: deterministic front end and Codex development workflows",
+  "name": "nth-intent",
+  "version": "2.0.0",
+  "description": "Intent, choices, plans, and checks for software development",
   "license": "MIT",
   "main": "src/index.js",
   "bin": {
@@ -16,17 +16,18 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "extensions/vscode/nth-language.vsix"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/language.test.js tests/project.test.js tests/extension.test.js",
+    "test": "node --test tests/language.test.js tests/project.test.js tests/extension.test.js tests/review.test.js tests/trace.test.js tests/v2.test.js",
     "build": "node scripts/build.cjs",
-    "pack:extension": "node scripts/build.cjs && cd extensions/vscode && npx --yes @vscode/vsce package --no-dependencies",
-    "prepack": "node scripts/build.cjs",
-    "pack:intent": "node scripts/pack-intent.cjs"
+    "pack:extension": "node scripts/build.cjs && cd extensions/vscode && npx --yes @vscode/vsce@3.9.2 package --no-dependencies --out nth-language.vsix",
+    "prepack": "npm run pack:extension",
+    "pack:intent": "npm pack"
   },
   "publishConfig": {
     "access": "public"
@@ -42,6 +43,5 @@
     "type": "git",
     "url": "https://github.com/RajaShylesh112/nth-lang"
   },
-  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme",
-  "nthRelease": "0.1.0-cleanup"
+  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme"
 }

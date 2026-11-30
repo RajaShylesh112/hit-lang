@@ -19,23 +19,23 @@ description: Help the developer form goals, identify problems, and compare strat
 
 ## Use the installed NTH tools
 
-Run `nth --help` when the installed version or commands are uncertain.
+Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
 
 | Task | Stable V2 entry point |
 | --- | --- |
-| Check workspace intent and open choices | `nth check` |
-| Check one draft for syntax | `nth check nth/intents/search.nth` |
-| Format an authorized file | `nth check nth/intents/search.nth --fix` |
-| Get approval and evidence status | `nth status search` |
-| Require current approval for implementation | `nth status --require-approval search` |
+| Check workspace intent and open choices | `hit check` |
+| Check one draft for syntax | `hit check nth/intents/search.nth` |
+| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Get approval and evidence status | `hit status search` |
+| Require current approval for implementation | `hit status --require-approval search` |
 | Find IDs and associated files | MCP `nth_search` |
 | Read a declaration and its related constraints | MCP `nth_query` |
 | Read an exact kit topic | MCP `nth_knowledge` |
 | Inspect workspace diagnostics through MCP | MCP `nth_check` |
 | Inspect plan status and discover target IDs | MCP `nth_status` |
 
-Start the local stdio server with `nth mcp` from the workspace when configuring a client.
+Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
 Call `nth_status` with `{"change":"search"}` for a named plan.
 Call `nth_search` with `{"query":"search"}` to narrow candidates.
@@ -45,10 +45,10 @@ Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
 Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
 
-Older instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `nth status` for review.
-Use source annotations and `nth check` for expectation links.
-Use `nth check <file> --fix` for formatting an authorized intent file.
+Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
+Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Use source annotations and `hit check` for expectation links.
+Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
@@ -57,7 +57,7 @@ Use `nth check <file> --fix` for formatting an authorized intent file.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
 - Treat research, a clean check, and an agent draft as inputs to review.
-- The developer runs `nth approve` after reviewing the precise intent and plan.
+- The developer runs `hit approve` after reviewing the precise intent and plan.
 - Stop at the approval gate when it reports stale or pending.
 - Report errors and relevant open choices with their paths.
 - Preserve a blocked artifact as a draft when useful and label its blockers.
@@ -86,7 +86,7 @@ Keep the draft small enough for the developer to review as a whole.
 4. Follow parent references to the governing intent.
 5. Read explicit dependencies and cross-cutting constraints.
 6. Check relevant kit entries with `nth_knowledge`.
-7. Run `nth check` before editing and retain the baseline.
+7. Run `hit check` before editing and retain the baseline.
 8. Identify existing validation issues in the requested scope.
 9. Separate the current implementation from the desired future behavior.
 10. Identify privacy, accessibility, and operational constraints relevant to the request.
@@ -209,8 +209,8 @@ Use this structure to show the developer what needs review.
 2. Check that declaration names remain stable unless a rename was requested.
 3. Check that each expectation has a testable outcome.
 4. Check that each explicit tag is unique for its owning declaration.
-5. Run `nth check` against the workspace.
-6. If authorized, format only changed files with `nth check <file> --fix`.
+5. Run `hit check` against the workspace.
+6. If authorized, format only changed files with `hit check <file> --fix`.
 7. Run the workspace check again after formatting.
 8. Use MCP to confirm the intended strategy and constraints are discoverable.
 9. Present relevant diagnostics with filenames.

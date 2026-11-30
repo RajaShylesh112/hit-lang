@@ -19,23 +19,23 @@ description: Compile selected intentions into one reviewable implementation plan
 
 ## Use the installed NTH tools
 
-Run `nth --help` when the installed version or commands are uncertain.
+Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
 
 | Task | Stable V2 entry point |
 | --- | --- |
-| Check workspace intent and open choices | `nth check` |
-| Check one draft for syntax | `nth check nth/intents/search.nth` |
-| Format an authorized file | `nth check nth/intents/search.nth --fix` |
-| Get approval and evidence status | `nth status search` |
-| Require current approval for implementation | `nth status --require-approval search` |
+| Check workspace intent and open choices | `hit check` |
+| Check one draft for syntax | `hit check nth/intents/search.nth` |
+| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Get approval and evidence status | `hit status search` |
+| Require current approval for implementation | `hit status --require-approval search` |
 | Find IDs and associated files | MCP `nth_search` |
 | Read a declaration and its related constraints | MCP `nth_query` |
 | Read an exact kit topic | MCP `nth_knowledge` |
 | Inspect workspace diagnostics through MCP | MCP `nth_check` |
 | Inspect plan status and discover target IDs | MCP `nth_status` |
 
-Start the local stdio server with `nth mcp` from the workspace when configuring a client.
+Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
 Call `nth_status` with `{"change":"search"}` for a named plan.
 Call `nth_search` with `{"query":"search"}` to narrow candidates.
@@ -45,10 +45,10 @@ Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
 Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
 
-Older instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `nth status` for review.
-Use source annotations and `nth check` for expectation links.
-Use `nth check <file> --fix` for formatting an authorized intent file.
+Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
+Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Use source annotations and `hit check` for expectation links.
+Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
@@ -57,7 +57,7 @@ Use `nth check <file> --fix` for formatting an authorized intent file.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
 - Treat research, a clean check, and an agent draft as inputs to review.
-- The developer runs `nth approve` after reviewing the precise intent and plan.
+- The developer runs `hit approve` after reviewing the precise intent and plan.
 - Stop at the approval gate when it reports stale or pending.
 - Report errors and relevant open choices with their paths.
 - Preserve a blocked artifact as a draft when useful and label its blockers.
@@ -81,7 +81,7 @@ Use a short change name such as `filter-saved`.
 
 ## Gather facts
 
-1. Run `nth check` and record diagnostics that affect the selected change.
+1. Run `hit check` and record diagnostics that affect the selected change.
 2. Discover the strategy with `nth_search`.
 3. Read the strategy and governing constraints with `nth_query` and source files.
 4. Read the expectation text and exact IDs.
@@ -94,7 +94,7 @@ Use a short change name such as `filter-saved`.
 11. Record existing validation or test failures separately.
 12. Find consumers, stored data, and configuration that must remain compatible.
 13. Identify access requirements and environmental assumptions.
-14. Review the existing approval with `nth status <change>` before replacing a plan.
+14. Review the existing approval with `hit status <change>` before replacing a plan.
 
 ## Design the plan
 
@@ -119,38 +119,80 @@ Use a short change name such as `filter-saved`.
 
 ## Plan template
 
-Use these five sections in `plan.md`. Translate intent into plain English. Keep IDs, approval commands, and source annotations in the skill handoff or code comments. A short source-file reference is enough when it helps the reader find the intent.
+Use these seven numbered sections in `nth/output/changes/<change>/plan.md`.
+Keep the narrative in plain English. Put verified paths and IDs under References.
+Adapt the title, wording, and diagram to the actual change.
 
 ```markdown
 # Design Document — Filter saved articles
 
-## Overview & Goal
+## 1. Objective
 
-Readers should be able to find a saved article quickly by title, even while offline. Today they have to scan the entire saved list.
+Help readers find saved articles by title while offline. This change covers the saved list. Synchronization and full-text search are outside its scope.
 
-## Requirements & Constraints
+## 2. Architecture
 
-- Use the saved articles already available on the device.
-- Preserve offline access and reuse the existing list controls where possible.
+    Search field → SavedList → Title filter ← Local saved articles
+                     ↓
+               Matches or empty message
 
-## Design & Behavior
+Keep the filtering function in `src/saved/filter.js` and its caller in `src/saved/SavedList.js`. Cover the entry point in `test/saved-list.test.js`.
 
-- The saved list takes a query string and shows titles that contain it, ignoring case.
-- An empty or whitespace-only query shows the full list. A query with no matches displays “No saved articles match.”
-- Searching leaves saved articles and their order intact. Synchronization and full-text search are out of scope.
+## 3. Component Design
 
-## Implementation Steps
+### 3.1 Title filter
 
-1. In `src/saved/filter.js`, trim the query and apply case-insensitive title filtering while preserving list order.
-2. In `src/saved/SavedList.js`, pass the search field value to the filter and show the empty-result message when appropriate.
-3. In `test/saved-list.test.js`, cover matching titles, no results, clearing the field, and offline use.
+**File:** `src/saved/filter.js`
 
-## Acceptance & Verification
+Accept saved article records and a query string. Trim whitespace, match titles without regard to case, and return matching records in their original order. An empty query returns all records.
 
-- [ ] A search for “garden” shows the saved title “Garden notes.” Seed the article and run the saved-list tests.
-- [ ] A search for an absent title shows the empty-result message. Clearing the query restores the full list.
-- [ ] With network access disabled, the same search still finds the saved title.
+### 3.2 Saved list
+
+**File:** `src/saved/SavedList.js`
+
+Pass the query to the filter and render its output. Show “No saved articles match” when a nonempty query has no matches.
+
+## 4. Design Decisions
+
+| Decision | Reason |
+| --- | --- |
+| Use articles already on the device | Searching must work offline. |
+| Reuse the existing list controls | The interaction stays familiar. |
+
+## 5. Implementation Plan
+
+1. Implement and export the title filter in `src/saved/filter.js`.
+2. Connect the search field and render matching or empty results in `src/saved/SavedList.js`.
+3. Add matching, no-result, clear-query, and offline tests in `test/saved-list.test.js`.
+
+## 6. Verification
+
+| Test | Expected result |
+| --- | --- |
+| Search for “garden” with “Garden notes” saved and the network disabled | The matching article appears with no network dependency. |
+| Search for an absent title | The empty-result message appears. |
+| Clear the search field or enter only whitespace | The original list and order are restored. |
+
+## 7. References
+
+### Intent Files
+
+- `nth/main.nth` — `@goal.find_articles`, `@problem.large_library`
+- `nth/intents/search.nth` — `@strategy.filter_saved`, `@expect.filter_saved.matches`
+
+### Related Files
+
+- `src/saved/SavedList.js`
+- `test/saved-list.test.js`
+
+### External References
+
+None for this change.
 ```
+
+The sample paths and IDs belong to the example. Replace them with values verified in the current workspace. Use inline code for a real path or a working relative Markdown link.
+
+On regeneration, compare the prior document. Refresh at least one presentation detail, such as the objective wording, diagram layout, or component explanation. Keep the seven headings and preserve the requirements, scope, decisions, and expected outcomes unless the developer changed them. Share the diff and tell the developer to approve the new document before the approval-gated build or test proceeds.
 
 ## Review for implementability
 
@@ -167,16 +209,14 @@ Readers should be able to find a saved article quickly by title, even while offl
 
 ## Before sharing the document
 
-Read the design as if you had never seen a `.nth` file.
-State the user-visible result before describing the implementation.
-Translate inherited constraints into their concrete effect on the design.
-Name actual files and components in the implementation steps.
-Keep scope boundaries beside the behavior they limit.
-Put indispensable trade-offs and risks in Design & Behavior.
-Turn verified assumptions into simple factual statements.
-Keep unresolved decisions in the handoff until the developer settles them.
-Use the acceptance checklist to show the observable outcome for each test.
-Remove repeated context that appears in more than one section.
+Confirm that all seven numbered sections are present in order.
+Verify every Intent Files entry against the current `.nth` source.
+Cite real declaration IDs and named expectation IDs that belong to the cited file.
+Summarize intent in your own words without copying complete declarations.
+Check that decisions reflect real requirements or preferences.
+Match each applicable requirement and expectation to a check in Verification.
+Use concrete files in implementation steps and references.
+Run `hit check` before handing off the plan.
 
 ## Examples and blocks
 
@@ -197,7 +237,7 @@ Use `/nth-new` for missing authority and `/nth-kit` for material evidence gaps.
 
 1. Show the plan path, intent IDs, and short explanation of scope.
 2. Highlight open questions and proposed interpretations.
-3. Run `nth status <change>` for the actual approval status.
-4. Ask the developer to review and run `nth approve <change> --scope @strategy.filter_saved`, substituting the exact ID.
+3. Run `hit status <change>` for the actual approval status.
+4. Ask the developer to review and run `hit approve <change> --scope @strategy.filter_saved`, substituting the exact ID.
 5. Wait for explicit developer action before handing off implementation.
 6. Hand off to `/nth-build` with the exact change name, plan path, strategy IDs, and first verification command.

@@ -6,7 +6,7 @@ description: Carry a requested follow-up change from intent through design, code
 
 Use this skill for a concrete change to an existing implementation. A direct request to make that change authorizes edits to the relevant intent, design, code, and tests within the requested scope. A request for advice or a proposal calls for discussion or planning. Use `/nth-new` and `/nth-plan` when there is no initial implementation.
 
-Run the full loop in the same session. A direct request through this skill supplies authority for the scoped implementation. Leave recorded approval to the developer. Do not run `nth approve`, manufacture approval records, or perform deployments under this authority. The standalone `/nth-build` approval gate still applies when that skill is invoked separately.
+Run the full loop in the same session. A direct request through this skill supplies authority for the scoped implementation. Leave recorded approval to the developer. Do not run `hit approve`, manufacture approval records, or perform deployments under this authority. The standalone `/nth-build` approval gate still applies when that skill is invoked separately.
 
 ## 1. Sync intent
 
@@ -18,13 +18,13 @@ Run the full loop in the same session. A direct request through this skill suppl
 
 ## 2. Validate
 
-- Run `nth check` from the workspace root. Use `nth check <file> --fix` on an edited intent file when formatting needs correction, then rerun the workspace check.
+- Run `hit check` from the workspace root. Use `hit check <file> --fix` on an edited intent file when formatting needs correction, then rerun the workspace check.
 - Resolve errors introduced by the change. Report pre-existing issues separately and avoid unrelated edits.
 - Inspect diagnostics even when the command exits successfully. A relevant open choice requires a developer decision. An unrelated warning can be reported without stopping the iteration.
 
 ## 3. Update the design and implement it
 
-- Write or update `nth/output/changes/<change>/plan.md` for this iteration. Use the five-section Design Document template from the sibling `nth-plan` skill. Keep internal IDs and approval commands out of the narrative.
+- Write or update `nth/output/changes/<change>/plan.md` for this iteration. Use the seven-section Design Document template from the sibling `nth-plan` skill. Use the References section for verified intent IDs and leave approval commands out of the narrative. Follow the plan skill’s regeneration guidance.
 - Reuse the plan for the current iteration. When an older change is already approved, keep its plan as a historical record and use a new change name for the follow-up.
 - Describe the goal, requirements, behavior, ordered file-level work, and acceptance checks in plain English. Ground the design in actual files and test entry points.
 - Implement the documented behavior and every planned test immediately. Keep the diff within the request. Keep optional trace links in code comments and test names.
@@ -32,7 +32,7 @@ Run the full loop in the same session. A direct request through this skill suppl
 
 ## 4. Verify and report
 
-- Run the relevant tests while developing, then run the project's test suite and `nth check`. Record exact commands, exit status, failures, and any unavailable prerequisites.
+- Run the relevant tests while developing, then run the project's test suite and `hit check`. Record exact commands, exit status, failures, and any unavailable prerequisites.
 - Write `nth/output/changes/<change>/verification.md` using the sibling `nth-test` report template. Compare expected and observed behavior. Label tests that could not run Pending or Blocked.
 - Report changes to intent, design, implementation, and tests, and link to the verification report. Include unresolved issues or failed checks. Never rewrite an expectation to turn a failure into a pass.
 

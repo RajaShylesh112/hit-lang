@@ -19,23 +19,23 @@ description: Implement an explicitly approved NTH plan within its scope.
 
 ## Use the installed NTH tools
 
-Run `nth --help` when the installed version or commands are uncertain.
+Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
 
 | Task | Stable V2 entry point |
 | --- | --- |
-| Check workspace intent and open choices | `nth check` |
-| Check one draft for syntax | `nth check nth/intents/search.nth` |
-| Format an authorized file | `nth check nth/intents/search.nth --fix` |
-| Get approval and evidence status | `nth status search` |
-| Require current approval for implementation | `nth status --require-approval search` |
+| Check workspace intent and open choices | `hit check` |
+| Check one draft for syntax | `hit check nth/intents/search.nth` |
+| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Get approval and evidence status | `hit status search` |
+| Require current approval for implementation | `hit status --require-approval search` |
 | Find IDs and associated files | MCP `nth_search` |
 | Read a declaration and its related constraints | MCP `nth_query` |
 | Read an exact kit topic | MCP `nth_knowledge` |
 | Inspect workspace diagnostics through MCP | MCP `nth_check` |
 | Inspect plan status and discover target IDs | MCP `nth_status` |
 
-Start the local stdio server with `nth mcp` from the workspace when configuring a client.
+Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
 Call `nth_status` with `{"change":"search"}` for a named plan.
 Call `nth_search` with `{"query":"search"}` to narrow candidates.
@@ -45,10 +45,10 @@ Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
 Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
 
-Older instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `nth status` for review.
-Use source annotations and `nth check` for expectation links.
-Use `nth check <file> --fix` for formatting an authorized intent file.
+Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
+Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Use source annotations and `hit check` for expectation links.
+Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
@@ -57,7 +57,7 @@ Use `nth check <file> --fix` for formatting an authorized intent file.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
 - Treat research, a clean check, and an agent draft as inputs to review.
-- The developer runs `nth approve` after reviewing the precise intent and plan.
+- The developer runs `hit approve` after reviewing the precise intent and plan.
 - Stop at the approval gate when it reports stale or pending.
 - Report errors and relevant open choices with their paths.
 - Preserve a blocked artifact as a draft when useful and label its blockers.
@@ -80,14 +80,14 @@ Leave working code, meaningful test changes, and a verification handoff.
 
 ## Verify authority
 
-1. Run `nth status --require-approval <change>`.
+1. Run `hit status --require-approval <change>`.
 2. Stop before editing if the gate exits nonzero.
-3. Run `nth status <change>` for details and the next step if blocked.
+3. Run `hit status <change>` for details and the next step if blocked.
 4. Read the approved plan and the exact declarations it names.
 5. Use `nth_query` to confirm constraints and expectations as needed.
 6. Review kit references when the plan relies on their facts.
 7. Read source and tests for the named entry points.
-8. Run `nth check` and record any pre-existing issues.
+8. Run `hit check` and record any pre-existing issues.
 9. Identify the approved scope and associated checks.
 10. Compare the plan's assumptions with observed repository behavior.
 11. Verify access to any service or fixture needed by the plan.
@@ -106,7 +106,7 @@ Leave working code, meaningful test changes, and a verification handoff.
 
 ## Implement from the approved plan
 
-Treat **Design & Behavior** and **Implementation Steps** in `plan.md` as the exact scope. Implement every item, including planned edge cases and tests, in the specified order. Follow **Acceptance & Verification** for the required checks. Keep the diff limited to those items. Extra flags, speculative refactors, and unrequested features require their own approved change.
+Treat **3. Component Design**, **4. Design Decisions**, and **5. Implementation Plan** in `plan.md` as the exact scope. Implement every item, including planned edge cases and tests, in the specified order. Follow **6. Verification** for the required checks. Keep the diff limited to those items. Extra flags, speculative refactors, and unrequested features require their own approved change.
 
 If a requirement is infeasible or contradicts the codebase, stop the build. Report the exact plan item, the relevant file or failing check, and any partial work. Return it to `/nth-plan` for correction and fresh approval before resuming. Do not substitute a workaround, omit an item, or change the plan yourself.
 
@@ -130,7 +130,7 @@ If a requirement is infeasible or contradicts the codebase, stop the build. Repo
 
 ## Link expectations
 
-Use an annotation where it helps someone find the implementation or test.
+For every named expectation implemented by the change, add `nth:implements` beside its implementation and `nth:verifies` beside its test. Use the actual source comment syntax, such as `#` in Python or `//` in JavaScript. Validate the full IDs with `hit check`. If a required expectation has no tag, ask the developer to add one or authorize the intent edit before proceeding.
 Use the full tagged expectation ID, including its declaration name.
 Use the comment syntax supported by the surrounding source.
 
@@ -143,7 +143,7 @@ Put implementation links beside the code that owns the behavior.
 Put verification links beside tests that exercise the behavior.
 Use an exact ID from the intent, including its casing.
 Keep links specific enough to locate meaningful code.
-Use `nth check` to catch invalid or dangling references.
+Use `hit check` to catch invalid or dangling references.
 Use a named test result tag for subsequent TAP import when the plan calls for it.
 An annotation records a relationship and needs a real test result or observation to establish verification.
 
@@ -154,8 +154,8 @@ An annotation records a relationship and needs a real test result or observation
 3. Run linting or type checks for the affected area if the repo provides them.
 4. Check error and rollback cases when a persistent operation changed.
 5. Review the final diff for new unrelated changes.
-6. Run `nth check` and keep the output.
-7. Run `nth status --require-approval <change>` again.
+6. Run `hit check` and keep the output.
+7. Run `hit status --require-approval <change>` again.
 8. Capture exact commands and exit codes.
 9. List checks that could not be run and the missing prerequisites.
 10. Make evidence artifacts available to the verifier.
@@ -178,7 +178,7 @@ An annotation records a relationship and needs a real test result or observation
 ## Checks run
 | Command | Result | Artifact or output |
 | --- | --- | --- |
-| nth check | Exit 0 | Output summary |
+| hit check | Exit 0 | Output summary |
 | Project test command | Record observed status | Test report path |
 
 ## Expectation links

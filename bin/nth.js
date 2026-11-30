@@ -14,16 +14,16 @@ const { version } = require('../package.json');
 const { workflows } = require('../src/editors');
 
 const help = [
-  'NTH ' + version,
+  'HIT ' + version,
   '',
-  '  nth init ["Describe the change"]   Set up intent and editor skills',
-  '  nth update                        Refresh an existing workspace and its editor skills',
-  '  nth check [file] [--fix]           Check intent or fix formatting',
-  '  nth approve [change]               Approve intent or a named plan',
-  '  nth status [change]                See choices, approval, and checks',
+  '  hit init ["Describe the change"]   Set up intent and editor skills',
+  '  hit update                        Refresh an existing workspace and its editor skills',
+  '  hit check [file] [--fix]           Check intent or fix formatting',
+  '  hit approve [change]               Approve intent or a named plan',
+  '  hit status [change]                See choices, approval, and checks',
   '',
   'Editor skills: ' + workflows.map(([name]) => 'nth-' + name).join(', '),
-  'Docs: https://nth-lang.readthedocs.io/en/v2.0.2/',
+  'Docs: https://github.com/RajaShylesh112/hit-lang/blob/main/docs/v2/index.md',
 ].join('\n');
 
 function diagnostic(item) {
@@ -37,14 +37,14 @@ function check(args, root) {
   const fix = args.includes('--fix');
   const options = args.filter(arg => arg !== '--fix');
   if (options[0] === '--tap') {
-    if (fix || options.length !== 2) throw Error('Usage: nth check --tap <report-file>');
+    if (fix || options.length !== 2) throw Error('Usage: hit check --tap <report-file>');
     return reviewCommand('evidence', options);
   }
   if (options.length > 1 || options[0]?.startsWith('-') || args.length - options.length > 1) {
-    throw Error('Usage: nth check [file] [--fix]');
+    throw Error('Usage: hit check [file] [--fix]');
   }
   const target = options[0] && path.resolve(options[0]);
-  if (!root && !target) throw Error('Run nth init to start a workspace.');
+  if (!root && !target) throw Error('Run hit init to start a workspace.');
   if (target && path.extname(target) !== '.nth') throw Error('Expected an .nth file.');
   const project = root && loadProject(root, target ? { entry: target } : {});
   const selected = target ? [target] : [...project.docs.keys()];
@@ -79,16 +79,16 @@ function main([command, ...args]) {
     const title = args[0] && !args[0].startsWith('-') ? args.shift() : undefined;
     const migrateProject = args.includes('--migrate');
     if (migrateProject) {
-      if (title || args.filter(flag => flag === '--migrate').length !== 1) throw Error('Usage: nth init --migrate');
+      if (title || args.filter(flag => flag === '--migrate').length !== 1) throw Error('Usage: hit init --migrate');
       args = args.filter(flag => flag !== '--migrate');
-      if (setupOptions(args).project) throw Error('Run nth init --migrate from the workspace to migrate.');
+      if (setupOptions(args).project) throw Error('Run hit init --migrate from the workspace to migrate.');
       migrate(root, ['--write']);
     }
     if (!migrateProject && root && workspaceVersion(root) === 1) {
-      throw Error('This workspace uses V1. Run nth init --migrate to create nth/main.nth.');
+      throw Error('This workspace uses V1. Run hit init --migrate to create nth/main.nth.');
     }
     if (title) {
-      if (setupOptions(args).project) throw Error('Run nth init with a title from the project folder.');
+      if (setupOptions(args).project) throw Error('Run hit init with a title from the project folder.');
       reviewCommand('start', [title]);
     }
     return setup(args, directory => check([], directory));
@@ -97,18 +97,18 @@ function main([command, ...args]) {
   if (command === 'check') return check(args, root);
   if (command === 'approve') return reviewCommand(command, args);
   if (command === 'status') {
-    if (!root) throw Error('Run nth init to start a workspace.');
+    if (!root) throw Error('Run hit init to start a workspace.');
     return reviewCommand('review', args);
   }
   if (command === 'mcp') {
     if (!args.length) return serveMcp(root, version);
-    if (args.length !== 2 || args[0] !== '--workspace') throw Error('Usage: nth mcp [--workspace <directory>]');
+    if (args.length !== 2 || args[0] !== '--workspace') throw Error('Usage: hit mcp [--workspace <directory>]');
     const directory = path.resolve(args[1]);
     if (!fs.statSync(directory, { throwIfNoEntry: false })?.isDirectory()) throw Error('MCP workspace directory does not exist.');
     return serveMcp(findRoot(directory), version);
   }
-  throw Error('Unknown command ' + command + '. See nth --help.');
+  throw Error('Unknown command ' + command + '. See hit --help.');
 }
 
 Promise.resolve().then(() => main(process.argv.slice(2))).then(code => { process.exitCode = code; })
-  .catch(error => { console.error('NTH: ' + error.message); process.exitCode = 1; });
+  .catch(error => { console.error('HIT: ' + error.message); process.exitCode = 1; });

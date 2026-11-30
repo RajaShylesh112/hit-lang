@@ -89,7 +89,7 @@ function callTool(root, name, args = {}, parseCache) {
 }
 
 async function serveMcp(root, version, input = process.stdin, output = process.stdout) {
-  if (!root) throw Error('Start nth mcp in an NTH workspace.');
+  if (!root) throw Error('Start hit mcp in an NTH workspace.');
   const parseCache = new Map();
   const lines = readline.createInterface({ input, crlfDelay: Infinity });
   const send = message => output.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n');

@@ -1,10 +1,11 @@
 {
-  "name": "nth-language",
-  "displayName": "NTH Language",
+  "name": "hit-language",
+  "displayName": "HIT Language",
   "description": "NTH intent language syntax, compiler diagnostics and knowledge-kit completion",
   "publisher": "nth-lang",
-  "version": "2.0.2",
+  "version": "1.0.0",
   "license": "MIT",
+  "icon": "assets/hit-logo.png",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -38,7 +39,11 @@
         "extensions": [
           ".nth"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./assets/hit-logo.png",
+          "dark": "./assets/hit-logo.png"
+        }
       }
     ],
     "grammars": [
@@ -109,7 +114,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/RajaShylesh112/nth-lang"
+    "url": "https://github.com/RajaShylesh112/hit-lang"
   },
-  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme"
+  "homepage": "https://github.com/RajaShylesh112/hit-lang#readme"
 }

@@ -30,7 +30,7 @@ try {
   } else {
     run('npm', installArgs, tmp);
   }
-  const exe = path.join(prefix, 'node_modules', '.bin', windows ? 'nth.cmd' : 'nth');
+  const exe = path.join(prefix, 'node_modules', '.bin', windows ? 'hit.cmd' : 'hit');
   const vsix = path.join(prefix, 'node_modules', meta.name, 'extensions', 'vscode', 'nth-language.vsix');
 
   const codeScript = path.join(tmp, 'fake-code.cjs');
@@ -67,13 +67,13 @@ try {
     const setupArgs = ['init', '--yes', '--tools', 'all'];
     if (name === 'empty') {
       const output = run(exe, [...setupArgs, '--vscode'], dir, env);
-      assert.match(output, /Installed NTH Language/);
+      assert.match(output, /Installed HIT Language/);
       assert.match(output, /0 errors/);
       assert.equal(fs.readFileSync(marker, 'utf8'), 'installed');
     } else {
       assert.match(run(exe, [...setupArgs, '--compiler-only'], dir), /0 errors/);
     }
-    if (name === 'existing') assert.match(run(exe, ['init', '--yes', '--vscode'], dir, env), /Installed NTH Language/);
+    if (name === 'existing') assert.match(run(exe, ['init', '--yes', '--vscode'], dir, env), /Installed HIT Language/);
     else run(exe, ['init', '--yes', '--compiler-only'], dir);
     assert.match(run(exe, ['check'], dir), /0 errors/);
     run(exe, ['check', '--fix'], dir);

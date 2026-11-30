@@ -66,7 +66,7 @@ function refreshExtension() {
     throw Error('The VS Code code command is unavailable. Enable the VS Code CLI or install the bundled VSIX manually.');
   }
   installExtension();
-  console.log('Installed NTH Language ' + pkg.version + '. Reload the VS Code window to use it.');
+  console.log('Installed HIT Language ' + pkg.version + '. Reload the VS Code window to use it.');
 }
 
 const color = process.stdout.isTTY && !('NO_COLOR' in process.env) && process.env.TERM !== 'dumb';
@@ -81,7 +81,7 @@ const editorLabels = {
 };
 
 function banner(title) {
-  console.log('\n' + paint(' NTH ', '1;30;46') + '  ' + paint(title, '1') + '  ' + paint('v' + pkg.version, '2'));
+  console.log('\n' + paint(' HIT ', '1;30;46') + '  ' + paint(title, '1') + '  ' + paint('v' + pkg.version, '2'));
   console.log('      Intent -> Plan -> Build -> Verify');
 }
 
@@ -140,7 +140,7 @@ async function setup(args, check, { refresh = false } = {}) {
   const { project, selected, tools: requestedTools } = options(args, refresh ? 'update' : 'init');
   const interactive = !selected.has('--yes') && process.stdin.isTTY && process.stdout.isTTY;
   const clean = selected.has('--clean-skills');
-  if (refresh && clean) throw Error('Use nth init --clean-skills to back up and remove editor entries.');
+  if (refresh && clean) throw Error('Use hit init --clean-skills to back up and remove editor entries.');
   if (clean && !interactive && !selected.has('--yes')) throw Error('Use --yes to confirm cleanup in a non-interactive terminal.');
   banner(clean ? 'Skill reset' : refresh ? 'Workspace update' : 'Setup wizard');
   let requested = path.resolve(project || findRoot() || process.cwd());
@@ -179,8 +179,8 @@ async function setup(args, check, { refresh = false } = {}) {
   const version = installVersion(root);
   const manifest = manifestPath(root, version);
   const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : undefined;
-  if (refresh && !previous) throw Error('No installation manifest. Run nth init.');
-  if (refresh && version === 1) throw Error('This workspace uses V1. Run nth init --migrate.');
+  if (refresh && !previous) throw Error('No installation manifest. Run hit init.');
+  if (refresh && version === 1) throw Error('This workspace uses V1. Run hit init --migrate.');
   let customize = interactive && !refresh;
   if (interactive && previous && !refresh) {
     const choice = await menu('02  Existing workspace', ['Use saved editor settings', 'Customize setup', 'Cancel']);

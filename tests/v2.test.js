@@ -140,7 +140,7 @@ test('standalone problem and strategy files use the current parser', t => {
 
 test('init and update install nth-develop for every editor and preserve workspace customizations', t => {
   const { cwd, run, write } = fixture(t);
-  assert.match(run('update', '--yes', '--compiler-only').stderr, /Run nth init/);
+  assert.match(run('update', '--yes', '--compiler-only').stderr, /Run hit init/);
   assert.equal(run('init', '--yes', '--compiler-only', '--tools', 'all').status, 0);
   const skillPaths = ['.agents', '.cursor', '.claude', '.github'].map(folder =>
     folder + '/skills/nth-develop/SKILL.md');
@@ -164,8 +164,10 @@ test('init and update install nth-develop for every editor and preserve workspac
   write(planSkill, customizedSkill);
   const oldGuidance = 'Use the five nth-* skills.';
   const currentGuidance = 'Use nth-kit, nth-new, nth-plan, nth-build, nth-test, and nth-develop.';
-  const currentAuthority = 'Use nth-build for current plans approved with nth approve. For an existing implementation, a direct request to make a scoped change authorizes nth-develop to update intent, document the design, implement it, and run tests. Resolve material ambiguity or conflicting requirements with the developer. Leave recorded approval to the developer.';
+  const currentAuthority = 'Use nth-build for current plans approved with hit approve. For an existing implementation, a direct request to make a scoped change authorizes nth-develop to update intent, document the design, implement it, and run tests. Resolve material ambiguity or conflicting requirements with the developer. Leave recorded approval to the developer.';
   write('AGENTS.md', '# Project guidance\n\n' + read('AGENTS.md')
+    .replace('## HIT intent-driven development', '## NTH intent-driven development')
+    .replace('Use hit check and hit status;', 'Use nth check and nth status;')
     .replace(currentGuidance, oldGuidance).replace(currentAuthority, 'Only implement explicitly approved, current change artifacts.'));
   const updated = run('update', '--yes', '--compiler-only');
   assert.equal(updated.status, 0, updated.stderr);

@@ -1,3 +1,11 @@
+# HIT 1.0.0
+
+- Release the current NTH V2 workflow under the HIT name with a new logo and CLI.
+- Use the seven-section design document and link verification to named expectations.
+- Keep compatible .nth files, project layouts, and skill names.
+
+## Earlier NTH releases
+
 # 2.0.2
 
 - Add nth-develop for follow-up changes from intent through design, implementation, and tests.

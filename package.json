@@ -1,11 +1,11 @@
 {
-  "name": "nth-intent",
-  "version": "2.0.2",
+  "name": "hit-intent",
+  "version": "1.0.0",
   "description": "Intent, choices, plans, and checks for software development",
   "license": "MIT",
   "main": "src/index.js",
   "bin": {
-    "nth": "bin/nth.js"
+    "hit": "bin/nth.js"
   },
   "files": [
     "bin",
@@ -41,7 +41,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/RajaShylesh112/nth-lang"
+    "url": "https://github.com/RajaShylesh112/hit-lang"
   },
-  "homepage": "https://github.com/RajaShylesh112/nth-lang#readme"
+  "homepage": "https://github.com/RajaShylesh112/hit-lang#readme"
 }

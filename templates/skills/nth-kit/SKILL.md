@@ -19,23 +19,23 @@ description: Research a domain, compare possibilities, and document evidence for
 
 ## Use the installed NTH tools
 
-Run `nth --help` when the installed version or commands are uncertain.
+Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
 
 | Task | Stable V2 entry point |
 | --- | --- |
-| Check workspace intent and open choices | `nth check` |
-| Check one draft for syntax | `nth check nth/intents/search.nth` |
-| Format an authorized file | `nth check nth/intents/search.nth --fix` |
-| Get approval and evidence status | `nth status search` |
-| Require current approval for implementation | `nth status --require-approval search` |
+| Check workspace intent and open choices | `hit check` |
+| Check one draft for syntax | `hit check nth/intents/search.nth` |
+| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Get approval and evidence status | `hit status search` |
+| Require current approval for implementation | `hit status --require-approval search` |
 | Find IDs and associated files | MCP `nth_search` |
 | Read a declaration and its related constraints | MCP `nth_query` |
 | Read an exact kit topic | MCP `nth_knowledge` |
 | Inspect workspace diagnostics through MCP | MCP `nth_check` |
 | Inspect plan status and discover target IDs | MCP `nth_status` |
 
-Start the local stdio server with `nth mcp` from the workspace when configuring a client.
+Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
 Call `nth_status` with `{"change":"search"}` for a named plan.
 Call `nth_search` with `{"query":"search"}` to narrow candidates.
@@ -45,10 +45,10 @@ Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
 Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
 
-Older instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `nth status` for review.
-Use source annotations and `nth check` for expectation links.
-Use `nth check <file> --fix` for formatting an authorized intent file.
+Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
+Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Use source annotations and `hit check` for expectation links.
+Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
@@ -57,7 +57,7 @@ Use `nth check <file> --fix` for formatting an authorized intent file.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
 - Treat research, a clean check, and an agent draft as inputs to review.
-- The developer runs `nth approve` after reviewing the precise intent and plan.
+- The developer runs `hit approve` after reviewing the precise intent and plan.
 - Stop at the approval gate when it reports stale or pending.
 - Report errors and relevant open choices with their paths.
 - Preserve a blocked artifact as a draft when useful and label its blockers.
@@ -94,7 +94,7 @@ Use the supporting text for trade-offs, limitations, and source detail.
 12. Update an existing topic if its heading and purpose match.
 13. Keep the heading stable when existing intent references it.
 14. Create a new heading when the question or boundary is genuinely distinct.
-15. Run `nth check` and use `nth_knowledge` to verify the topic ID.
+15. Run `hit check` and use `nth_knowledge` to verify the topic ID.
 16. Report any facts you could not verify and their consequences.
 
 ## Draw the topic first
@@ -236,6 +236,6 @@ Use a Markdown or CSV companion when `.nth` needs a referenceable topic.
 Stop before selecting a strategy, changing intent, or presenting unsupported claims as settled.
 If sources disagree, document the versions and conditions rather than merging them into one claim.
 If a link cannot be reached, state what is unverified and use alternative evidence when available.
-Use `nth init --migrate` only for an authorized conversion of an older workspace.
+Use `hit init --migrate` only for an authorized conversion of an older workspace.
 Hand off to `/nth-new` with the question, kit path, exact IDs, alternatives, and remaining human decisions.
 Hand off to `/nth-plan` only when a strategy is already selected in intent.

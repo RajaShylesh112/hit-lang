@@ -1,6 +1,6 @@
 # Five-minute syntax tutorial
 
-A reading list gives us one goal, one problem, and one strategy. Run `nth init`, then replace the starter text in `nth/main.nth`:
+A reading list gives us one goal, one problem, and one strategy. Run `hit init`, then replace the starter text in `nth/main.nth`:
 
 ```nth
 goal reading_list {
@@ -40,7 +40,7 @@ select {
 }
 ```
 
-Run `nth check` to see the open choice. Choose an option yourself, then replace the block with the decision. You can also use **NTH: Resolve Selection** in VS Code. Once the choice is resolved, reuse `why:` to record the reason.
+Run `hit check` to see the open choice. Choose an option yourself, then replace the block with the decision. You can also use **NTH: Resolve Selection** in VS Code. Once the choice is resolved, reuse `why:` to record the reason.
 
 ## Split files only when you need to
 
@@ -53,4 +53,4 @@ strategy save_link (@problem.lost_links) {
 }
 ```
 
-Run `nth check` to validate the file and links. Use `nth check --fix` to apply indentation. Continue with [planning and checks](workflow.md).
+Run `hit check` to validate the file and links. Use `hit check --fix` to apply indentation. Continue with [planning and checks](workflow.md).

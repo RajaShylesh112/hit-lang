@@ -1,3 +1,3 @@
 # Get started with NTH
 
-[Read the current NTH 2.0 guide](https://nth-lang.readthedocs.io/en/v2.0.2/).
+[Read the current NTH 2.0 guide](https://github.com/RajaShylesh112/hit-lang/blob/main/docs/v2/index.md).

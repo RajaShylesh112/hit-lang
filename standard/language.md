@@ -1,5 +1,5 @@
 # NTH language reference
 
-[Learn the NTH 2.0 syntax](https://nth-lang.readthedocs.io/en/v2.0.2/syntax/).
+[Learn the NTH 2.0 syntax](https://github.com/RajaShylesh112/hit-lang/blob/main/docs/v2/syntax.md).
 
 See [grammar.ebnf](grammar.ebnf) for the grammar.

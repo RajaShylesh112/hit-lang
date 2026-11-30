@@ -9,7 +9,7 @@ const test = require('node:test');
 const { buildTrace } = require('../src/trace');
 
 test('plain source comments link expectations and check flags dangling links', t => {
-  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'nth trace '));
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'hit trace '));
   t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
   fs.mkdirSync(path.join(cwd, 'nth'));
   fs.writeFileSync(path.join(cwd, 'nth/main.nth'), 'goal links { expect: [reload] Saved links survive reload; }\n');

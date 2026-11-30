@@ -107,7 +107,7 @@ function migrateV2(root, write) {
     console.log(relative(root, file));
   }
   console.log(write ? 'Converted older syntax and XML references. Original XML kits remain on disk.' :
-    'Preview only. Run nth init --migrate to apply the conversion.');
+    'Preview only. Run hit init --migrate to apply the conversion.');
   return 0;
 }
 
@@ -117,7 +117,7 @@ function migrate(root, args) {
   if (workspaceVersion(root) === 2) return migrateV2(root, args.length > 0);
   const legacy = loadProject(root, {readLegacyKit: source => topics(parseXML(source))});
   if (legacy.diagnostics.some(diagnostic => diagnostic.severity === 'error')) {
-    throw Error('Resolve V1 validation errors with nth check before migrating.');
+    throw Error('Resolve V1 validation errors with hit check before migrating.');
   }
   const mappings = new Map();
   const goal = legacy.docs.get(path.join(legacy.plan, 'main.nth'))?.declaration;
@@ -196,7 +196,7 @@ function migrate(root, args) {
     }
     for (const [from, to] of mappings) console.log(relative(root, from) + ' -> ' + to);
     console.log(args.length ? 'Created validated V2 files. The original V1 files remain in place.' :
-      'Preview only. Run nth init --migrate to create the validated V2 files.');
+      'Preview only. Run hit init --migrate to create the validated V2 files.');
     return 0;
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true });

@@ -19,23 +19,23 @@ description: Compare approved NTH expectations with reproducible evidence.
 
 ## Use the installed NTH tools
 
-Run `nth --help` when the installed version or commands are uncertain.
+Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
 
 | Task | Stable V2 entry point |
 | --- | --- |
-| Check workspace intent and open choices | `nth check` |
-| Check one draft for syntax | `nth check nth/intents/search.nth` |
-| Format an authorized file | `nth check nth/intents/search.nth --fix` |
-| Get approval and evidence status | `nth status search` |
-| Require current approval for implementation | `nth status --require-approval search` |
+| Check workspace intent and open choices | `hit check` |
+| Check one draft for syntax | `hit check nth/intents/search.nth` |
+| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Get approval and evidence status | `hit status search` |
+| Require current approval for implementation | `hit status --require-approval search` |
 | Find IDs and associated files | MCP `nth_search` |
 | Read a declaration and its related constraints | MCP `nth_query` |
 | Read an exact kit topic | MCP `nth_knowledge` |
 | Inspect workspace diagnostics through MCP | MCP `nth_check` |
 | Inspect plan status and discover target IDs | MCP `nth_status` |
 
-Start the local stdio server with `nth mcp` from the workspace when configuring a client.
+Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
 Call `nth_status` with `{"change":"search"}` for a named plan.
 Call `nth_search` with `{"query":"search"}` to narrow candidates.
@@ -45,10 +45,10 @@ Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
 Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
 
-Older instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `nth status` for review.
-Use source annotations and `nth check` for expectation links.
-Use `nth check <file> --fix` for formatting an authorized intent file.
+Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
+Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Use source annotations and `hit check` for expectation links.
+Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
@@ -57,7 +57,7 @@ Use `nth check <file> --fix` for formatting an authorized intent file.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
 - Treat research, a clean check, and an agent draft as inputs to review.
-- The developer runs `nth approve` after reviewing the precise intent and plan.
+- The developer runs `hit approve` after reviewing the precise intent and plan.
 - Stop at the approval gate when it reports stale or pending.
 - Report errors and relevant open choices with their paths.
 - Preserve a blocked artifact as a draft when useful and label its blockers.
@@ -80,14 +80,14 @@ Write `nth/output/changes/<change>/verification.md`.
 
 ## Read authority and scope
 
-1. Run `nth status --require-approval <change>`.
+1. Run `hit status --require-approval <change>`.
 2. Stop and report status if approval is pending or stale.
-3. Run `nth status <change>` to inspect the checks and recorded results.
+3. Run `hit status <change>` to inspect the checks and recorded results.
 4. Read the approved plan and the source of each expectation.
 5. Use `nth_query` to confirm requirements and related checks.
 6. Use `nth_search` to resolve exact expectation IDs where needed.
 7. Review implementation independently of the build handoff.
-8. Check expectation annotations with `nth check`.
+8. Check expectation annotations with `hit check`.
 9. Identify behavior implied by the wording and flag material ambiguity.
 10. Read existing tests to verify they exercise the canonical entry point.
 11. Select a check method appropriate to each expectation.
@@ -144,15 +144,17 @@ The test source includes a matching link such as:
 
 Run the project test command to produce the report.
 Capture its exit status while preserving the report.
-Confirm `nth status` without a change name points to the intended current scope before importing.
+Confirm `hit status` without a change name points to the intended current scope before importing.
 If a different plan was approved more recently, keep the report as evidence and ask the developer to review the intended approval.
-Run `nth check --tap <report-file>`.
-Read `nth status <change>` to verify the result was recorded on that approval.
+Run `hit check --tap <report-file>`.
+Read `hit status <change>` to verify the result was recorded on that approval.
 For other runners, keep reproducible output and observations in the verification report.
 For manual tests, record steps and observations in the report.
 Keep evidence paths free of credentials and sensitive data.
 
 ## Verification report template
+
+When regenerating, improve one presentation detail, such as the phrasing of a check name or the grouping of related observations. Preserve evidence, outcomes, and reproducibility.
 
 Use plain-English check names and capture the actual observation. Keep expectation IDs and source links for tooling in test names or code comments. Include open issues only when there is something to follow up. A check that could not run stays Pending or Blocked.
 

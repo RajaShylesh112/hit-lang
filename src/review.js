@@ -59,18 +59,18 @@ function showChanges(previous, current) {
 }
 
 function nextApprovalStep(diagnostics, checks, change, planHash) {
-  if (diagnostics.some(item => item.severity === 'error')) return 'run "nth check" and fix the errors.';
+  if (diagnostics.some(item => item.severity === 'error')) return 'run "hit check" and fix the errors.';
   if (diagnostics.some(item => item.code === 'NTH300')) return 'resolve open select blocks with the developer.';
   if (!checks.length) return 'add an expect: statement with the developer.';
   if (change && !planHash) return 'prepare the plan for ' + change + ' with /nth-plan.';
-  return 'review the current intent and plan, then run "nth approve' + (change ? ' ' + change : '') + '".';
+  return 'review the current intent and plan, then run "hit approve' + (change ? ' ' + change : '') + '".';
 }
 
 function reviewCommand(command, args, cwd = process.cwd(), { summary = false } = {}) {
   if (command === 'start') {
     const title = args.join(' ').trim();
-    if (!title || /[\r\n]/.test(title)) throw Error('Usage: nth init "Describe the change"');
-    if (findRoot(cwd)) throw Error('An NTH workspace already exists. Edit its intent or run nth status.');
+    if (!title || /[\r\n]/.test(title)) throw Error('Usage: hit init "Describe the change"');
+    if (findRoot(cwd)) throw Error('An NTH workspace already exists. Edit its intent or run hit status.');
     let folder = cwd;
     for (const segment of ['nth']) {
       folder = path.join(folder, segment);
@@ -96,17 +96,17 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
     const options = args.slice(requestedChange ? 1 : 0);
     while (options.length) {
       if (options.shift() !== '--scope' || !options[0]?.startsWith('@')) {
-        throw Error('Usage: nth approve [change] [--scope @intent]');
+        throw Error('Usage: hit approve [change] [--scope @intent]');
       }
       scopes.push(options.shift());
     }
   } else if (command === 'review' && args.length > (gate ? 2 : 1)) {
-    throw Error('Usage: nth status [change] or nth status --require-approval [change]');
+    throw Error('Usage: hit status [change] or hit status --require-approval [change]');
   }
   if (requestedChange !== undefined && !validChange(requestedChange)) throw Error('Invalid change name.');
 
   const root = findRoot(cwd);
-  if (!root) throw Error('No NTH workspace. Run nth init.');
+  if (!root) throw Error('No NTH workspace. Run hit init.');
   const project = loadProject(root);
   const approval = readApproval(root, requestedChange);
   const change = requestedChange || (command !== 'approve' && approval?.change);
@@ -123,7 +123,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
   const planApproved = approved && (!change || (planHash && approval.change === change && approval.planHash === planHash));
 
   if (command === 'approve') {
-    if (blocked) throw Error('Resolve validation errors and open selections before approving. Run nth check.');
+    if (blocked) throw Error('Resolve validation errors and open selections before approving. Run hit check.');
     if (!checks.length) throw Error('Add at least one expect: statement before approving.');
     if (planApproved) {
       console.log('The workspace intent already has a current approval.');
@@ -141,7 +141,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
   const evidenceName = index => 'evidence-' + approval.id + '-' + index + '.json';
   if (command === 'evidence') {
     if (args[0] === '--tap') {
-      if (args.length !== 2) throw Error('Usage: nth check --tap <report-file>');
+      if (args.length !== 2) throw Error('Usage: hit check --tap <report-file>');
       if (!planApproved) throw Error('Approve the current intent and plan before importing test results.');
       const report = path.resolve(cwd, args[1]);
       const source = fs.readFileSync(report, 'utf8');
@@ -170,14 +170,14 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
       console.log('Imported test evidence for ' + results.size + ' expectation(s).');
       return 0;
     }
-    throw Error('Usage: nth check --tap <report-file>');
+    throw Error('Usage: hit check --tap <report-file>');
   }
 
   console.log(planApproved ? 'Approval: current' : approval ? 'Approval: stale' : 'Approval: pending');
   if (!planApproved) console.log('Next: ' + nextApprovalStep(diagnostics, checks, change, planHash));
   if (gate) return planApproved ? 0 : 1;
   if (summary) return blocked ? 1 : 0;
-  if (blocked) console.log('Resolve validation errors and open selections. Run nth check.');
+  if (blocked) console.log('Resolve validation errors and open selections. Run hit check.');
   if (approval && !approved) showChanges(approval.inputs, inputs);
   if (approval && approved && !planApproved) console.log('The approved plan changed or is missing.');
   if (!approval) {

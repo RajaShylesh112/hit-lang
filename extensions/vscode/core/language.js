@@ -73,10 +73,10 @@ function parse(source, { version = 2, legacyUsing = false, legacyPriority = fals
     if(m){const label=m[1];s.take('keyword',label);s.punct(':');const value=readText(';');s.punct(';');return node('modifier',start,{label,...value});}
     m=s.rest.match(/^(if|using)\b\s*(?=\()/u);
     if(m && m[1] === 'if' && modern && !legacyConditional){
-      s.fail('Write conditional behavior as prose inside a statement. Use nth init --migrate for older intent.');
+      s.fail('Write conditional behavior as prose inside a statement. Use hit init --migrate for older intent.');
     }
     if(m && m[1] === 'using' && modern && !legacyUsing){
-      s.fail('V2 uses prose, prefer:, or a kit reference in place of a using block. Run nth init --migrate to convert older intent.');
+      s.fail('V2 uses prose, prefer:, or a kit reference in place of a using block. Run hit init --migrate to convert older intent.');
     }
     if(m){const kind=m[1];s.take('keyword',kind);s.punct('(');const condition=readText(')');s.punct(')');const items=body(depth+1);let alternate=null,between=[];
       if(kind==='if'){
@@ -95,10 +95,10 @@ function parse(source, { version = 2, legacyUsing = false, legacyPriority = fals
     if(/^#include\b/u.test(s.rest))s.fail('Imports belong before the declaration.');
     const value=readText(';');s.punct(';');const expression=structuralExpression(value.text);
     if(modern&&!legacyPriority&&expression?.kind==='sequence'){
-      throw new SyntaxFault('Write ordered steps as prose. Use nth init --migrate for older intent.',start,s.pos,'NTH207');
+      throw new SyntaxFault('Write ordered steps as prose. Use hit init --migrate for older intent.',start,s.pos,'NTH207');
     }
     if(modern&&!legacyPriority&&expression?.kind==='priority'){
-      throw new SyntaxFault('Use prefer: to express a priority. Use nth init --migrate for older intent.',start,s.pos,'NTH207');
+      throw new SyntaxFault('Use prefer: to express a priority. Use hit init --migrate for older intent.',start,s.pos,'NTH207');
     }
     if(expression?.kind==='invalid')throw new SyntaxFault('Do not mix sequence and priority operators in one statement.',start,s.pos,'NTH104');
     return node('plain',start,{...value,expression});
@@ -134,7 +134,7 @@ function parse(source, { version = 2, legacyUsing = false, legacyPriority = fals
       s.punct(';');
       const expression = structuralExpression(content.text);
       if (expression && !legacyPriority) {
-        throw new SyntaxFault('Write preferences and ordered steps as prose. Use nth init --migrate for older intent.',
+        throw new SyntaxFault('Write preferences and ordered steps as prose. Use hit init --migrate for older intent.',
           startText, s.pos, 'NTH207');
       }
       return node('declaration',start,{type:type.value,name:name.value,nameStart:name.start,nameEnd:name.end,

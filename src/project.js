@@ -28,7 +28,7 @@ function loadProject(root,{overrides=new Map(),entry=null,parseCache,readLegacyK
     if (ext!=='.nth') {
       try {
         const readers = { '.csv': parseCSV, '.md': parseMarkdown, ...(readLegacyKit && { '.xml': readLegacyKit }) };
-        if (!readLegacyKit && ext === '.xml') throw Error('V2 uses Markdown and CSV kits. Run nth init --migrate to convert older kits.');
+        if (!readLegacyKit && ext === '.xml') throw Error('V2 uses Markdown and CSV kits. Run hit init --migrate to convert older kits.');
         if (!Object.hasOwn(readers, ext)) throw Error('Unsupported kit extension: ' + ext);
         const data = readers[ext](source);
         kits.set(p,{file:p,alias:alias(p),kind:ext.slice(1),data,source});
@@ -42,7 +42,7 @@ function loadProject(root,{overrides=new Map(),entry=null,parseCache,readLegacyK
     for(const d of parsed.diagnostics)diagnostics.push({...d,file:p});
     if (version === 1 && parsed.diagnostics.length && !parse(source, { version: 2 }).diagnostics.length) {
       diagnostics.splice(diagnostics.length - parsed.diagnostics.length, parsed.diagnostics.length);
-      diag(p, 'This workspace uses V1. Put V2 source in nth/main.nth or migrate your valid V1 project with nth init --migrate.',
+      diag(p, 'This workspace uses V1. Put V2 source in nth/main.nth or migrate your valid V1 project with hit init --migrate.',
         parsed.diagnostics[0].start, parsed.diagnostics[0].end, 'NTH206');
     }
     const parts=relative(plan,p).split('/'),filename=parts.at(-1);let type,name;
@@ -54,7 +54,7 @@ function loadProject(root,{overrides=new Map(),entry=null,parseCache,readLegacyK
     for(const parent of parents(p))add(parent,declaration||{start:0,end:1});
     for(const item of parsed.ast.items.filter(x=>x.kind==='import')){if(path.isAbsolute(item.target)||/^[A-Za-z]:/.test(item.target))diag(p,'Imports must be relative paths.',item.pathStart,item.pathEnd,'NTH202');else add(path.resolve(path.dirname(p),item.target),item);}
   }
-  if(!fs.existsSync(plan)){diag(plan,'NTH workspace not found. Run nth init.');return {root,plan,docs,kits,deps,diagnostics};}
+  if(!fs.existsSync(plan)){diag(plan,'NTH workspace not found. Run hit init.');return {root,plan,docs,kits,deps,diagnostics};}
   if(entry&&version===1){try{load(secure(path.resolve(entry)));}catch(e){diag(entry,e.message);}}else{const main=path.join(plan,'main.nth');if(!fs.existsSync(main)&&!overrides.has(main))diag(main,'Missing root goal: plan/main.nth.');const eligible = p => /\.(nth|csv)$/.test(p) || (readLegacyKit && p.endsWith('.xml')) ||
       (relative(plan,p).startsWith('kits/')&&path.extname(p)==='.md'&&path.basename(p).toLowerCase()!=='readme.md');
     const discovered = version === 2

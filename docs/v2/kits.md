@@ -79,6 +79,6 @@ Ask for a presentation when you want to walk through the research with someone:
 
 The skill saves a standalone HTML deck under `nth/kits/`. Open it in a browser. Its eight boxed buttons jump to the framing, current reality, problem, constraints, options, trade-offs, verification, and sources. Use the arrow keys or the Previous and Next buttons. Each deck uses black and white with one neon accent, and the skill can pick a different accent for your next deck. Animations turn off when your system requests reduced motion.
 
-[Open the example presentation](presentation.html)
+[View the example presentation source](../../templates/skills/nth-kit/presentation.html)
 
 Use the deck to discuss the decision, then record the choice in your `.nth` file. Use a Markdown or CSV kit for anything that needs a reference inside intent.

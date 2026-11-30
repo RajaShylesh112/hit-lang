@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),vscode=require('vscode'),path=require('node:path');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function run(){const file=path.resolve(__dirname,'../../../examples/notes/nth/plan/remember/storage.nth');const doc=await vscode.workspace.openTextDocument(file);const editor=await vscode.window.showTextDocument(doc);assert.equal(doc.languageId,'nth');await vscode.extensions.getExtension('nth-lang.nth-language').activate();await sleep(400);assert.equal(vscode.languages.getDiagnostics(doc.uri).filter(d=>d.source==='nth').length,0);
+async function run(){const file=path.resolve(__dirname,'../../../examples/notes/nth/plan/remember/storage.nth');const doc=await vscode.workspace.openTextDocument(file);const editor=await vscode.window.showTextDocument(doc);assert.equal(doc.languageId,'nth');await vscode.extensions.getExtension('nth-lang.hit-language').activate();await sleep(400);assert.equal(vscode.languages.getDiagnostics(doc.uri).filter(d=>d.source==='nth').length,0);
   const legend=await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokensLegend',doc.uri);
   const semantic=await vscode.commands.executeCommand('vscode.provideDocumentSemanticTokens',doc.uri);
   assert.ok(legend&&semantic?.data.length,'NTH semantic token provider returned no tokens');

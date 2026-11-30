@@ -23,8 +23,13 @@ function run(command, args, cwd, env = process.env) {
 
 try {
   const prefix = path.join(tmp, 'prefix');
-  run(windows ? 'npm.cmd' : 'npm',
-    ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', '--prefix', prefix, pkg], tmp);
+  const installArgs = ['install', '--offline', '--no-audit', '--no-fund', '--ignore-scripts', '--prefix', prefix, pkg];
+  if (windows) {
+    const npmCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+    run(process.execPath, [npmCli, ...installArgs], tmp);
+  } else {
+    run('npm', installArgs, tmp);
+  }
   const exe = path.join(prefix, 'node_modules', '.bin', windows ? 'nth.cmd' : 'nth');
   const vsix = path.join(prefix, 'node_modules', meta.name, 'extensions', 'vscode', 'nth-language.vsix');
 

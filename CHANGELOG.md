@@ -1,3 +1,10 @@
+# 2.0.2
+
+- Add nth-develop for follow-up changes from intent through design, implementation, and tests.
+- Add nth update to refresh the installed editor skills.
+- Use concise engineering design and verification documents.
+- Require nth-build to follow the approved plan and stop if it conflicts with the codebase.
+
 # 2.0.1
 
 - Expand all five editor skills with operational workflows and examples.

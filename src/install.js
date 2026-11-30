@@ -6,7 +6,12 @@ const base=path.join(__dirname,'..','templates');
 const AGENTS_START='<!-- NTH:BEGIN -->',AGENTS_END='<!-- NTH:END -->';
 const installVersion = root => findRoot(root) === root ? workspaceVersion(root) : 2;
 const manifestPath = (root, version = installVersion(root)) => path.join(root, version === 2 ? 'nth/.internal/install.json' : 'nth/dev/install.json');
-const managedSection=(version)=>`${AGENTS_START}\n## NTH intent-driven development\nHuman-owned intent: \${version===2?'nth/main.nth and nth/intents/**/*.nth':'nth/plan/**/*.nth'}. Never silently write or approve intent. Use the five nth-* skills. CSV/Markdown kits are knowledge only, not authority. \${version===2?'Read the relevant .nth files and their constraints before planning.':'Read nth/dev/standards/core.md and compiler rules before planning/building.'} Only implement explicitly approved, current change artifacts. Use nth check and nth status; verify expectations independently. Report gaps instead of changing intent to fit code.\n${AGENTS_END}`;
+const oldManagedSection=(version)=>`${AGENTS_START}\n## NTH intent-driven development\nHuman-owned intent: \${version===2?'nth/main.nth and nth/intents/**/*.nth':'nth/plan/**/*.nth'}. Never silently write or approve intent. Use the five nth-* skills. CSV/Markdown kits are knowledge only, not authority. \${version===2?'Read the relevant .nth files and their constraints before planning.':'Read nth/dev/standards/core.md and compiler rules before planning/building.'} Only implement explicitly approved, current change artifacts. Use nth check and nth status; verify expectations independently. Report gaps instead of changing intent to fit code.\n${AGENTS_END}`;
+const managedSection = version => oldManagedSection(version)
+  .replace('Use the five nth-* skills.', 'Use nth-kit, nth-new, nth-plan, nth-build, nth-test, and nth-develop.')
+  .replace('Only implement explicitly approved, current change artifacts.',
+    'Use nth-build for current plans approved with nth approve. For an existing implementation, a direct request to make a scoped change authorizes nth-develop to update intent, document the design, implement it, and run tests. Resolve material ambiguity or conflicting requirements with the developer. Leave recorded approval to the developer.');
+
 function safePath(root,target){const rel=path.relative(root,target);if(rel.startsWith('..'+path.sep)||path.isAbsolute(rel))throw Error('Path escapes workspace.');let p=root;for(const part of rel.split(path.sep)){p=path.join(p,part);if(fs.existsSync(p)||(()=>{try{return fs.lstatSync(p).isSymbolicLink();}catch{return false;}})()){if(fs.lstatSync(p).isSymbolicLink())throw Error('Refusing symlink: '+p);}}}
 function install(root,{update=false,tools,agentGuidance,version=2}={}){root=fs.realpathSync(root);const manifest=manifestPath(root,version);safePath(root,manifest);let old={files:{}};if(fs.existsSync(manifest))old=JSON.parse(fs.readFileSync(manifest,'utf8'));else if(version===2&&fs.existsSync(manifestPath(root,1))){
     const former=manifestPath(root,1);safePath(root,former);old=JSON.parse(fs.readFileSync(former,'utf8'));update=true;
@@ -87,7 +92,7 @@ function install(root,{update=false,tools,agentGuidance,version=2}={}){root=fs.r
   }
   if(agentGuidance){
     const agents=path.join(root,'AGENTS.md');safePath(root,agents);const original=fs.existsSync(agents)?fs.readFileSync(agents,'utf8'):'';
-    const former = [managedSection(1), managedSection(2).replace(
+    const former = [oldManagedSection(1), oldManagedSection(2), oldManagedSection(2).replace(
       'Read the relevant .nth files and their constraints before planning.', 'Use nth context to gather relevant intent and inherited constraints.',
     )].find(section => original.includes(section));
     if(version===2&&former){

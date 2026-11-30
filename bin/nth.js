@@ -11,17 +11,19 @@ const { migrate } = require('../src/migrate');
 const { serveMcp } = require('../src/mcp');
 const { buildTrace } = require('../src/trace');
 const { version } = require('../package.json');
+const { workflows } = require('../src/editors');
 
 const help = [
   'NTH ' + version,
   '',
   '  nth init ["Describe the change"]   Set up intent and editor skills',
+  '  nth update                        Refresh an existing workspace and its editor skills',
   '  nth check [file] [--fix]           Check intent or fix formatting',
   '  nth approve [change]               Approve intent or a named plan',
   '  nth status [change]                See choices, approval, and checks',
   '',
-  'Editor skills: nth-kit, nth-new, nth-plan, nth-build, nth-test',
-  'Docs: https://nth-lang.readthedocs.io/en/v2.0.1/',
+  'Editor skills: ' + workflows.map(([name]) => 'nth-' + name).join(', '),
+  'Docs: https://nth-lang.readthedocs.io/en/v2.0.2/',
 ].join('\n');
 
 function diagnostic(item) {
@@ -91,6 +93,7 @@ function main([command, ...args]) {
     }
     return setup(args, directory => check([], directory));
   }
+  if (command === 'update') return setup(args, directory => check([], directory), { refresh: true });
   if (command === 'check') return check(args, root);
   if (command === 'approve') return reviewCommand(command, args);
   if (command === 'status') {

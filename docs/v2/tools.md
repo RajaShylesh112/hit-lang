@@ -3,6 +3,7 @@
 | Command | Use it to |
 | --- | --- |
 | `nth init` | Create or refresh a project and its editor skills |
+| `nth update` | Refresh an installed workspace using its saved editor choices |
 | `nth check` | Check intent, open choices, and linked source comments |
 | `nth approve <change>` | Record approval for a plan you reviewed |
 | `nth status [change]` | Inspect choices, approval, and available test results |
@@ -19,13 +20,13 @@ nth --version
 nth init --yes --vscode
 ```
 
-Check that both the CLI and extension report **2.0.0**. Run **Developer: Reload Window** in VS Code and reopen `nth/main.nth`. The stable release includes the updated compiler in the VSIX. If the terminal finds an older install, use `where nth` to see which launcher runs first.
+Check that both the CLI and extension report **2.0.2**. Run **Developer: Reload Window** in VS Code and reopen `nth/main.nth`. The stable release includes the updated compiler in the VSIX. If the terminal finds an older install, use `where nth` to see which launcher runs first.
 
 ## Upgrade a V1 or alpha workspace
 
 Run `nth init --migrate` from an existing workspace. It converts older blocks, operators, and XML kit imports. It retains the V1 source files and original XML kits on disk. Use `nth/main.nth` for the new intent. Review the converted prose before approving a plan.
 
-If editor skills still look old, reopen the project root and start a fresh chat after `nth init`. Antigravity and Codex share the five skills in `.agents/skills/`. Cursor, Claude Code, and Copilot get the same names under their own editor folders.
+If editor skills still look old, reopen the project root and start a fresh chat after `nth update`. Antigravity and Codex share the six skills in `.agents/skills/`. Cursor, Claude Code, and Copilot get the same names under their own editor folders.
 
 ## Local MCP for editors
 

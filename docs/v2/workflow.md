@@ -7,8 +7,9 @@
 | `/nth-plan` | Propose work for your approval |
 | `/nth-build` | Implement an approved plan |
 | `/nth-test` | Run checks and report what happened |
+| `/nth-develop` | Carry a requested follow-up from intent through design, code, and tests |
 
-Codex uses the same five names prefixed with `$`.
+Codex uses the same six names prefixed with `$`.
 
 ## Approve what you want to build
 
@@ -32,6 +33,10 @@ Add plain source comments if you want your editor to jump back to an expectation
 ```
 
 Place the first comment above the relevant implementation and the second above its test. `nth check` catches dangling expectation IDs. Go to Definition opens the expectation from a comment in VS Code.
+
+## Develop a follow-up change
+
+Once a working implementation exists, ask `/nth-develop Restore the full saved list when the search field is cleared` (or use `$nth-develop` in Codex). Your direct request authorizes the scoped change. The skill updates `.nth`, runs `nth check`, writes a concise design, implements it, and runs the project test suite. It asks for a decision when an ambiguity or conflicting requirement affects the result. You still own recorded approvals.
 
 ## Optional CI setup
 

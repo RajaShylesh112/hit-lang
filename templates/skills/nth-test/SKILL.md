@@ -154,48 +154,37 @@ Keep evidence paths free of credentials and sensitive data.
 
 ## Verification report template
 
+Use plain-English check names and capture the actual observation. Keep expectation IDs and source links for tooling in test names or code comments. Include open issues only when there is something to follow up. A check that could not run stays Pending or Blocked.
+
 ```markdown
-# Verification for filter-saved
-
-## Scope and authority
-- Plan path, scope IDs, and approval gate result
-- Revision or worktree description
-
-## Environment
-- Runtime, OS, dependencies, and configuration
-- Fixtures and prerequisites
-- Known limits of this test environment
+# Test & Verification Report — Filter saved articles
 
 ## Summary
-| Expectation | Method | Result | Evidence |
-| --- | --- | --- | --- |
-| @expect.filter_saved.matches | Offline lookup test | Pass | Report path and test name |
-| @expect.filter_saved.empty | Manual empty-state check | Pending | Steps below |
 
-## Expectation details
+| Check | Result |
+| --- | --- |
+| Searches saved titles while offline | Pass |
+| Shows an empty result for an absent title | Fail |
 
-### @expect.filter_saved.matches
-- Intended outcome and source path
-- Setup, fixture, and exact command or steps
-- Expected and observed results
-- Exit code and evidence link
-- Result and limitations
+## What Was Tested & Observed
 
-### @expect.filter_saved.empty
-- Intended outcome and source path
-- Required setup and exact manual steps
-- Pending observation and reviewer
+- Ran `npm test -- saved-list` with network access disabled and two saved articles, including “Garden notes.” The suite exited with code 1 because the empty-result test failed.
+- **Matching title.** Input: “garden.” Expected: only “Garden notes.” Observed: only “Garden notes.”
+- **Absent title.** Input: “orbit.” Expected: “No saved articles match.” Observed: a blank list with no message.
 
-## Supporting runs
-- Regression commands, observations, and links
+## Open Issues / Follow-ups
 
-## Gaps and follow-up
-- Blocked or failing check, potential cause, owner, and next action
-- Decision that needs developer review
-
-## Acceptance
-- State what the evidence supports and who needs to review it
+- Fix the empty-result message for a nonempty search and rerun the saved-list tests.
 ```
+
+## Before sharing the report
+
+Check that the summary agrees with the observations.
+Name the behavior each row checks in language a reviewer can understand.
+Include the exact invocation and exit status for each test run that supports a result.
+Place environment details only where they help reproduce the observation.
+Use a relative path for a separate report or log when available.
+Keep follow-ups limited to unresolved work and name the next action for each.
 
 ## Examples and edge cases
 

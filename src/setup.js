@@ -15,7 +15,7 @@ const pkg = require('../package.json');
 const windows = process.platform === 'win32';
 const vsix = path.join(__dirname, '../extensions/vscode/nth-language.vsix');
 
-function options(args) {
+function options(args, command = 'init') {
   const flags = new Set(['--yes', '--compiler-only', '--vscode', '--clean-skills']);
   const selected = new Set();
   let project;
@@ -27,7 +27,8 @@ function options(args) {
     } else if (value === '--tools' && tools === undefined && args[index + 1]) {
       tools = selectTools(args[++index]);
     } else if (!flags.has(value) || selected.has(value)) {
-      throw Error('Usage: nth init [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode | --clean-skills]');
+      const mode = command === 'init' ? ' | --clean-skills' : '';
+      throw Error(`Usage: nth ${command} [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode${mode}]`);
     } else {
       selected.add(value);
     }
@@ -135,14 +136,15 @@ function menu(title, choices, { checked, initial = 0 } = {}) {
   });
 }
 
-async function setup(args, check) {
-  const { project, selected, tools: requestedTools } = options(args);
+async function setup(args, check, { refresh = false } = {}) {
+  const { project, selected, tools: requestedTools } = options(args, refresh ? 'update' : 'init');
   const interactive = !selected.has('--yes') && process.stdin.isTTY && process.stdout.isTTY;
   const clean = selected.has('--clean-skills');
+  if (refresh && clean) throw Error('Use nth init --clean-skills to back up and remove editor entries.');
   if (clean && !interactive && !selected.has('--yes')) throw Error('Use --yes to confirm cleanup in a non-interactive terminal.');
-  banner(clean ? 'Skill reset' : 'Setup wizard');
+  banner(clean ? 'Skill reset' : refresh ? 'Workspace update' : 'Setup wizard');
   let requested = path.resolve(project || findRoot() || process.cwd());
-  if (interactive && !project) {
+  if (interactive && !project && !refresh) {
     const choice = await menu('01  Workspace', [findRoot() ? 'Use this workspace' : 'Use current folder', 'Choose another folder', 'Cancel']);
     if (choice === null || choice === 2) return 0;
     if (choice === 1) {
@@ -177,8 +179,10 @@ async function setup(args, check) {
   const version = installVersion(root);
   const manifest = manifestPath(root, version);
   const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : undefined;
-  let customize = interactive;
-  if (interactive && previous) {
+  if (refresh && !previous) throw Error('No installation manifest. Run nth init.');
+  if (refresh && version === 1) throw Error('This workspace uses V1. Run nth init --migrate.');
+  let customize = interactive && !refresh;
+  if (interactive && previous && !refresh) {
     const choice = await menu('02  Existing workspace', ['Use saved editor settings', 'Customize setup', 'Cancel']);
     if (choice === null || choice === 2) return cancel();
     customize = choice === 1;

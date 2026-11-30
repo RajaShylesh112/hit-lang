@@ -106,6 +106,10 @@ Leave working code, meaningful test changes, and a verification handoff.
 
 ## Implement from the approved plan
 
+Treat **Design & Behavior** and **Implementation Steps** in `plan.md` as the exact scope. Implement every item, including planned edge cases and tests, in the specified order. Follow **Acceptance & Verification** for the required checks. Keep the diff limited to those items. Extra flags, speculative refactors, and unrequested features require their own approved change.
+
+If a requirement is infeasible or contradicts the codebase, stop the build. Report the exact plan item, the relevant file or failing check, and any partial work. Return it to `/nth-plan` for correction and fresh approval before resuming. Do not substitute a workaround, omit an item, or change the plan yourself.
+
 1. Start with the first task whose dependencies are available.
 2. Use the existing architecture and interfaces.
 3. Reuse project conventions for errors, logging, configuration, and testing.
@@ -113,8 +117,8 @@ Leave working code, meaningful test changes, and a verification handoff.
 5. Handle existing data and supported inputs.
 6. Handle failures at the boundaries named in the plan.
 7. Keep partial-write or retry behavior consistent when state can change.
-8. Handle meaningful empty and invalid inputs.
-9. Add only the checks required to demonstrate the requested behavior.
+8. Implement the empty, invalid, and boundary cases specified by the plan.
+9. Implement every planned test and run every required check.
 10. Keep routine coding decisions within delegated scope.
 11. Document assumptions that affect verification.
 12. Avoid bundling unrelated refactors or formatting.

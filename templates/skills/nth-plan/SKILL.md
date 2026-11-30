@@ -119,59 +119,37 @@ Use a short change name such as `filter-saved`.
 
 ## Plan template
 
+Use these five sections in `plan.md`. Translate intent into plain English. Keep IDs, approval commands, and source annotations in the skill handoff or code comments. A short source-file reference is enough when it helps the reader find the intent.
+
 ```markdown
-# Plan for filter-saved
+# Design Document — Filter saved articles
 
-## Outcome
-Readers can filter saved titles while offline.
+## Overview & Goal
 
-## Authorizing intent
-- Strategy: @strategy.filter_saved in nth/intents/search.nth
-- Governing problem and goal: include exact IDs and paths
-- Relevant kit topics and the claims used
+Readers should be able to find a saved article quickly by title, even while offline. Today they have to scan the entire saved list.
 
-## Constraints and decisions
-| Item | Origin | Effect on the design |
-| --- | --- | --- |
-| Offline access | Strategy must | Search the existing local data |
-| Existing list interface | Strategy prefer | Reuse the established controls |
+## Requirements & Constraints
 
-## Current behavior
-- Entry point and component ownership
-- Reproduction and observed result
-- Existing behavior that needs coverage
+- Use the saved articles already available on the device.
+- Preserve offline access and reuse the existing list controls where possible.
 
-## Proposed behavior
-- Inputs, outputs, and state transitions
-- File and interface changes
-- Error handling and user feedback
-- Compatibility and excluded scope
+## Design & Behavior
 
-## Ordered implementation
-1. Inspect the existing saved-title query and its callers.
-2. Add local filtering at the identified source path.
-3. Wire the filter into the identified list entry point.
-4. Add matching, empty, cleared, and offline checks.
+- The saved list takes a query string and shows titles that contain it, ignoring case.
+- An empty or whitespace-only query shows the full list. A query with no matches displays “No saved articles match.”
+- Searching leaves saved articles and their order intact. Synchronization and full-text search are out of scope.
 
-## Verification
-| Expectation | Procedure | Expected observation | Evidence |
-| --- | --- | --- | --- |
-| @expect.filter_saved.matches | Search for a seeded title offline | The matching title appears | Test output and fixture |
-| @expect.filter_saved.empty | Search for an absent title | The empty result message appears | Test output and fixture |
+## Implementation Steps
 
-## Risks and recovery
-- Failure mode, mitigation, and verification
-- Data or configuration recovery where applicable
+1. In `src/saved/filter.js`, trim the query and apply case-insensitive title filtering while preserving list order.
+2. In `src/saved/SavedList.js`, pass the search field value to the filter and show the empty-result message when appropriate.
+3. In `test/saved-list.test.js`, cover matching titles, no results, clearing the field, and offline use.
 
-## Open questions and assumptions
-- Decision, owner, and impact
-- Interpretation and what would confirm it
-- State explicitly when no blocking choice remains
+## Acceptance & Verification
 
-## Review and handoff
-- Files and declarations included in approval
-- Conditions required before implementation
-- Build order and verification commands
+- [ ] A search for “garden” shows the saved title “Garden notes.” Seed the article and run the saved-list tests.
+- [ ] A search for an absent title shows the empty-result message. Clearing the query restores the full list.
+- [ ] With network access disabled, the same search still finds the saved title.
 ```
 
 ## Review for implementability
@@ -186,6 +164,19 @@ Readers can filter saved titles while offline.
 - The implementation sequence identifies prerequisites.
 - The plan distinguishes requirements from proposed engineering choices.
 - No unresolved decision is disguised as a task to pick an option.
+
+## Before sharing the document
+
+Read the design as if you had never seen a `.nth` file.
+State the user-visible result before describing the implementation.
+Translate inherited constraints into their concrete effect on the design.
+Name actual files and components in the implementation steps.
+Keep scope boundaries beside the behavior they limit.
+Put indispensable trade-offs and risks in Design & Behavior.
+Turn verified assumptions into simple factual statements.
+Keep unresolved decisions in the handoff until the developer settles them.
+Use the acceptance checklist to show the observable outcome for each test.
+Remove repeated context that appears in more than one section.
 
 ## Examples and blocks
 

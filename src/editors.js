@@ -15,6 +15,7 @@ const workflows = [
   ['plan', 'Draft a plan for the selected intent.'],
   ['build', 'Implement an approved plan within its scope.'],
   ['test', 'Run the checks and report the observed results.'],
+  ['develop', 'Carry a requested follow-up change from intent through design, code, and tests.'],
 ];
 
 function selectTools(value) {

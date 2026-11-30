@@ -137,3 +137,42 @@ test('standalone problem and strategy files use the current parser', t => {
   assert.equal(legacy.status, 1);
   assert.match(legacy.stderr, /NTH206.*nth\/main\.nth/);
 });
+
+test('init and update install nth-develop for every editor and preserve workspace customizations', t => {
+  const { cwd, run, write } = fixture(t);
+  assert.match(run('update', '--yes', '--compiler-only').stderr, /Run nth init/);
+  assert.equal(run('init', '--yes', '--compiler-only', '--tools', 'all').status, 0);
+  const skillPaths = ['.agents', '.cursor', '.claude', '.github'].map(folder =>
+    folder + '/skills/nth-develop/SKILL.md');
+  const commandPaths = ['.cursor/commands/nth-develop.md', '.claude/commands/nth-develop.md',
+    '.github/prompts/nth-develop.prompt.md'];
+  const read = file => fs.readFileSync(path.join(cwd, file), 'utf8');
+  for (const file of skillPaths) assert.match(read(file), /^name: nth-develop$/m);
+  for (const file of commandPaths) assert.match(read(file), /skills\/nth-develop\/SKILL\.md/);
+
+  const manifestFile = 'nth/.internal/install.json';
+  const manifest = JSON.parse(read(manifestFile));
+  for (const file of [...skillPaths, ...commandPaths]) {
+    fs.unlinkSync(path.join(cwd, file));
+    delete manifest.files[file];
+  }
+  write(manifestFile, JSON.stringify(manifest));
+  const originalIntent = 'goal main { expect: Saved articles remain available offline; }\n';
+  write('nth/main.nth', originalIntent);
+  const customizedSkill = '# Custom planning instructions\n';
+  const planSkill = '.agents/skills/nth-plan/SKILL.md';
+  write(planSkill, customizedSkill);
+  const oldGuidance = 'Use the five nth-* skills.';
+  const currentGuidance = 'Use nth-kit, nth-new, nth-plan, nth-build, nth-test, and nth-develop.';
+  const currentAuthority = 'Use nth-build for current plans approved with nth approve. For an existing implementation, a direct request to make a scoped change authorizes nth-develop to update intent, document the design, implement it, and run tests. Resolve material ambiguity or conflicting requirements with the developer. Leave recorded approval to the developer.';
+  write('AGENTS.md', '# Project guidance\n\n' + read('AGENTS.md')
+    .replace(currentGuidance, oldGuidance).replace(currentAuthority, 'Only implement explicitly approved, current change artifacts.'));
+  const updated = run('update', '--yes', '--compiler-only');
+  assert.equal(updated.status, 0, updated.stderr);
+  for (const file of [...skillPaths, ...commandPaths]) assert.match(read(file), /nth-develop/);
+  assert.match(read('AGENTS.md'), /^# Project guidance/);
+  assert.ok(read('AGENTS.md').includes(currentGuidance));
+  assert.equal(read(planSkill), customizedSkill);
+  assert.equal(read('nth/main.nth'), originalIntent);
+  assert.equal(run('check').status, 0);
+});

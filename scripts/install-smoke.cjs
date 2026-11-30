@@ -66,14 +66,14 @@ try {
     assert.equal(run(exe, ['--version'], dir).trim(), meta.version);
     const setupArgs = ['init', '--yes', '--tools', 'all'];
     if (name === 'empty') {
-      const output = run(exe, [...setupArgs, '--vscode'], dir, env);
+      const output = run(exe, setupArgs, dir, env);
       assert.match(output, /Installed HIT Language/);
       assert.match(output, /0 errors/);
       assert.equal(fs.readFileSync(marker, 'utf8'), 'installed');
     } else {
       assert.match(run(exe, [...setupArgs, '--compiler-only'], dir), /0 errors/);
     }
-    if (name === 'existing') assert.match(run(exe, ['init', '--yes', '--vscode'], dir, env), /Installed HIT Language/);
+    if (name === 'existing') assert.match(run(exe, ['update', '--yes', '--vscode'], dir, env), /Installed HIT Language/);
     else run(exe, ['init', '--yes', '--compiler-only'], dir);
     assert.match(run(exe, ['check'], dir), /0 errors/);
     run(exe, ['check', '--fix'], dir);
@@ -106,6 +106,21 @@ try {
       assert.match(fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8'), /^Existing rules/);
     }
     console.log(`PASS installed executable in unrelated ${name} repository`);
+  }
+  if (windows) {
+    const localAppData = path.join(tmp, 'User AppData');
+    const localBin = path.join(localAppData, 'Programs', 'Microsoft VS Code', 'bin');
+    fs.mkdirSync(localBin, { recursive: true });
+    fs.copyFileSync(path.join(tmp, 'code.cmd'), path.join(localBin, 'code.cmd'));
+    const failingBin = path.join(tmp, 'broken path command');
+    fs.mkdirSync(failingBin);
+    fs.writeFileSync(path.join(failingBin, 'code.cmd'), '@exit /b 1\r\n');
+    fs.unlinkSync(marker);
+    const output = run(exe, ['update', '--yes'], path.join(tmp, 'existing'), {
+      ...env, LOCALAPPDATA: localAppData, [pathKey]: failingBin + path.delimiter + (process.env[pathKey] || ''),
+    });
+    assert.match(output, /Installed HIT Language/);
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'installed');
   }
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

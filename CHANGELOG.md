@@ -1,3 +1,7 @@
+# HIT 1.0.2
+
+- Find VS Code in standard install locations and print the bundled VSIX path when automatic installation is unavailable.
+
 # HIT 1.0.1
 
 - Apply the HIT name to workspace files, compiler diagnostics, editor integrations, and documentation.

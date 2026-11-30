@@ -3,7 +3,7 @@
   "displayName": "HIT Language",
   "description": "HIT intent language syntax, compiler diagnostics and knowledge-kit completion",
   "publisher": "hit-lang",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "license": "MIT",
   "icon": "assets/hit-logo.png",
   "engines": {

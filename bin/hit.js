@@ -22,6 +22,7 @@ const help = [
   '  hit approve [change]               Approve intent or a named plan',
   '  hit status [change]                See choices, approval, and checks',
   '',
+  'Use --vscode with hit init or hit update to require extension installation.',
   'Editor skills: ' + workflows.map(([name]) => 'hit-' + name).join(', '),
   'Docs: https://hit-lang.readthedocs.io/',
 ].join('\n');

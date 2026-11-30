@@ -42,31 +42,48 @@ function options(args, command = 'init') {
   return { project, selected, tools };
 }
 
-function vscode(args, { quiet = false, file, capture = false } = {}) {
-  const stdio = capture ? 'pipe' : quiet ? 'ignore' : 'inherit';
-  if (windows) {
-    const command = file ? 'code --install-extension "%HIT_SETUP_VSIX%" --force' : ['code', ...args].join(' ');
-    return spawnSync(command, { shell: process.env.ComSpec || 'cmd.exe', stdio, encoding: 'utf8',
-      env: { ...process.env, ...(file ? { HIT_SETUP_VSIX: file } : {}) } });
-  }
-  return spawnSync('code', args, { stdio, encoding: 'utf8' });
+function runCode(command, args, file) {
+  const options = { stdio: 'pipe', encoding: 'utf8' };
+  if (!windows) return spawnSync(command, args, options);
+  const invocation = file ? '--install-extension "%HIT_SETUP_VSIX%" --force' : '--version';
+  return spawnSync('"%HIT_SETUP_CODE%" ' + invocation, {
+    ...options,
+    shell: process.env.ComSpec || 'cmd.exe',
+    env: { ...process.env, HIT_SETUP_CODE: command, ...(file && { HIT_SETUP_VSIX: file }) },
+  });
 }
 
-function installExtension() {
+function findCode() {
+  let paths;
+  if (windows) {
+    paths = [
+      process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs'),
+      process.env.ProgramW6432, process.env.ProgramFiles, process.env['ProgramFiles(x86)'],
+    ].filter(Boolean).map(root => path.join(root, 'Microsoft VS Code', 'bin', 'code.cmd'));
+  } else if (process.platform === 'darwin') {
+    paths = ['/Applications', path.join(os.homedir(), 'Applications')]
+      .map(root => path.join(root, 'Visual Studio Code.app', 'Contents', 'Resources', 'app', 'bin', 'code'));
+  } else {
+    paths = ['/usr/share/code/bin/code', '/snap/bin/code', '/usr/bin/code'];
+  }
+  return [...new Set([windows ? 'code.cmd' : 'code', ...paths])]
+    .find(command => runCode(command, ['--version']).status === 0);
+}
+
+function installExtension(code) {
   if (!fs.existsSync(vsix)) throw Error('Bundled VSIX missing. Reinstall the npm package, or run npm run pack:extension in a source checkout.');
-  const result = vscode(['--install-extension', vsix, '--force'], { file: vsix, capture: true });
+  if (!code) throw Error('VS Code was not found on PATH or in its standard install locations.');
+  const result = runCode(code, ['--install-extension', vsix, '--force'], vsix);
   if (result.error || result.status !== 0) {
     const detail = result.stderr?.trim() || result.stdout?.trim() || result.error?.message;
     throw Error('VS Code could not install the bundled VSIX.' + (detail ? '\n' + detail : ''));
   }
+  console.log('Installed HIT Language ' + pkg.version + '. Reload the VS Code window to use it.');
 }
 
-function refreshExtension() {
-  if (vscode(['--version'], { quiet: true }).status !== 0) {
-    throw Error('The VS Code code command is unavailable. Enable the VS Code CLI or install the bundled VSIX manually.');
-  }
-  installExtension();
-  console.log('Installed HIT Language ' + pkg.version + '. Reload the VS Code window to use it.');
+function showManualInstallation() {
+  if (fs.existsSync(vsix)) console.error('In VS Code, use Extensions → Install from VSIX and select:\n' + vsix);
+  else console.error('Bundled VSIX missing. Reinstall hit-intent to restore it.');
 }
 
 const color = process.stdout.isTTY && !('NO_COLOR' in process.env) && process.env.TERM !== 'dumb';
@@ -206,14 +223,14 @@ async function setup(args, check, { refresh = false } = {}) {
     agentGuidance = choice === 0;
   }
 
-  const detected = !selected.has('--compiler-only') && vscode(['--version'], { quiet: true }).status === 0;
+  const compilerOnly = selected.has('--compiler-only');
+  const code = compilerOnly ? undefined : findCode();
+  const detected = Boolean(code);
   let addExtension = selected.has('--vscode') || detected;
   if (customize && detected && !selected.has('--vscode')) {
     const choice = await menu('VS Code language support', ['Install bundled extension', 'Skip extension'], { initial: 0 });
     if (choice === null) return cancel();
     addExtension = choice === 0;
-  } else if (customize && !selected.has('--compiler-only') && !detected) {
-    console.log(paint('  VS Code command unavailable. Extension setup skipped.', '2'));
   }
 
   if (interactive) {
@@ -247,12 +264,16 @@ async function setup(args, check, { refresh = false } = {}) {
   if (addExtension) {
     try {
       console.log('Installing bundled VS Code extension...');
-      refreshExtension();
+      installExtension(code);
     } catch (error) {
       console.error(`Compiler and project skills are ready. ${error.message}`);
-      if (fs.existsSync(vsix)) console.error('In VS Code, use Install from VSIX with: ' + vsix);
+      showManualInstallation();
       return check(root) || 1;
     }
+  }
+  if (!compilerOnly && !detected) {
+    console.error('VS Code was not found. The HIT Language extension was not installed.');
+    showManualInstallation();
   }
   console.log('Open ' + (version === 2 ? 'hit/main.hit' : 'hit/plan/main.hit') + ' to get started.');
   return check(root);

@@ -10,9 +10,9 @@
 
 Run `hit init "Describe the change"` to create a starter goal from a title. Run `hit check --fix` to fix indentation.
 
-## Refresh VS Code on Windows
+## Install or refresh HIT Language in VS Code
 
-If `problem` or `strategy` shows **Expected goal, flow, feature or #include**, run these from the project folder in Command Prompt:
+The npm package bundles HIT Language. Setup installs it into VS Code when it finds the editor. Run these from your project folder to explicitly install or refresh it:
 
 ```cmd
 npm install -g hit-intent
@@ -20,7 +20,7 @@ hit --version
 hit init --yes --vscode
 ```
 
-Check that both the CLI and extension report the same release version. Run **Developer: Reload Window** in VS Code and reopen `hit/main.hit`. The stable release includes the updated compiler in the VSIX. If the terminal finds an older install, use `where hit` to see which launcher runs first.
+If HIT cannot locate VS Code, open **Extensions → Install from VSIX** and select the file printed by setup. Check that both the CLI and extension report the same release version. Run **Developer: Reload Window** in VS Code and reopen `hit/main.hit`. The stable release includes the updated compiler in the VSIX. If the terminal finds an older install, use `where hit` to see which launcher runs first.
 
 ## Upgrade a V1 or alpha workspace
 

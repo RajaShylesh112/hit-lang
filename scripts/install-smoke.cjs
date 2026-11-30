@@ -135,6 +135,15 @@ try {
   fs.unlinkSync(marker);
   run(exe, ['update', '--yes', '--compiler-only'], existing, { ...env, TERM_PROGRAM: 'antigravity' });
   assert.equal(fs.existsSync(marker), false);
+  const manifestFile = path.join(existing, 'hit/.internal/install.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, extensionEditors: ['antigravity'] }));
+  run(exe, ['update', '--yes'], existing, { ...env, TERM_PROGRAM: 'cursor' });
+  assert.equal(fs.readFileSync(marker, 'utf8'), 'antigravity');
+  fs.unlinkSync(marker);
+  fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, extensionEditors: [] }));
+  run(exe, ['update', '--yes'], existing, { ...env, TERM_PROGRAM: 'antigravity' });
+  assert.equal(fs.existsSync(marker), false);
   if (windows) {
     const localAppData = path.join(tmp, 'User AppData');
     const localBin = path.join(localAppData, 'Programs', 'Microsoft VS Code', 'bin');

@@ -15,7 +15,7 @@ const hitManagedSection = version => oldManagedSection(version)
 const managedSection = hitManagedSection;
 
 function safePath(root,target){const rel=path.relative(root,target);if(rel.startsWith('..'+path.sep)||path.isAbsolute(rel))throw Error('Path escapes workspace.');let p=root;for(const part of rel.split(path.sep)){p=path.join(p,part);if(fs.existsSync(p)||(()=>{try{return fs.lstatSync(p).isSymbolicLink();}catch{return false;}})()){if(fs.lstatSync(p).isSymbolicLink())throw Error('Refusing symlink: '+p);}}}
-function install(root,{update=false,tools,agentGuidance,version=2}={}){root=fs.realpathSync(root);const manifest=manifestPath(root,version);safePath(root,manifest);let old={files:{}};if(fs.existsSync(manifest))old=JSON.parse(fs.readFileSync(manifest,'utf8'));else if(version===2&&fs.existsSync(manifestPath(root,1))){
+function install(root,{update=false,tools,agentGuidance,version=2,extensionEditors}={}){root=fs.realpathSync(root);const manifest=manifestPath(root,version);safePath(root,manifest);let old={files:{}};if(fs.existsSync(manifest))old=JSON.parse(fs.readFileSync(manifest,'utf8'));else if(version===2&&fs.existsSync(manifestPath(root,1))){
     const former=manifestPath(root,1);safePath(root,former);old=JSON.parse(fs.readFileSync(former,'utf8'));update=true;
   }else if(update)throw Error('No installation manifest. Run hit init.');
   agentGuidance=agentGuidance??old.agentGuidance??true;
@@ -102,6 +102,6 @@ function install(root,{update=false,tools,agentGuidance,version=2}={}){root=fs.r
       changes.push(['installed','AGENTS.md managed section']);
     }else if(!original.includes(AGENTS_START)&&!original.includes(AGENTS_END)){fs.writeFileSync(agents,original+(original&&!original.endsWith('\n')?'\n':'')+(original?'\n':'')+managedSection(version)+'\n');changes.push(['installed','AGENTS.md managed section']);}else changes.push(['preserved','AGENTS.md managed section']);
   }
-  fs.mkdirSync(path.dirname(manifest),{recursive:true});fs.writeFileSync(manifest,JSON.stringify({version:require('../package.json').version,tools,agentGuidance,files:next},null,2)+'\n');return changes;
+  fs.mkdirSync(path.dirname(manifest),{recursive:true});fs.writeFileSync(manifest,JSON.stringify({version:require('../package.json').version,tools,agentGuidance,extensionEditors:extensionEditors??old.extensionEditors,files:next},null,2)+'\n');return changes;
 }
 module.exports={install,installVersion,manifestPath};

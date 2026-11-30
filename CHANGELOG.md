@@ -1,3 +1,7 @@
+# HIT 1.0.4
+
+- Let the setup and update wizards select Antigravity, Cursor, and VS Code, and remember that selection.
+
 # HIT 1.0.3
 
 - Route bundled extension installs and updates to Antigravity, Cursor, or VS Code.

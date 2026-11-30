@@ -12,7 +12,9 @@ Run `hit init "Describe the change"` to create a starter goal from a title. Run 
 
 ## Install or refresh HIT Language in your editor
 
-HIT bundles the language extension. Run `hit update` inside your editor’s integrated terminal or select Antigravity or Cursor in setup. HIT uses the active editor when it can identify it, then uses the saved editor choices. You can explicitly name the editor from any terminal:
+HIT bundles the language extension. Run `hit init` or `hit update` in an interactive terminal. At **Install HIT Language in**, use Space to select any combination of Antigravity, Cursor, and VS Code. Clear all three to skip the extension. HIT saves the selection for the next update.
+
+For a one-time choice without the wizard, run:
 
 ```cmd
 npm install -g hit-intent

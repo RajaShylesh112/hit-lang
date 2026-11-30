@@ -59,7 +59,7 @@ function banner(title) {
   console.log('      Intent -> Plan -> Build -> Verify');
 }
 
-function menu(title, choices, { checked, initial = 0 } = {}) {
+function menu(title, choices, { checked, initial = 0, allowEmpty = false } = {}) {
   const input = process.stdin;
   const output = process.stdout;
   const multiple = checked !== undefined;
@@ -92,7 +92,7 @@ function menu(title, choices, { checked, initial = 0 } = {}) {
       if (key.name === 'escape' || (key.ctrl && key.name === 'c')) return finish(null);
       if (key.name === 'return' || key.name === 'enter') {
         if (!multiple) return finish(cursor);
-        if (selected.size) return finish(choices.filter((_label, index) => selected.has(index)));
+        if (selected.size || allowEmpty) return finish(choices.filter((_label, index) => selected.has(index)));
         return;
       }
       if (key.name === 'up') cursor = (cursor + choices.length - 1) % choices.length;
@@ -185,13 +185,27 @@ async function setup(args, check, { refresh = false } = {}) {
     agentGuidance = choice === 0;
   }
 
-  const extensionTargets = selected.has('--compiler-only') ? [] : editorTargets(editor, active, tools);
-  let installTargets = extensionTargets;
-  if (customize && !editor && extensionTargets.length) {
-    const labels = extensionTargets.map(id => editors[id].label);
-    const choices = await menu('Install HIT Language in', labels, { checked: labels.map((_, index) => index) });
+  const compilerOnly = selected.has('--compiler-only');
+  const availableEditors = Object.keys(editors);
+  const savedEditors = Array.isArray(previous?.extensionEditors)
+    ? previous.extensionEditors.filter(id => availableEditors.includes(id))
+    : undefined;
+  const seed = (!editor && !requestedTools ? savedEditors : undefined) ?? editorTargets(editor, active, tools);
+  let installTargets = compilerOnly ? [] : seed;
+  let extensionEditors = savedEditors;
+  if (interactive && !compilerOnly && !editor) {
+    const labels = availableEditors.map(id => editors[id].label);
+    const choices = await menu('Install HIT Language in', labels, {
+      checked: availableEditors.flatMap((id, index) => seed.includes(id) ? [index] : []),
+      allowEmpty: true,
+    });
     if (!choices) return cancel();
-    installTargets = extensionTargets.filter(id => choices.includes(editors[id].label));
+    installTargets = availableEditors.filter(id => choices.includes(editors[id].label));
+    extensionEditors = installTargets;
+    if (!requestedTools) {
+      const matchingTools = installTargets.filter(id => id === 'antigravity' || id === 'cursor');
+      tools = [...new Set([...(tools || ['agents']), ...matchingTools])];
+    }
   }
 
   if (interactive) {
@@ -202,7 +216,7 @@ async function setup(args, check, { refresh = false } = {}) {
     if (await menu('Apply setup?', ['Apply configuration', 'Cancel']) !== 0) return cancel();
   }
 
-  const changes = install(root, { update: Boolean(previous), tools, agentGuidance, version });
+  const changes = install(root, { update: Boolean(previous), tools, agentGuidance, version, extensionEditors });
   const installedTools = JSON.parse(fs.readFileSync(manifest, 'utf8')).tools;
   if (interactive) {
     const written = changes.filter(([action]) => action === 'installed').length;
@@ -226,7 +240,7 @@ async function setup(args, check, { refresh = false } = {}) {
   for (const id of installTargets) {
     const launcher = findLauncher(id);
     try {
-      if (!launcher && !editor && id === 'vscode' && !active) {
+      if (!launcher && !editor && !interactive && !savedEditors && id === 'vscode' && !active) {
         console.error('VS Code was not found. The HIT Language extension was not installed.');
         showManualInstallation(id);
         continue;

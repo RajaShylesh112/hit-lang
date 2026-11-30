@@ -1,3 +1,8 @@
+# HIT 1.0.5
+
+- Find the current Antigravity IDE launcher and prefer it over the legacy launcher.
+- Recover a missing setup manifest in an existing HIT workspace.
+
 # HIT 1.0.4
 
 - Let the setup and update wizards select Antigravity, Cursor, and VS Code, and remember that selection.

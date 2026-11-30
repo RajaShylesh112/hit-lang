@@ -21,7 +21,7 @@ npm install -g hit-intent
 hit update --yes --editor antigravity
 ```
 
-Use `hit init` instead of `hit update` for a new project. Other targets are `--editor cursor` and `--editor vscode`. Reload the editor window after installation. If HIT cannot verify the installation through the editor’s CLI, choose **Extensions → Install from VSIX** in that editor and select the printed file. For a named editor profile, use that profile’s Extensions panel if the CLI installed the extension into a different profile.
+Use `hit init` instead of `hit update` for a new project. Other targets are `--editor cursor` and `--editor vscode`. Reload the editor window after installation. If HIT cannot verify the installation through the editor’s CLI, choose **Extensions → Install from VSIX** in that editor and select the printed file. On newer Antigravity IDE installations, HIT looks for `antigravity-ide` as well as the older `antigravity` launcher. For a named editor profile, use that profile’s Extensions panel if the CLI installed the extension into a different profile.
 
 ## Upgrade a V1 or alpha workspace
 

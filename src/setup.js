@@ -153,8 +153,13 @@ async function setup(args, check, { refresh = false } = {}) {
   const version = installVersion(root);
   const manifest = manifestPath(root, version);
   const previous = fs.existsSync(manifest) ? JSON.parse(fs.readFileSync(manifest, 'utf8')) : undefined;
-  if (refresh && !previous) throw Error('No installation manifest. Run hit init.');
   if (refresh && version === 1) throw Error('This workspace uses V1. Run hit init --migrate.');
+  if (refresh && !previous) {
+    if (!fs.statSync(path.join(root, 'hit/main.hit'), { throwIfNoEntry: false })?.isFile()) {
+      throw Error('No installation manifest. Run hit init.');
+    }
+    console.log('Recovering setup for the existing HIT workspace.');
+  }
   let customize = interactive && !refresh;
   if (interactive && previous && !refresh) {
     const choice = await menu('02  Existing workspace', ['Use saved editor settings', 'Customize setup', 'Cancel']);

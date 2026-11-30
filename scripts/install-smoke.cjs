@@ -144,6 +144,12 @@ try {
   fs.writeFileSync(manifestFile, JSON.stringify({ ...manifest, extensionEditors: [] }));
   run(exe, ['update', '--yes'], existing, { ...env, TERM_PROGRAM: 'antigravity' });
   assert.equal(fs.existsSync(marker), false);
+  const entry = path.join(existing, 'hit/main.hit');
+  const oldIntent = fs.readFileSync(entry);
+  fs.unlinkSync(manifestFile);
+  assert.match(run(exe, ['update', '--yes', '--compiler-only'], existing), /Recovering setup/);
+  assert.ok(fs.existsSync(manifestFile));
+  assert.deepEqual(fs.readFileSync(entry), oldIntent);
   if (windows) {
     const localAppData = path.join(tmp, 'User AppData');
     const localBin = path.join(localAppData, 'Programs', 'Microsoft VS Code', 'bin');
@@ -157,6 +163,17 @@ try {
     });
     assert.match(output, /Installed HIT Language/);
     assert.equal(fs.readFileSync(marker, 'utf8'), 'code');
+    fs.unlinkSync(marker);
+
+    const antigravityBin = path.join(localAppData, 'Programs', 'Antigravity IDE', 'bin');
+    fs.mkdirSync(antigravityBin, { recursive: true });
+    fs.writeFileSync(path.join(antigravityBin, 'antigravity-ide.cmd'),
+      fs.readFileSync(path.join(tmp, 'antigravity.cmd'), 'utf8').replace('=antigravity"', '=antigravity-ide"'));
+    const antigravityOutput = run(exe, ['update', '--yes', '--editor', 'antigravity'], existing, {
+      ...env, LOCALAPPDATA: localAppData,
+    });
+    assert.match(antigravityOutput, /Installed HIT Language .* in Antigravity/);
+    assert.equal(fs.readFileSync(marker, 'utf8'), 'antigravity-ide');
   }
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });

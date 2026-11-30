@@ -1,6 +1,6 @@
 {
   "name": "hit-intent",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Intent, choices, plans, and checks for software development",
   "license": "MIT",
   "main": "src/index.js",

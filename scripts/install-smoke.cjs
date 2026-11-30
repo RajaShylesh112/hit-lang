@@ -9,7 +9,7 @@ const meta = require('../package.json');
 
 const windows = process.platform === 'win32';
 const pkg = path.resolve(__dirname, '..', `${meta.name}-${meta.version}.tgz`);
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nth package smoke '));
+const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nth package smoke ')));
 
 function run(command, args, cwd, env = process.env) {
   const result = windows && command.endsWith('.cmd')

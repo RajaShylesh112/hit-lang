@@ -143,7 +143,6 @@ try {
     const failingBin = path.join(tmp, 'broken path command');
     fs.mkdirSync(failingBin);
     fs.writeFileSync(path.join(failingBin, 'code.cmd'), '@exit /b 1\r\n');
-    fs.unlinkSync(marker);
     const output = run(exe, ['update', '--yes', '--vscode'], path.join(tmp, 'existing'), {
       ...env, LOCALAPPDATA: localAppData, [pathKey]: failingBin + path.delimiter + (process.env[pathKey] || ''),
     });

@@ -20,11 +20,11 @@ hit --version
 hit init --yes --vscode
 ```
 
-Check that both the CLI and extension report the same release version. Run **Developer: Reload Window** in VS Code and reopen `nth/main.nth`. The stable release includes the updated compiler in the VSIX. If the terminal finds an older install, use `where hit` to see which launcher runs first.
+Check that both the CLI and extension report the same release version. Run **Developer: Reload Window** in VS Code and reopen `hit/main.hit`. The stable release includes the updated compiler in the VSIX. If the terminal finds an older install, use `where hit` to see which launcher runs first.
 
 ## Upgrade a V1 or alpha workspace
 
-Run `hit init --migrate` from an existing workspace. It converts older blocks, operators, and XML kit imports. It retains the V1 source files and original XML kits on disk. Use `nth/main.nth` for the new intent. Review the converted prose before approving a plan.
+Run `hit init --migrate` from an existing workspace. It converts older blocks, operators, and XML kit imports. It retains the V1 source files and original XML kits on disk. Use `hit/main.hit` for the new intent. Review the converted prose before approving a plan.
 
 If editor skills still look old, reopen the project root and start a fresh chat after `hit update`. Antigravity and Codex share the six skills in `.agents/skills/`. Cursor, Claude Code, and Copilot get the same names under their own editor folders.
 
@@ -35,7 +35,7 @@ An MCP client can launch the local stdio server with:
 ```json
 {
   "mcpServers": {
-    "nth": {
+    "hit": {
       "command": "npx",
       "args": ["-y", "hit-intent", "mcp", "--workspace", "/path/to/project"]
     }
@@ -43,4 +43,4 @@ An MCP client can launch the local stdio server with:
 }
 ```
 
-Use `nth_status` to list every declared intent and kit ID, or `nth_search` to find matching declarations, expectations, and knowledge topics. `nth_query` reads intent and accepts an optional approximate `budget`. `nth_check`, `nth_status`, and `nth_knowledge` report checks, approvals, and kit entries. The server reads your workspace locally.
+Use `hit_status` to list every declared intent and kit ID, or `hit_search` to find matching declarations, expectations, and knowledge topics. `hit_query` reads intent and accepts an optional approximate `budget`. `hit_check`, `hit_status`, and `hit_knowledge` report checks, approvals, and kit entries. The server reads your workspace locally.

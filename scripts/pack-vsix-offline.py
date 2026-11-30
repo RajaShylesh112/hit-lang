@@ -17,7 +17,7 @@ ET.SubElement(metadata,q('Identity'),Id=pkg['name'],Version=pkg['version'],Langu
 ET.SubElement(metadata,q('DisplayName')).text=pkg['displayName']
 ET.SubElement(metadata,q('Description'),{'xml:space':'preserve'}).text=pkg['description']
 ET.SubElement(metadata,q('Categories')).text=','.join(pkg['categories'])
-ET.SubElement(metadata,q('Tags')).text='nth,language,intent'
+ET.SubElement(metadata,q('Tags')).text='hit,language,intent'
 props=ET.SubElement(metadata,q('Properties'))
 for k,v in [('Microsoft.VisualStudio.Code.Engine',pkg['engines']['vscode']),('Microsoft.VisualStudio.Code.ExtensionDependencies',''),('Microsoft.VisualStudio.Code.ExtensionPack','')]:ET.SubElement(props,q('Property'),Id=k,Value=v)
 inst=ET.SubElement(manifest,q('Installation'));ET.SubElement(inst,q('InstallationTarget'),Id='Microsoft.VisualStudio.Code')
@@ -39,6 +39,6 @@ with zipfile.ZipFile(out) as z:
  m=ET.fromstring(z.read('extension.vsixmanifest'));ET.fromstring(z.read('[Content_Types].xml'))
  assert m.find('.//'+q('Identity')).get('Id')==pkg['name']
  assert json.loads(z.read('extension/package.json'))==pkg
- for f in ['extension/extension.js','extension/core/language.js','extension/core/project.js','extension/syntaxes/nth.tmLanguage.json','extension/language-configuration.json','extension/snippets/nth.json']:assert f in z.namelist()
+ for f in ['extension/extension.js','extension/core/language.js','extension/core/project.js','extension/syntaxes/hit.tmLanguage.json','extension/language-configuration.json','extension/snippets/hit.json']:assert f in z.namelist()
  for asset in m.findall('.//'+q('Asset')):assert asset.get('Path') in z.namelist()
  print(f'PASS provisional VSIX archive: {len(z.namelist())} entries, manifest and assets validated: {out.name}')

@@ -21,7 +21,7 @@ function createIntentGraph(docs, knowledge, diagnose) {
       if (item.kind !== 'declaration') continue;
       const id = '@' + item.type + '.' + item.name;
       if (nodes.has(id)) {
-        diagnose(doc.file, 'Duplicate intent reference ' + id + '.', item.nameStart, item.nameEnd, 'NTH205');
+        diagnose(doc.file, 'Duplicate intent reference ' + id + '.', item.nameStart, item.nameEnd, 'HIT205');
         continue;
       }
       const node = {
@@ -54,7 +54,7 @@ function createIntentGraph(docs, knowledge, diagnose) {
         ])).digest('hex').slice(0, 16);
         const id = node.id + '#' + (explicit || fingerprint);
         if (explicit && statements.has(id)) {
-          diagnose(node.file, 'Duplicate statement ID ' + id + '.', item.start, item.end, 'NTH205');
+          diagnose(node.file, 'Duplicate statement ID ' + id + '.', item.start, item.end, 'HIT205');
         }
         statements.set(id, { id, owner: node.id, file: node.file, start: item.start, kind: item.label || item.kind,
           text: item.text, conditions });
@@ -63,10 +63,10 @@ function createIntentGraph(docs, knowledge, diagnose) {
         const tagged = /^\[([A-Za-z][\w-]*)\]\s+([\s\S]+)$/.exec(item.text);
         const name = tagged?.[1] || slug(item.text);
         const id = '@expect.' + node.name + '.' + name;
-        if (expectations.has(id)) diagnose(node.file, 'Duplicate expectation reference ' + id + '.', item.start, item.end, 'NTH205');
+        if (expectations.has(id)) diagnose(node.file, 'Duplicate expectation reference ' + id + '.', item.start, item.end, 'HIT205');
         else expectations.set(id, { id, owner: node.id, file: node.file, start: item.start, text: tagged?.[2] || item.text, conditions });
       }
-      if (item.kind === 'select') diagnose(node.file, 'Human selection required; alternatives are not approved.', item.start, item.end, 'NTH300', 'warning');
+      if (item.kind === 'select') diagnose(node.file, 'Human selection required; alternatives are not approved.', item.start, item.end, 'HIT300', 'warning');
       if (item.items) visitStatements(item.items, node, item.kind === 'if' ?
         [...conditions, { condition: item.text, branch: 'if' }] : conditions);
       if (item.alternate) visitStatements(item.alternate, node, [...conditions, { condition: item.text, branch: 'else' }]);
@@ -77,7 +77,7 @@ function createIntentGraph(docs, knowledge, diagnose) {
     for (const parent of node.parents) {
       const target = nodes.get(parent);
       if (!target || !parentsByType[node.type].has(target.type)) {
-        diagnose(node.file, 'Invalid parent ' + parent + ' for ' + node.id + '.', node.start, node.nameStart, 'NTH205');
+        diagnose(node.file, 'Invalid parent ' + parent + ' for ' + node.id + '.', node.start, node.nameStart, 'HIT205');
       } else addBacklink(parent, node.id, target.type === node.type ? 'decomposes' :
         node.type === 'problem' ? 'contributes_to' : 'addresses');
     }
@@ -85,7 +85,7 @@ function createIntentGraph(docs, knowledge, diagnose) {
       if (nodes.has(ref.target) || expectations.has(ref.target) || knowledge.has(ref.target)) {
         addBacklink(ref.target, node.id, 'references');
       } else {
-        diagnose(node.file, 'Unknown or ambiguous reference ' + ref.target + '.', ref.start, ref.end, 'NTH204');
+        diagnose(node.file, 'Unknown or ambiguous reference ' + ref.target + '.', ref.start, ref.end, 'HIT204');
       }
     }
   }
@@ -93,7 +93,7 @@ function createIntentGraph(docs, knowledge, diagnose) {
   const state = new Map();
   function visitParents(node) {
     if (state.get(node.id) === 'active') {
-      diagnose(node.file, 'Cyclic intent parent relationship at ' + node.id + '.', node.start, node.nameStart, 'NTH205');
+      diagnose(node.file, 'Cyclic intent parent relationship at ' + node.id + '.', node.start, node.nameStart, 'HIT205');
       return;
     }
     if (state.has(node.id)) return;

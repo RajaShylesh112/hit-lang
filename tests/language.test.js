@@ -29,7 +29,7 @@ test('semantic highlighting recognizes all contextual keywords and syntax',()=>{
   ];
   const items=programs.flatMap(source=>highlightTokens(source,{version:1}).map(t=>[source.slice(t.start,t.end),t.type]));
   a.deepEqual(new Set(items.filter(([,type])=>type==='keyword').map(([text])=>text)),new Set([...LEGACY_TYPES,...KEYWORDS.slice(3),'if','else','using']));
-  for(const token of [['#include','macro'],['@world.search.local','enumMember'],['->','operator'],['>','operator'],['{','nthPunctuation'],['// note','comment'],['"must: fake -> @ignored"','string']]){
+  for(const token of [['#include','macro'],['@world.search.local','enumMember'],['->','operator'],['>','operator'],['{','hitPunctuation'],['// note','comment'],['"must: fake -> @ignored"','string']]){
     a.ok(items.some(item=>JSON.stringify(item)===JSON.stringify(token)),String(token));
   }
   a.equal(items.filter(([text,type])=>text==='must'&&type==='keyword').length,1);

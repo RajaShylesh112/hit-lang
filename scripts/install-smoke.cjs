@@ -9,7 +9,7 @@ const meta = require('../package.json');
 
 const windows = process.platform === 'win32';
 const pkg = path.resolve(__dirname, '..', `${meta.name}-${meta.version}.tgz`);
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'nth package smoke ')));
+const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hit package smoke ')));
 
 function run(command, args, cwd, env = process.env) {
   const result = windows && command.endsWith('.cmd')
@@ -31,29 +31,29 @@ try {
     run('npm', installArgs, tmp);
   }
   const exe = path.join(prefix, 'node_modules', '.bin', windows ? 'hit.cmd' : 'hit');
-  const vsix = path.join(prefix, 'node_modules', meta.name, 'extensions', 'vscode', 'nth-language.vsix');
+  const vsix = path.join(prefix, 'node_modules', meta.name, 'extensions', 'vscode', 'hit-language.vsix');
 
   const codeScript = path.join(tmp, 'fake-code.cjs');
   fs.writeFileSync(codeScript, `
     const assert = require('node:assert/strict');
     const fs = require('node:fs');
     if (process.argv[2] === '--version') process.exit(0);
-    assert.deepEqual(process.argv.slice(2), ['--install-extension', process.env.NTH_SMOKE_VSIX, '--force']);
+    assert.deepEqual(process.argv.slice(2), ['--install-extension', process.env.HIT_SMOKE_VSIX, '--force']);
     assert.equal(fs.readFileSync(process.argv[3]).subarray(0, 4).toString('hex'), '504b0304');
-    fs.writeFileSync(process.env.NTH_SMOKE_MARKER, 'installed');
+    fs.writeFileSync(process.env.HIT_SMOKE_MARKER, 'installed');
   `);
   fs.writeFileSync(path.join(tmp, windows ? 'code.cmd' : 'code'),
-    windows ? '@"%NTH_SMOKE_NODE%" "%NTH_SMOKE_CODE%" %*\r\n' : '#!/bin/sh\nexec "$NTH_SMOKE_NODE" "$NTH_SMOKE_CODE" "$@"\n',
+    windows ? '@"%HIT_SMOKE_NODE%" "%HIT_SMOKE_CODE%" %*\r\n' : '#!/bin/sh\nexec "$HIT_SMOKE_NODE" "$HIT_SMOKE_CODE" "$@"\n',
     { mode: 0o755 });
   const pathKey = Object.keys(process.env).find(key => key.toUpperCase() === 'PATH') || 'PATH';
   const marker = path.join(tmp, 'extension-installed');
   const env = {
     ...process.env,
     [pathKey]: tmp + path.delimiter + (process.env[pathKey] || ''),
-    NTH_SMOKE_NODE: process.execPath,
-    NTH_SMOKE_CODE: codeScript,
-    NTH_SMOKE_VSIX: vsix,
-    NTH_SMOKE_MARKER: marker,
+    HIT_SMOKE_NODE: process.execPath,
+    HIT_SMOKE_CODE: codeScript,
+    HIT_SMOKE_VSIX: vsix,
+    HIT_SMOKE_MARKER: marker,
   };
 
   for (const name of ['empty', 'existing']) {
@@ -78,25 +78,25 @@ try {
     assert.match(run(exe, ['check'], dir), /0 errors/);
     run(exe, ['check', '--fix'], dir);
     assert.match(run(exe, ['status'], dir), /Approval: pending/);
-    assert.deepEqual(fs.readdirSync(path.join(dir, 'nth')).sort(), ['.internal', 'intents', 'kits', 'main.nth']);
+    assert.deepEqual(fs.readdirSync(path.join(dir, 'hit')).sort(), ['.internal', 'intents', 'kits', 'main.hit']);
     const commands = ['build', 'develop', 'kit', 'new', 'plan', 'test'];
     const sharedSkills = path.join(dir, '.agents/skills');
-    assert.deepEqual(fs.readdirSync(sharedSkills).sort(), commands.map(name => 'nth-' + name));
+    assert.deepEqual(fs.readdirSync(sharedSkills).sort(), commands.map(name => 'hit-' + name));
     for (const name of commands) {
-      const skill = path.join(sharedSkills, 'nth-' + name, 'SKILL.md');
-      assert.match(fs.readFileSync(skill, 'utf8'), new RegExp('^name: nth-' + name + '$', 'm'));
+      const skill = path.join(sharedSkills, 'hit-' + name, 'SKILL.md');
+      assert.match(fs.readFileSync(skill, 'utf8'), new RegExp('^name: hit-' + name + '$', 'm'));
     }
     assert.equal(fs.existsSync(path.join(dir, '.agent/workflows')), false);
-    fs.unlinkSync(path.join(sharedSkills, 'nth-plan/SKILL.md'));
+    fs.unlinkSync(path.join(sharedSkills, 'hit-plan/SKILL.md'));
     run(exe, ['init', '--yes', '--compiler-only'], dir);
-    assert.match(fs.readFileSync(path.join(sharedSkills, 'nth-plan/SKILL.md'), 'utf8'), /^name: nth-plan$/m);
+    assert.match(fs.readFileSync(path.join(sharedSkills, 'hit-plan/SKILL.md'), 'utf8'), /^name: hit-plan$/m);
     for (const [folder, suffix] of [
       ['.cursor/commands', '.md'],
       ['.claude/commands', '.md'], ['.github/prompts', '.prompt.md'],
     ]) {
-      assert.deepEqual(fs.readdirSync(path.join(dir, folder)).sort(), commands.map(name => 'nth-' + name + suffix));
+      assert.deepEqual(fs.readdirSync(path.join(dir, folder)).sort(), commands.map(name => 'hit-' + name + suffix));
       for (const name of commands) {
-        const content = fs.readFileSync(path.join(dir, folder, 'nth-' + name + suffix), 'utf8');
+        const content = fs.readFileSync(path.join(dir, folder, 'hit-' + name + suffix), 'utf8');
         const [, skill] = content.match(/Read `([^`]+)`/);
         assert.ok(fs.existsSync(path.join(dir, skill)), skill);
       }

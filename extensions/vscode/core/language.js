@@ -4,7 +4,7 @@ const TYPES = ['goal','problem','strategy'];
 const MODIFIERS = ['why','must','expect','prefer'];
 const KEYWORDS = [...TYPES,...MODIFIERS,'select'];
 class SyntaxFault extends Error {
-  constructor(message,start,end=start+1,code='NTH100'){super(message);Object.assign(this,{start,end,code});}
+  constructor(message,start,end=start+1,code='HIT100'){super(message);Object.assign(this,{start,end,code});}
 }
 // Contextual scanner: prose is a single token, not a stream of English words.
 class Scanner {
@@ -86,8 +86,8 @@ function parse(source, { version = 2, legacyUsing = false, legacyPriority = fals
       }
       return node(kind,start,{...condition,items,alternate,between});
     }
-    if(/^else\b\s*\{/u.test(s.rest))s.fail('Orphaned else: it must follow an if block.','NTH102');
-    if(/^select\b\s*\{/u.test(s.rest)){s.take('keyword','select');const items=body(depth+1);const options=items.filter(x=>x.kind!=='comment');if(options.length<2||options.some(x=>x.kind!=='plain'||x.expression))throw new SyntaxFault('select requires at least two plain alternatives.',start,s.pos,'NTH103');if(new Set(options.map(x=>x.text)).size!==options.length)throw new SyntaxFault('Duplicate alternatives in select.',start,s.pos,'NTH103');return node('select',start,{items});}
+    if(/^else\b\s*\{/u.test(s.rest))s.fail('Orphaned else: it must follow an if block.','HIT102');
+    if(/^select\b\s*\{/u.test(s.rest)){s.take('keyword','select');const items=body(depth+1);const options=items.filter(x=>x.kind!=='comment');if(options.length<2||options.some(x=>x.kind!=='plain'||x.expression))throw new SyntaxFault('select requires at least two plain alternatives.',start,s.pos,'HIT103');if(new Set(options.map(x=>x.text)).size!==options.length)throw new SyntaxFault('Duplicate alternatives in select.',start,s.pos,'HIT103');return node('select',start,{items});}
     if(declarationPattern.test(s.rest)){
       if(!modern||!declarations)s.fail('A declaration must be at the top level or directly inside another declaration.');
       return declaration(start,depth+1);
@@ -95,12 +95,12 @@ function parse(source, { version = 2, legacyUsing = false, legacyPriority = fals
     if(/^#include\b/u.test(s.rest))s.fail('Imports belong before the declaration.');
     const value=readText(';');s.punct(';');const expression=structuralExpression(value.text);
     if(modern&&!legacyPriority&&expression?.kind==='sequence'){
-      throw new SyntaxFault('Write ordered steps as prose. Use hit init --migrate for older intent.',start,s.pos,'NTH207');
+      throw new SyntaxFault('Write ordered steps as prose. Use hit init --migrate for older intent.',start,s.pos,'HIT207');
     }
     if(modern&&!legacyPriority&&expression?.kind==='priority'){
-      throw new SyntaxFault('Use prefer: to express a priority. Use hit init --migrate for older intent.',start,s.pos,'NTH207');
+      throw new SyntaxFault('Use prefer: to express a priority. Use hit init --migrate for older intent.',start,s.pos,'HIT207');
     }
-    if(expression?.kind==='invalid')throw new SyntaxFault('Do not mix sequence and priority operators in one statement.',start,s.pos,'NTH104');
+    if(expression?.kind==='invalid')throw new SyntaxFault('Do not mix sequence and priority operators in one statement.',start,s.pos,'HIT104');
     return node('plain',start,{...value,expression});
   }
   function declaration(start, depth = 0) {
@@ -135,7 +135,7 @@ function parse(source, { version = 2, legacyUsing = false, legacyPriority = fals
       const expression = structuralExpression(content.text);
       if (expression && !legacyPriority) {
         throw new SyntaxFault('Write preferences and ordered steps as prose. Use hit init --migrate for older intent.',
-          startText, s.pos, 'NTH207');
+          startText, s.pos, 'HIT207');
       }
       return node('declaration',start,{type:type.value,name:name.value,nameStart:name.start,nameEnd:name.end,
         parents,parentRefs,short:true,items:[node('plain',startText,{ ...content, expression })]});
@@ -178,7 +178,7 @@ function position(source,offset){const before=source.slice(0,offset),lines=befor
 // Semantic highlighting shares the parser's contextual keyword and operator rules.
 function highlightTokens(source, options) {
   const {ast,tokens}=parse(source, options);
-  const kinds={keyword:'keyword',directive:'macro',identifier:'type',punctuation:'nthPunctuation',comment:'comment',string:'string'};
+  const kinds={keyword:'keyword',directive:'macro',identifier:'type',punctuation:'hitPunctuation',comment:'comment',string:'string'};
   const result=[];
   const add=(start,end,type)=>result.push({start,end,type});
   for(const token of tokens){
@@ -186,7 +186,7 @@ function highlightTokens(source, options) {
     if(token.kind==='text'){
       for(const literal of token.value.matchAll(/"(?:\\[\s\S]|[^"\\])*"|\\[\s\S]/g)){
         const start=token.start+literal.index;
-        add(start,start+literal[0].length,literal[0][0]==='"'?'string':'nthEscape');
+        add(start,start+literal[0].length,literal[0][0]==='"'?'string':'hitEscape');
       }
       for(const ref of references(token.value,token.start)) add(ref.start,ref.end,'enumMember');
     }

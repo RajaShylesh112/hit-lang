@@ -1,12 +1,12 @@
 # Research and presentation kits
 
-Ask `/nth-kit` for help with a decision. Keep research in `nth/kits/`. Use Markdown for explanations and sources, and CSV for independent sets of options.
+Ask `/hit-kit` for help with a decision. Keep research in `hit/kits/`. Use Markdown for explanations and sources, and CSV for independent sets of options.
 
 ## Markdown and CSV
 
 Start each topic with a brief description and a block diagram. Put a short caption directly below the diagram that explains the main takeaway. Show the system boundary, component responsibilities, inputs, outputs, and dependencies. Use PlantUML, Mermaid, or ASCII. For workflows involving multiple steps or actors, add a PlantUML sequence diagram under Explanation. Use a state or activity diagram when the important detail is a lifecycle transition or a branching process.
 
-Save this example as `nth/kits/storage.md`. Each level-two heading introduces a referenceable topic.
+Save this example as `hit/kits/storage.md`. Each level-two heading introduces a referenceable topic.
 
 ~~~~markdown
 # Browser storage
@@ -65,7 +65,7 @@ end
 - Missing-key behavior. [MDN Storage.getItem](https://developer.mozilla.org/en-US/docs/Web/API/Storage/getItem)
 ~~~~
 
-The topic ID is `@kit.storage.Local_storage`. Use MCP's `nth_knowledge` to look it up. A renderer that supports PlantUML can turn the fenced source into a diagram. Include an ASCII block diagram when readers need the visual in a plain-text viewer.
+The topic ID is `@kit.storage.Local_storage`. Use MCP's `hit_knowledge` to look it up. A renderer that supports PlantUML can turn the fenced source into a diagram. Include an ASCII block diagram when readers need the visual in a plain-text viewer.
 
 For a CSV kit, give each independent choice a named column on the first line. For example, `Storage,Presentation` can hold storage options and layout options. Record rules about which options work together in a Markdown topic.
 
@@ -74,11 +74,11 @@ For a CSV kit, give each independent choice a named column on the first line. Fo
 Ask for a presentation when you want to walk through the research with someone:
 
 ```text
-/nth-kit Make an HTML presentation kit for the offline reading strategy. Compare the alternatives and cite sources.
+/hit-kit Make an HTML presentation kit for the offline reading strategy. Compare the alternatives and cite sources.
 ```
 
-The skill saves a standalone HTML deck under `nth/kits/`. Open it in a browser. Its eight boxed buttons jump to the framing, current reality, problem, constraints, options, trade-offs, verification, and sources. Use the arrow keys or the Previous and Next buttons. Each deck uses black and white with one neon accent, and the skill can pick a different accent for your next deck. Animations turn off when your system requests reduced motion.
+The skill saves a standalone HTML deck under `hit/kits/`. Open it in a browser. Its eight boxed buttons jump to the framing, current reality, problem, constraints, options, trade-offs, verification, and sources. Use the arrow keys or the Previous and Next buttons. Each deck uses black and white with one neon accent, and the skill can pick a different accent for your next deck. Animations turn off when your system requests reduced motion.
 
-[View the example presentation source](../../templates/skills/nth-kit/presentation.html)
+[View the example presentation source](https://github.com/RajaShylesh112/hit-lang/blob/main/templates/skills/hit-kit/presentation.html)
 
-Use the deck to discuss the decision, then record the choice in your `.nth` file. Use a Markdown or CSV kit for anything that needs a reference inside intent.
+Use the deck to discuss the decision, then record the choice in your `.hit` file. Use a Markdown or CSV kit for anything that needs a reference inside intent.

@@ -22,8 +22,8 @@ const help = [
   '  hit approve [change]               Approve intent or a named plan',
   '  hit status [change]                See choices, approval, and checks',
   '',
-  'Editor skills: ' + workflows.map(([name]) => 'nth-' + name).join(', '),
-  'Docs: https://github.com/RajaShylesh112/hit-lang/blob/main/docs/v2/index.md',
+  'Editor skills: ' + workflows.map(([name]) => 'hit-' + name).join(', '),
+  'Docs: https://hit-lang.readthedocs.io/',
 ].join('\n');
 
 function diagnostic(item) {
@@ -45,21 +45,21 @@ function check(args, root) {
   }
   const target = options[0] && path.resolve(options[0]);
   if (!root && !target) throw Error('Run hit init to start a workspace.');
-  if (target && path.extname(target) !== '.nth') throw Error('Expected an .nth file.');
+  if (target && path.extname(target) !== '.hit') throw Error('Expected an .hit file.');
   const project = root && loadProject(root, target ? { entry: target } : {});
   const selected = target ? [target] : [...project.docs.keys()];
   let issues = project ? project.diagnostics : [];
   if (target && !project?.docs.has(target)) {
-    if (!fs.lstatSync(target).isFile()) throw Error('Expected a regular .nth file.');
+    if (!fs.lstatSync(target).isFile()) throw Error('Expected a regular .hit file.');
     const source = fs.readFileSync(target, 'utf8');
     issues = parse(source, syntaxOptions(target, source)).diagnostics.map(item => ({ ...item, file: target }));
   }
   if (project && !target) issues = issues.concat(buildTrace(root, project).issues.map(item => ({ ...item, file: path.resolve(root, item.file) })));
   for (const issue of issues) diagnostic(issue);
   const errors = issues.filter(item => item.severity !== 'warning').length;
-  const choices = issues.filter(item => item.code === 'NTH300').length;
+  const choices = issues.filter(item => item.code === 'HIT300').length;
   if (!errors && fix) for (const file of selected) {
-    if (!fs.lstatSync(file).isFile()) throw Error('Expected a regular .nth file.');
+    if (!fs.lstatSync(file).isFile()) throw Error('Expected a regular .hit file.');
     const source = fs.readFileSync(file, 'utf8');
     const formatted = format(source, syntaxOptions(file, source));
     if (!formatted.diagnostics.length && formatted.text !== source) {
@@ -85,7 +85,7 @@ function main([command, ...args]) {
       migrate(root, ['--write']);
     }
     if (!migrateProject && root && workspaceVersion(root) === 1) {
-      throw Error('This workspace uses V1. Run hit init --migrate to create nth/main.nth.');
+      throw Error('This workspace uses V1. Run hit init --migrate to create hit/main.hit.');
     }
     if (title) {
       if (setupOptions(args).project) throw Error('Run hit init with a title from the project folder.');

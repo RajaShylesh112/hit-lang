@@ -20,7 +20,7 @@ jobs:
       - run: sha256sum *.tgz extensions/vscode/*.vsix > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: nth-release-candidate
+          name: hit-release-candidate
           path: |
             *.tgz
             extensions/vscode/*.vsix

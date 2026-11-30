@@ -67,9 +67,9 @@ function convertUsing(source) {
 }
 
 function migrateV2(root, write) {
-  const nth = path.join(root, 'nth');
-  const intents = [path.join(nth, 'main.nth'), ...files(path.join(nth, 'intents'), f => f.endsWith('.nth'))];
-  const kitFiles = files(path.join(nth, 'kits'), f => /\.(md|csv|xml)$/.test(f));
+  const hit = path.join(root, 'hit');
+  const intents = [path.join(hit, 'main.hit'), ...files(path.join(hit, 'intents'), f => f.endsWith('.hit'))];
+  const kitFiles = files(path.join(hit, 'kits'), f => /\.(md|csv|xml)$/.test(f));
   const output = new Map();
   const xmlFiles = new Set(kitFiles.filter(file => file.endsWith('.xml')));
   for (const file of [...intents, ...kitFiles]) {
@@ -85,7 +85,7 @@ function migrateV2(root, write) {
       output.set(destination, markdownKit(source));
     } else if (!output.has(file)) {
       let next = source;
-      if (file.endsWith('.nth')) {
+      if (file.endsWith('.hit')) {
         const parsed = parse(source, { version: 2, legacyUsing: true, legacyPriority: true, legacyConditional: true });
         if (parsed.diagnostics.length) throw Error('Fix syntax before migrating ' + relative(root, file));
         for (const entry of parsed.ast.items.filter(item => item.kind === 'import').reverse()) {
@@ -112,19 +112,19 @@ function migrateV2(root, write) {
 }
 
 function migrate(root, args) {
-  if (!root) throw Error('Open an NTH workspace to migrate.');
-  if (args.length && (args.length !== 1 || args[0] !== '--write')) throw Error('Usage: nth migrate [--write]');
+  if (!root) throw Error('Open an HIT workspace to migrate.');
+  if (args.length && (args.length !== 1 || args[0] !== '--write')) throw Error('Usage: hit migrate [--write]');
   if (workspaceVersion(root) === 2) return migrateV2(root, args.length > 0);
   const legacy = loadProject(root, {readLegacyKit: source => topics(parseXML(source))});
   if (legacy.diagnostics.some(diagnostic => diagnostic.severity === 'error')) {
     throw Error('Resolve V1 validation errors with hit check before migrating.');
   }
   const mappings = new Map();
-  const goal = legacy.docs.get(path.join(legacy.plan, 'main.nth'))?.declaration;
+  const goal = legacy.docs.get(path.join(legacy.plan, 'main.hit'))?.declaration;
   if (!goal) throw Error('The V1 workspace needs its root goal.');
   for (const file of [...legacy.docs.keys(), ...legacy.kits.keys()]) {
     const name = relative(legacy.plan, file);
-    mappings.set(file, 'nth/' + (name === 'main.nth' || name.startsWith('kits/') ? name.replace(/\.xml$/, '.md') : 'intents/' + name));
+    mappings.set(file, 'hit/' + (name === 'main.hit' || name.startsWith('kits/') ? name.replace(/\.xml$/, '.md') : 'intents/' + name));
   }
   const featureCounts = new Map();
   for (const doc of legacy.docs.values()) if (doc.declaration.type === 'feature') {
@@ -159,7 +159,7 @@ function migrate(root, args) {
     output.set(destination, kit.kind === 'xml' ? markdownKit(kit.source) : kit.source);
   }
 
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'nth-migrate-'));
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'hit-migrate-'));
   try {
     for (const [name, content] of output) {
       const file = path.join(scratch, name);
@@ -182,7 +182,7 @@ function migrate(root, args) {
       }
       const written = [];
       try {
-        const names = [...output.keys()].filter(name => name !== 'nth/main.nth').concat('nth/main.nth');
+        const names = [...output.keys()].filter(name => name !== 'hit/main.hit').concat('hit/main.hit');
         for (const name of names) {
           const target = path.join(root, name);
           fs.mkdirSync(path.dirname(target), { recursive: true });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NTH presentation kit</title>
+<title>HIT presentation kit</title>
 <style>
 :root {
   color-scheme: dark;
@@ -70,7 +70,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
     {"title":"Options","body":"Compare saving links with storing an article copy. A third option is to offer a separate download action for selected articles.","points":["Links and titles only","Store a readable copy for every saved article","Download individual articles on demand"]},
     {"title":"Trade-offs","body":"Links keep storage and implementation small. Copies support reading offline and introduce storage limits, retrieval constraints, and freshness questions.","points":["Compare cache size, privacy, deletion, and accessibility.","Keep assumptions explicit until checked on target browsers."]},
     {"title":"Verification","body":"Save an article, reload the app, and check that the title remains. Repeat while offline. If offline reading is promised, open the content offline as a separate check.","points":["Record the browser and network conditions.","Report which expectation was actually observed."]},
-    {"title":"Sources and decision","body":"Decide whether the release promises an offline list or offline reading. Record that decision and its check in the .nth file.","sources":[{"label":"MDN: Window.localStorage","url":"https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"},{"label":"MDN: Cache API","url":"https://developer.mozilla.org/en-US/docs/Web/API/Cache"}]}
+    {"title":"Sources and decision","body":"Decide whether the release promises an offline list or offline reading. Record that decision and its check in the .hit file.","sources":[{"label":"MDN: Window.localStorage","url":"https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage"},{"label":"MDN: Cache API","url":"https://developer.mozilla.org/en-US/docs/Web/API/Cache"}]}
   ]
 }
 </script>
@@ -79,7 +79,7 @@ a { color: var(--accent); text-underline-offset: .2em; }
 const kit = JSON.parse(document.getElementById('kit-data').textContent);
 const accents = {lime:'#aaff48', cyan:'#50edff', pink:'#ff69d2', violet:'#bd9bff', amber:'#ffda52', mint:'#57ffc6', coral:'#ff8a82', blue:'#78acff'};
 document.documentElement.style.setProperty('--accent', Object.hasOwn(accents, kit.accent) ? accents[kit.accent] : accents.lime);
-document.title = kit.title + ' | NTH';
+document.title = kit.title + ' | HIT';
 document.getElementById('title').textContent = kit.title;
 document.getElementById('subtitle').textContent = kit.subtitle;
 const panel = document.getElementById('page');

@@ -30,7 +30,7 @@ function commandsFor(tool) {
   const [skills, commands, suffix] = targets[tool];
   if (!commands) return [];
   return workflows.map(([name, description]) => {
-    const id = 'nth-' + name;
+    const id = 'hit-' + name;
     const header = tool === 'github-copilot' ? { name: id, description } : { description };
     const frontmatter = Object.entries(header).map(([key, value]) => key + ': ' + JSON.stringify(value));
     return {

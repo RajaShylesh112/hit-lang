@@ -1,4 +1,4 @@
-(* NTH 2.0 — prose is contextual text ending at an unquoted semicolon. *)
+(* HIT 2.0 — prose is contextual text ending at an unquoted semicolon. *)
 program          = { comment | import }, { comment | declaration }, EOF ;
 import           = "#include", quoted_path, [ ";" ] ;
 declaration      = declaration_type, identifier, [ parents ], ( declaration_body | ":", prose, ";" ) ;

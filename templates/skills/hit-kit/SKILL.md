@@ -1,23 +1,23 @@
 ---
-name: nth-kit
+name: hit-kit
 description: Research a domain, compare possibilities, and document evidence for a human decision.
 ---
-# nth-kit
+# hit-kit
 
 ## Establish the workspace
 
 1. Start in the repository that contains the requested change.
-2. Identify the workspace by finding its `nth/main.nth`.
+2. Identify the workspace by finding its `hit/main.hit`.
 3. Use the nearest matching workspace when a monorepo contains several.
 4. Read repository instructions that apply to the files in scope.
 5. Read the request and record the exact artifact or decision it names.
-6. Read `nth/main.nth` and the relevant drafts under `nth/intents/`.
+6. Read `hit/main.hit` and the relevant drafts under `hit/intents/`.
 7. Resolve references against source before relying on generated summaries.
 8. Use the current working tree, including relevant developer edits.
 9. Preserve unrelated edits and avoid broad formatting changes.
 10. Ask for the workspace or target when choosing one would change the outcome.
 
-## Use the installed NTH tools
+## Use the installed HIT tools
 
 Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
@@ -25,34 +25,34 @@ Run commands from the identified workspace root.
 | Task | Stable V2 entry point |
 | --- | --- |
 | Check workspace intent and open choices | `hit check` |
-| Check one draft for syntax | `hit check nth/intents/search.nth` |
-| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Check one draft for syntax | `hit check hit/intents/search.hit` |
+| Format an authorized file | `hit check hit/intents/search.hit --fix` |
 | Get approval and evidence status | `hit status search` |
 | Require current approval for implementation | `hit status --require-approval search` |
-| Find IDs and associated files | MCP `nth_search` |
-| Read a declaration and its related constraints | MCP `nth_query` |
-| Read an exact kit topic | MCP `nth_knowledge` |
-| Inspect workspace diagnostics through MCP | MCP `nth_check` |
-| Inspect plan status and discover target IDs | MCP `nth_status` |
+| Find IDs and associated files | MCP `hit_search` |
+| Read a declaration and its related constraints | MCP `hit_query` |
+| Read an exact kit topic | MCP `hit_knowledge` |
+| Inspect workspace diagnostics through MCP | MCP `hit_check` |
+| Inspect plan status and discover target IDs | MCP `hit_status` |
 
 Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
-Call `nth_status` with `{"change":"search"}` for a named plan.
-Call `nth_search` with `{"query":"search"}` to narrow candidates.
-Call `nth_query` with `{"target":"@strategy.search","budget":2000}` for an exact declaration.
+Call `hit_status` with `{"change":"search"}` for a named plan.
+Call `hit_search` with `{"query":"search"}` to narrow candidates.
+Call `hit_query` with `{"target":"@strategy.search","budget":2000}` for an exact declaration.
 Increase a rejected budget or read the relevant sources yourself.
-Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
+Call `hit_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
-Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
+Without MCP, search the `.hit` files and kit filenames directly, then read the matching declarations.
 
-Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Older HIT instructions may cite `hit context`, `hit search`, `hit review`, `hit trace`, or `hit fmt`.
+Use `hit_query` for context, `hit_search` for discovery, and `hit status` for review.
 Use source annotations and `hit check` for expectation links.
 Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
-- Treat `.nth` as human-owned intent.
+- Treat `.hit` as human-owned intent.
 - Record advice and assumptions separately from requirements.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
@@ -94,7 +94,7 @@ Use the supporting text for trade-offs, limitations, and source detail.
 12. Update an existing topic if its heading and purpose match.
 13. Keep the heading stable when existing intent references it.
 14. Create a new heading when the question or boundary is genuinely distinct.
-15. Run `hit check` and use `nth_knowledge` to verify the topic ID.
+15. Run `hit check` and use `hit_knowledge` to verify the topic ID.
 16. Report any facts you could not verify and their consequences.
 
 ## Draw the topic first
@@ -118,7 +118,7 @@ Use the supporting text for trade-offs, limitations, and source detail.
 
 ## Markdown topic template
 
-Save this style of topic at `nth/kits/storage.md`.
+Save this style of topic at `hit/kits/storage.md`.
 Replace example components to match the actual system and supported behavior.
 Use one level-two heading per referenceable topic.
 
@@ -185,7 +185,7 @@ Keep linked sources beside or directly below the claims they support.
 
 ## CSV for independent options
 
-Save a table such as `nth/kits/options.csv` when each column is its own choice.
+Save a table such as `hit/kits/options.csv` when each column is its own choice.
 
 ```csv
 Storage,Presentation
@@ -202,7 +202,7 @@ Check headers and values through MCP discovery before publishing references.
 ## HTML presentation option
 
 Use `presentation.html` next to this skill as the starting point for an HTML request.
-Save a self-contained deck to `nth/kits/<topic>.html`.
+Save a self-contained deck to `hit/kits/<topic>.html`.
 Edit the `kit-data` JSON and preserve the surrounding controls and styling.
 Give the deck a specific title and a decision-focused subtitle.
 Populate exactly eight pages in this order.
@@ -222,7 +222,7 @@ Use a different accent from the most recent presentation when known.
 Put links in the sources array and put diagrams in the diagram field.
 Escape literal less-than characters as `\u003c` in the embedded JSON.
 Open the deck and test its first and last page if browser access is available.
-Use a Markdown or CSV companion when `.nth` needs a referenceable topic.
+Use a Markdown or CSV companion when `.hit` needs a referenceable topic.
 
 ## Examples, stopping, and handoff
 
@@ -237,5 +237,5 @@ Stop before selecting a strategy, changing intent, or presenting unsupported cla
 If sources disagree, document the versions and conditions rather than merging them into one claim.
 If a link cannot be reached, state what is unverified and use alternative evidence when available.
 Use `hit init --migrate` only for an authorized conversion of an older workspace.
-Hand off to `/nth-new` with the question, kit path, exact IDs, alternatives, and remaining human decisions.
-Hand off to `/nth-plan` only when a strategy is already selected in intent.
+Hand off to `/hit-new` with the question, kit path, exact IDs, alternatives, and remaining human decisions.
+Hand off to `/hit-plan` only when a strategy is already selected in intent.

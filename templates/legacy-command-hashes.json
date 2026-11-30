@@ -1,5 +1,5 @@
 {
-  "nth-archive": {
+  "hit-archive": {
     "cursor": [
       "46da28f1c693bdb3d3bfc774e0b21fbdc61357556c02fce82c9fdae6bc7caccf",
       "ce1fab37f94843b2e4984aa1d1d6ab8c3c1b50290f1bc85665299785d7460bbe"
@@ -9,7 +9,7 @@
       "3475355a86fb978dfeb6a3f82117a420a364d0688c4b08c1a3fc30f073b11213"
     ]
   },
-  "nth-build": {
+  "hit-build": {
     "cursor": [
       "65bf37b70a1187d693171ec0fc3691ed17220b94b5ad3aae2d67d4f7f752dd86",
       "f053a6d93a725dcf57d39160039985f379940be99b423d71d44d4a2b41770605"
@@ -19,7 +19,7 @@
       "7f2efb71f3cd9ed0748fee378518f0b27c14e594684b2d50783bff54cf82483b"
     ]
   },
-  "nth-compare": {
+  "hit-compare": {
     "cursor": [
       "dd12e250a53a50217ab37530e8dfc581efe3f69e503a6c2b19138bbbe9f5c1a1",
       "4a407c9b95816d49150058879c317b400ca4d6d2684cad53655e51a8bf44c26a"
@@ -29,7 +29,7 @@
       "8555911bd933e99b580c20e88b2e8bf47140ed4ce1b798cf2f22344315eb86c0"
     ]
   },
-  "nth-diff": {
+  "hit-diff": {
     "cursor": [
       "22bba151d9d05364de566371872969eb82dde22eb2c0612f77198563ff780d9e",
       "37700d5df666cd578243501f0bbc43498d379a19dea61d54a601ba99e322ebb5"
@@ -39,7 +39,7 @@
       "9ecda6c0cc84482d154a361c264f1c857532b339c861646056c18a3efbf95351"
     ]
   },
-  "nth-expand": {
+  "hit-expand": {
     "cursor": [
       "e8c961dcf710eff3e2d09d08d0ebe304db19f192820cf7d7506118a75f6bbb0e",
       "8c91e00e945397873e28a08c4ebafa8a3265865c5723822947f87e776e38c9ec"
@@ -49,7 +49,7 @@
       "68811c1e344ddbed1e964e0c2eda244ad50ed01203ab921203babd11ccdd83b3"
     ]
   },
-  "nth-explore": {
+  "hit-explore": {
     "cursor": [
       "f8916caa4a8b6d24560f05ef6ab0fcf78287e29a5466f2b85447ffec585d4a8a",
       "c2d96d4cb9c287eca80398d8c9537ed123849ecc1fc81ea092794f29abb764b9"
@@ -59,7 +59,7 @@
       "b20e4ac467919ee16e0490dfcdda9ad546d780d76875341f6dcce21a8193007f"
     ]
   },
-  "nth-kit": {
+  "hit-kit": {
     "cursor": [
       "38634f558ad01c6dee15d669114192937fc037d1a107991eb44a6400cd247c76",
       "f9481d0c2042803b98d939290efe3495e03efd674d1a4ae994704aa3536ec376",
@@ -73,7 +73,7 @@
       "7fdaafbf5ce4a7bbac1eca3137c069ed3bd9753756a45b35159bc26ff7e2056d"
     ]
   },
-  "nth-new": {
+  "hit-new": {
     "cursor": [
       "1da857c186275ebbc1dcfcadf66e0f68caa6828d246a4cb7eeb0d5dea8f366d4",
       "4930869ccb8ab26dde8cb7efe92ea8f96614152848a987ad85901ae4bfce2548"
@@ -83,17 +83,18 @@
       "f7dbf07c9cc64ff9e68d7482cc664d1f8d435520409626c9d29b5c8681010942"
     ]
   },
-  "nth-plan": {
+  "hit-plan": {
     "cursor": [
       "f88c81c9409ff07fa2dbf261f529e461817a4e44547e7f45cf3ccae5bde04036",
       "dc762c673bdb2beeae0d9507ff2ecc0631e9bce8bba0ba8d4974528b968dc37f"
     ],
     "default": [
       "bfa142b36e054f2edaa65653619a5fabea096cfd7885038224afb08a99d9f32a",
-      "b37d61ac18d9c69410b297659a52966ee19299839e4bf19bb0178864a268c26f"
+      "b37d61ac18d9c69410b297659a52966ee19299839e4bf19bb0178864a268c26f",
+      "b62ae55ed76a1ad4eef79fc5fd3bf2721f94e8b9c5de160d85bb534049eedcec"
     ]
   },
-  "nth-preview": {
+  "hit-preview": {
     "cursor": [
       "ac4fc2f10bbd29cb7dc3691786cc6d4f743f9e7f5fab7e94d2df6844302cef39",
       "9f4b3b001b2065b5b11f0bac680b618bedf9acef94f804546eaa61ced486b98d"
@@ -103,7 +104,7 @@
       "cf603cb2777d003d563d3ad513138a28b2fe85c621d569e49d1ba968e8e35b32"
     ]
   },
-  "nth-review": {
+  "hit-review": {
     "cursor": [
       "dad411551042db2cff0fd8ddd0586eaf458efe21dbfce6f7f2d4da222bd36876",
       "854c0288593dbf32c69e9718ce26b6ddb6841030268ce434832d5cd752164ab9"
@@ -113,7 +114,7 @@
       "9106478f4dc34830285f266f6d6cddd95b5afc6d81ff2fd96756aad096401058"
     ]
   },
-  "nth-revise": {
+  "hit-revise": {
     "cursor": [
       "a190e06a7b3abca465788e0c01ab55965d36d0632968367422fd75ddcb211c26",
       "98fc31ba58db303bef9efc3afc868d3ae8c972ad594cb974ce21e7d3740a43a7"
@@ -123,7 +124,7 @@
       "076ee5a991507f32640aaea4b4094532390d49ecab8906da7242b0920bdb9468"
     ]
   },
-  "nth-start": {
+  "hit-start": {
     "cursor": [
       "49a62a80bc5e1c08f19975ff2860897ad6f5b16e7e658a9d2e0a016fb035b803",
       "bbb35864206650b6bf6ec1e3e82badbc3c1f82a1ff5e411fb22b36a6bd129c54"
@@ -133,7 +134,7 @@
       "ddf4a6cb7883c539895e0de7e6e407a5ba86f5b7d5c93a3adcc1f700e2b4a3e0"
     ]
   },
-  "nth-status": {
+  "hit-status": {
     "cursor": [
       "ba68b115f1647c9e9a571796adaed478e1c7865995bc0c1c3eb7ab27de12a285",
       "3e9e17e40c26142a3741205f5685a0ee322a29b11d1190ba4005aeef5fd42c06"
@@ -143,7 +144,7 @@
       "fb52af8e8755ab1251c6689c736c40604f6cf8d7e64dcf441c6cfc96eacdf39a"
     ]
   },
-  "nth-sync": {
+  "hit-sync": {
     "cursor": [
       "07baac25d98f8f31584d2a2eed8ae40bb255ae04e49d0b408f598dc5b7b4d97f",
       "353209c89844be18c40ead906c6c9d9eb7fdca6deba2c22ff7df0fe2e7640338"
@@ -153,7 +154,7 @@
       "4e07628bdd5e8dc4db48cd7c27d0387a8e4cae49a1c0d6fcee3af23c1906bf49"
     ]
   },
-  "nth-test": {
+  "hit-test": {
     "cursor": [
       "c3ffd0bb0898a9b6e0ebd5be569c7cf393c017f10ddb2a9ebba74bbdeffdd995",
       "31551daf84ef500b83c654f90bdd22dfe6df1568d73d115e5d6c2a896464de19"
@@ -163,7 +164,7 @@
       "598f3d17ea0a2de1b97f50f97febc09ef81a6ba1cb8e50c971ffd4b4defc44b2"
     ]
   },
-  "nth-trace": {
+  "hit-trace": {
     "cursor": [
       "dd60859b431ddee13fb2951cf133c891cabe388cc34fc2e34f7a401434ab4a81",
       "7da4b438bec04e5a641175f65123e1531aab96c8c4a40a3a498e3945d931a569"
@@ -173,7 +174,7 @@
       "8f62348885b13cf24387488573d3769ef6ef5f7ab18777ca3eb262b5a7ec981d"
     ]
   },
-  "nth-intent": {
+  "hit-intent": {
     "cursor": [
       "bc7aadfb466599916d4394b6a2a5ec691c7cb059741b92fac351390b9cb47cac",
       "6ad821b73cbe66bd0daf37c63ab2c5f80afcef20ed13b5a4a552b574ea689814"
@@ -183,7 +184,7 @@
       "9f8a49157d0db8bbb3c346818bc58460ae25fba173c3ab13e4ed19c7c6dbb0bc"
     ]
   },
-  "nth-compile": {
+  "hit-compile": {
     "cursor": [
       "76dcec67e8c4081079194d6dfe68665342aaa62489afb64bfd9f3b56f2e95386",
       "1ec0abecc54e3dad9d400fa196bc98da0f913ad95fa8dfec5a9d16194d02730c"
@@ -193,7 +194,7 @@
       "b0940624e4fb5fbedc4d121e1875750b1845132f21f7dcbd7467ec792ec4f63a"
     ]
   },
-  "nth-apply": {
+  "hit-apply": {
     "cursor": [
       "859fb7203f79ee4592689aec1923931cb9b9d3ff7574e9166551e0585a40108a",
       "4b7fe0c9f2d281b495e2970c6d263e2571c21f1686a5911f8507bcb68201c44e"
@@ -203,7 +204,7 @@
       "fdb2cf6a95b8337f9b0c5bcc05fc45169ffeb674271e26af141314ef1742b4db"
     ]
   },
-  "nth-verify": {
+  "hit-verify": {
     "cursor": [
       "0b57261dfbc5f80678f8d1589d531e1ae71c53fcca324a064a9d1d8f1f3eeaac",
       "988deef8e4591ecdb0752eb899a3f144afc4db545507bbc420b8e3aaa2a0003d"

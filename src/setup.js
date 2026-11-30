@@ -13,7 +13,7 @@ const { selectTools, targets, workflows } = require('./editors');
 const pkg = require('../package.json');
 
 const windows = process.platform === 'win32';
-const vsix = path.join(__dirname, '../extensions/vscode/nth-language.vsix');
+const vsix = path.join(__dirname, '../extensions/vscode/hit-language.vsix');
 
 function options(args, command = 'init') {
   const flags = new Set(['--yes', '--compiler-only', '--vscode', '--clean-skills']);
@@ -28,7 +28,7 @@ function options(args, command = 'init') {
       tools = selectTools(args[++index]);
     } else if (!flags.has(value) || selected.has(value)) {
       const mode = command === 'init' ? ' | --clean-skills' : '';
-      throw Error(`Usage: nth ${command} [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode${mode}]`);
+      throw Error(`Usage: hit ${command} [--project <directory>] [--yes] [--tools <list>] [--compiler-only | --vscode${mode}]`);
     } else {
       selected.add(value);
     }
@@ -45,9 +45,9 @@ function options(args, command = 'init') {
 function vscode(args, { quiet = false, file, capture = false } = {}) {
   const stdio = capture ? 'pipe' : quiet ? 'ignore' : 'inherit';
   if (windows) {
-    const command = file ? 'code --install-extension "%NTH_SETUP_VSIX%" --force' : ['code', ...args].join(' ');
+    const command = file ? 'code --install-extension "%HIT_SETUP_VSIX%" --force' : ['code', ...args].join(' ');
     return spawnSync(command, { shell: process.env.ComSpec || 'cmd.exe', stdio, encoding: 'utf8',
-      env: { ...process.env, ...(file ? { NTH_SETUP_VSIX: file } : {}) } });
+      env: { ...process.env, ...(file ? { HIT_SETUP_VSIX: file } : {}) } });
   }
   return spawnSync('code', args, { stdio, encoding: 'utf8' });
 }
@@ -169,10 +169,10 @@ async function setup(args, check, { refresh = false } = {}) {
   };
 
   if (clean) {
-    if (interactive && await menu('Back up and remove NTH editor entries?', ['Yes', 'No'], { initial: 1 }) !== 0) return cancel();
+    if (interactive && await menu('Back up and remove HIT editor entries?', ['Yes', 'No'], { initial: 1 }) !== 0) return cancel();
     const moved = resetSkills(root);
     for (const backup of moved) console.log('Backed up  ' + backup);
-    console.log(`Moved ${moved.length} NTH skill or command entries. Restart the editor before checking its menu.`);
+    console.log(`Moved ${moved.length} HIT skill or command entries. Restart the editor before checking its menu.`);
     return 0;
   }
 
@@ -201,7 +201,7 @@ async function setup(args, check, { refresh = false } = {}) {
   }
   let agentGuidance = previous?.agentGuidance ?? true;
   if (customize) {
-    const choice = await menu('Project instructions', ['Include NTH guidance in AGENTS.md', 'Skip adding project instructions'], { initial: agentGuidance ? 0 : 1 });
+    const choice = await menu('Project instructions', ['Include HIT guidance in AGENTS.md', 'Skip adding project instructions'], { initial: agentGuidance ? 0 : 1 });
     if (choice === null) return cancel();
     agentGuidance = choice === 0;
   }
@@ -219,7 +219,7 @@ async function setup(args, check, { refresh = false } = {}) {
   if (interactive) {
     console.log('\n' + paint('03  Review', '1;36'));
     console.log('  Editors      ' + (tools || ['agents']).map(id => editorLabels[id]).join(', '));
-    console.log('  AGENTS.md    ' + (agentGuidance ? 'Include NTH guidance' : 'Skip adding guidance'));
+    console.log('  AGENTS.md    ' + (agentGuidance ? 'Include HIT guidance' : 'Skip adding guidance'));
     console.log('  VS Code      ' + (addExtension ? 'Install bundled extension' : 'Skip extension'));
     if (await menu('Apply setup?', ['Apply configuration', 'Cancel']) !== 0) return cancel();
   }
@@ -238,10 +238,10 @@ async function setup(args, check, { refresh = false } = {}) {
   const slashEditors = installedTools.filter(tool => tool === 'antigravity' || targets[tool][1]);
   if (slashEditors.length) {
     console.log(slashEditors.map(tool => editorLabels[tool]).join(', ') + ' chat: ' +
-      workflows.map(([name]) => '/nth-' + name).join(', '));
+      workflows.map(([name]) => '/hit-' + name).join(', '));
   }
   if (installedTools.includes('codex') || installedTools.includes('agents')) {
-    console.log('Codex skills: ' + workflows.map(([name]) => '$nth-' + name).join(', '));
+    console.log('Codex skills: ' + workflows.map(([name]) => '$hit-' + name).join(', '));
   }
   if (slashEditors.length) console.log('Open this workspace in your editor and start a new chat.');
   if (addExtension) {
@@ -254,7 +254,7 @@ async function setup(args, check, { refresh = false } = {}) {
       return check(root) || 1;
     }
   }
-  console.log('Open ' + (version === 2 ? 'nth/main.nth' : 'nth/plan/main.nth') + ' to get started.');
+  console.log('Open ' + (version === 2 ? 'hit/main.hit' : 'hit/plan/main.hit') + ' to get started.');
   return check(root);
 }
 

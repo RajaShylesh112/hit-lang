@@ -1,8 +1,8 @@
 # Five-minute syntax tutorial
 
-A reading list gives us one goal, one problem, and one strategy. Run `hit init`, then replace the starter text in `nth/main.nth`:
+A reading list gives us one goal, one problem, and one strategy. Run `hit init`, then replace the starter text in `hit/main.hit`:
 
-```nth
+```hit
 goal reading_list {
     Help readers find articles they saved;
     why: Useful links get lost among open tabs;
@@ -33,20 +33,20 @@ Write the outcome with `goal`, the gap with `problem`, and the chosen approach w
 
 Put this inside the strategy if you haven’t decided what to save:
 
-```nth
+```hit
 select {
     Save the title and URL;
     Save the title, URL, and an offline copy;
 }
 ```
 
-Run `hit check` to see the open choice. Choose an option yourself, then replace the block with the decision. You can also use **NTH: Resolve Selection** in VS Code. Once the choice is resolved, reuse `why:` to record the reason.
+Run `hit check` to see the open choice. Choose an option yourself, then replace the block with the decision. You can also use **HIT: Resolve Selection** in VS Code. Once the choice is resolved, reuse `why:` to record the reason.
 
 ## Split files only when you need to
 
-For a larger project, move the strategy to `nth/intents/save.nth` and remove its original block. Give the new declaration a parent so it still addresses the same problem:
+For a larger project, move the strategy to `hit/intents/save.hit` and remove its original block. Give the new declaration a parent so it still addresses the same problem:
 
-```nth
+```hit
 strategy save_link (@problem.lost_links) {
     Save the title and URL;
     expect: [reload] A saved link appears after reloading the app;

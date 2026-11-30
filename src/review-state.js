@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 function stateDirectory(root, create) {
-  const dir = path.join(root, '.nth-review');
+  const dir = path.join(root, '.hit-review');
   if (create) fs.mkdirSync(dir, { recursive: true });
   const stat = fs.lstatSync(dir, { throwIfNoEntry: false });
-  if (stat && !stat.isDirectory()) throw Error('.nth-review must be a regular directory.');
+  if (stat && !stat.isDirectory()) throw Error('.hit-review must be a regular directory.');
   return dir;
 }
 

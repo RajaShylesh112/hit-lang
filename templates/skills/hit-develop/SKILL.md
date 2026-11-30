@@ -1,17 +1,17 @@
 ---
-name: nth-develop
+name: hit-develop
 description: Carry a requested follow-up change from intent through design, code, and tests.
 ---
-# nth-develop
+# hit-develop
 
-Use this skill for a concrete change to an existing implementation. A direct request to make that change authorizes edits to the relevant intent, design, code, and tests within the requested scope. A request for advice or a proposal calls for discussion or planning. Use `/nth-new` and `/nth-plan` when there is no initial implementation.
+Use this skill for a concrete change to an existing implementation. A direct request to make that change authorizes edits to the relevant intent, design, code, and tests within the requested scope. A request for advice or a proposal calls for discussion or planning. Use `/hit-new` and `/hit-plan` when there is no initial implementation.
 
-Run the full loop in the same session. A direct request through this skill supplies authority for the scoped implementation. Leave recorded approval to the developer. Do not run `hit approve`, manufacture approval records, or perform deployments under this authority. The standalone `/nth-build` approval gate still applies when that skill is invoked separately.
+Run the full loop in the same session. A direct request through this skill supplies authority for the scoped implementation. Leave recorded approval to the developer. Do not run `hit approve`, manufacture approval records, or perform deployments under this authority. The standalone `/hit-build` approval gate still applies when that skill is invoked separately.
 
 ## 1. Sync intent
 
 - Find the workspace root and read applicable repository instructions.
-- Read the user's request, `nth/main.nth`, relevant files under `nth/intents/`, and the code and tests behind the affected behavior.
+- Read the user's request, `hit/main.hit`, relevant files under `hit/intents/`, and the code and tests behind the affected behavior.
 - Identify the exact behavior that changes and the constraints, expectations, and existing behavior that still apply.
 - Edit the smallest relevant portion of intent. Preserve existing language, parent links, references, and stable expectation tags where their meaning still applies. Record the changed outcome in observable terms.
 - Resolve routine implementation details from existing conventions. Ask only when a consequential ambiguity or conflicting requirement prevents a faithful change. Give the developer the concrete conflict and the decision needed. Preserve unrelated intent and choices.
@@ -24,7 +24,7 @@ Run the full loop in the same session. A direct request through this skill suppl
 
 ## 3. Update the design and implement it
 
-- Write or update `nth/output/changes/<change>/plan.md` for this iteration. Use the seven-section Design Document template from the sibling `nth-plan` skill. Use the References section for verified intent IDs and leave approval commands out of the narrative. Follow the plan skill’s regeneration guidance.
+- Write or update `hit/output/changes/<change>/plan.md` for this iteration. Use the seven-section Design Document template from the sibling `hit-plan` skill. Use the References section for verified intent IDs and leave approval commands out of the narrative. Follow the plan skill’s regeneration guidance.
 - Reuse the plan for the current iteration. When an older change is already approved, keep its plan as a historical record and use a new change name for the follow-up.
 - Describe the goal, requirements, behavior, ordered file-level work, and acceptance checks in plain English. Ground the design in actual files and test entry points.
 - Implement the documented behavior and every planned test immediately. Keep the diff within the request. Keep optional trace links in code comments and test names.
@@ -33,7 +33,7 @@ Run the full loop in the same session. A direct request through this skill suppl
 ## 4. Verify and report
 
 - Run the relevant tests while developing, then run the project's test suite and `hit check`. Record exact commands, exit status, failures, and any unavailable prerequisites.
-- Write `nth/output/changes/<change>/verification.md` using the sibling `nth-test` report template. Compare expected and observed behavior. Label tests that could not run Pending or Blocked.
+- Write `hit/output/changes/<change>/verification.md` using the sibling `hit-test` report template. Compare expected and observed behavior. Label tests that could not run Pending or Blocked.
 - Report changes to intent, design, implementation, and tests, and link to the verification report. Include unresolved issues or failed checks. Never rewrite an expectation to turn a failure into a pass.
 
 ## Example

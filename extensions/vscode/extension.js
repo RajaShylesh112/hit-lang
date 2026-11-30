@@ -3,9 +3,9 @@ const vscode=require('vscode'),path=require('node:path');
 const core=require('./core'); // build copies exact CLI library, not a second parser
 const {annotation,traceDefinitions}=require('./core/trace-links');
 const {intentContext}=require('./core/intent-graph');
-const selector={language:'nth',scheme:'file'};
+const selector={language:'hit',scheme:'file'};
 function activate(ctx){
-  const legend=new vscode.SemanticTokensLegend(['keyword','macro','type','operator','enumMember','string','comment','nthPunctuation','nthEscape']);
+  const legend=new vscode.SemanticTokensLegend(['keyword','macro','type','operator','enumMember','string','comment','hitPunctuation','hitEscape']);
   ctx.subscriptions.push(vscode.languages.registerDocumentSemanticTokensProvider(selector,{
     provideDocumentSemanticTokens(doc){
       const builder=new vscode.SemanticTokensBuilder(legend);
@@ -24,15 +24,15 @@ function activate(ctx){
   else ctx.subscriptions.push(vscode.workspace.onDidGrantWorkspaceTrust(()=>activateWorkspaceFeatures(ctx)));
 }
 function activateWorkspaceFeatures(ctx){
-  const diagnostics=vscode.languages.createDiagnosticCollection('nth');ctx.subscriptions.push(diagnostics);
+  const diagnostics=vscode.languages.createDiagnosticCollection('hit');ctx.subscriptions.push(diagnostics);
   const range=(doc,start,end)=>new vscode.Range(doc.positionAt(start),doc.positionAt(Math.max(start,end)));
   const parseCache = new Map();
   const ast=doc=>core.parse(doc.getText(),core.syntaxOptions(doc.uri.fsPath,doc.getText()));
 
   function overridesFor(root) {
     return new Map(vscode.workspace.textDocuments
-      .filter(doc => doc.uri.scheme === 'file' && core.inside(path.join(root, core.workspaceVersion(root) === 2 ? 'nth' : 'nth/plan'), doc.uri.fsPath) &&
-        /\.(nth|csv|md|xml)$/.test(doc.uri.fsPath))
+      .filter(doc => doc.uri.scheme === 'file' && core.inside(path.join(root, core.workspaceVersion(root) === 2 ? 'hit' : 'hit/plan'), doc.uri.fsPath) &&
+        /\.(hit|csv|md|xml)$/.test(doc.uri.fsPath))
       .map(doc => [path.resolve(doc.uri.fsPath), doc.getText()]));
   }
   function project(doc) {
@@ -44,7 +44,7 @@ function activateWorkspaceFeatures(ctx){
   }
   ctx.subscriptions.push(vscode.languages.registerDefinitionProvider({scheme: 'file'}, {
     provideDefinition(doc, pos) {
-      if (doc.languageId === 'nth') return;
+      if (doc.languageId === 'hit') return;
       const link = annotation(doc.lineAt(pos.line).text);
       if (!link?.valid || pos.character < link.start || pos.character >= link.end) return;
       const root = core.inferRoot(doc.uri.fsPath);
@@ -56,11 +56,11 @@ function activateWorkspaceFeatures(ctx){
       return new vscode.Location(vscode.Uri.file(path.resolve(root, match.file)), new vscode.Position(match.line - 1, 0));
     },
   }));
-  function refresh(doc){if(doc.languageId!=='nth'||doc.uri.scheme!=='file')return;try{const p=project(doc);const file=path.resolve(doc.uri.fsPath);
+  function refresh(doc){if(doc.languageId!=='hit'||doc.uri.scheme!=='file')return;try{const p=project(doc);const file=path.resolve(doc.uri.fsPath);
     const ds=p?.docs.has(file)?p.diagnostics.filter(d=>path.resolve(d.file)===file):ast(doc).diagnostics;
-    diagnostics.set(doc.uri,ds.map(d=>{const v=new vscode.Diagnostic(range(doc,d.start,d.end),d.message,d.severity==='warning'?vscode.DiagnosticSeverity.Warning:vscode.DiagnosticSeverity.Error);v.code=d.code;v.source='nth';return v;}));}catch(e){const d=new vscode.Diagnostic(range(doc,0,0),String(e.message),vscode.DiagnosticSeverity.Error);d.source='nth';diagnostics.set(doc.uri,[d]);}}
+    diagnostics.set(doc.uri,ds.map(d=>{const v=new vscode.Diagnostic(range(doc,d.start,d.end),d.message,d.severity==='warning'?vscode.DiagnosticSeverity.Warning:vscode.DiagnosticSeverity.Error);v.code=d.code;v.source='hit';return v;}));}catch(e){const d=new vscode.Diagnostic(range(doc,0,0),String(e.message),vscode.DiagnosticSeverity.Error);d.source='hit';diagnostics.set(doc.uri,[d]);}}
   let timer;function schedule(){clearTimeout(timer);timer=setTimeout(()=>vscode.workspace.textDocuments.forEach(refresh),180);}
-  const watcher=vscode.workspace.createFileSystemWatcher('**/nth/**/*.{nth,csv,md,xml}');ctx.subscriptions.push(watcher,watcher.onDidChange(schedule),watcher.onDidCreate(schedule),watcher.onDidDelete(schedule),vscode.workspace.onDidOpenTextDocument(refresh),vscode.workspace.onDidChangeTextDocument(schedule),vscode.workspace.onDidCloseTextDocument(doc=>{diagnostics.delete(doc.uri);schedule();}),{dispose(){clearTimeout(timer);}});vscode.workspace.textDocuments.forEach(refresh);
+  const watcher=vscode.workspace.createFileSystemWatcher('**/hit/**/*.{hit,csv,md,xml}');ctx.subscriptions.push(watcher,watcher.onDidChange(schedule),watcher.onDidCreate(schedule),watcher.onDidDelete(schedule),vscode.workspace.onDidOpenTextDocument(refresh),vscode.workspace.onDidChangeTextDocument(schedule),vscode.workspace.onDidCloseTextDocument(doc=>{diagnostics.delete(doc.uri);schedule();}),{dispose(){clearTimeout(timer);}});vscode.workspace.textDocuments.forEach(refresh);
   function kitItems(doc) {
     const projectState = project(doc);
     if (!projectState) return [];
@@ -78,7 +78,7 @@ function activateWorkspaceFeatures(ctx){
     const editor = vscode.window.activeTextEditor;
     const state = editor?.document.uri.scheme === 'file' && project(editor.document);
     if (!state?.graph) {
-      vscode.window.showInformationMessage('Open a file in an NTH V2 workspace.');
+      vscode.window.showInformationMessage('Open a file in an HIT V2 workspace.');
       return;
     }
     const items = kind === 'knowledge'
@@ -105,7 +105,7 @@ function activateWorkspaceFeatures(ctx){
 
   async function resolveSelection() {
     const editor = vscode.window.activeTextEditor;
-    if (editor?.document.languageId !== 'nth') return;
+    if (editor?.document.languageId !== 'hit') return;
     const doc = editor.document;
     const parsed = ast(doc);
     if (parsed.diagnostics.length) {
@@ -142,10 +142,10 @@ function activateWorkspaceFeatures(ctx){
   }
 
   ctx.subscriptions.push(
-    vscode.commands.registerCommand('nth.browseIntent', () => browse('intent')),
-    vscode.commands.registerCommand('nth.browseKnowledge', () => browse('knowledge')),
-    vscode.commands.registerCommand('nth.previewContext', () => browse('context')),
-    vscode.commands.registerCommand('nth.resolveSelection', resolveSelection),
+    vscode.commands.registerCommand('hit.browseIntent', () => browse('intent')),
+    vscode.commands.registerCommand('hit.browseKnowledge', () => browse('knowledge')),
+    vscode.commands.registerCommand('hit.previewContext', () => browse('context')),
+    vscode.commands.registerCommand('hit.resolveSelection', resolveSelection),
   );
   function referenceAt(doc, pos) {
     const offset = doc.offsetAt(pos);

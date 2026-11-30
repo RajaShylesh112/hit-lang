@@ -9,15 +9,15 @@ const commands = require('../templates/legacy-command-hashes.json');
 
 const projectSkills = [
     '.agents/skills', '.agent/skills', '.claude/skills', '.cursor/skills',
-    '.github/skills', '.agents/plugins/nth/skills'
+    '.github/skills', '.agents/plugins/hit/skills'
 ];
 const userSkills = [
     '.agents/skills', '.claude/skills', '.cursor/skills', '.copilot/skills',
-    '.gemini/config/skills', '.gemini/antigravity/skills', '.gemini/config/plugins/nth/skills'
+    '.gemini/config/skills', '.gemini/antigravity/skills', '.gemini/config/plugins/hit/skills'
 ];
 
 const workflowFolders = [
-  '.agent/workflows', '.agents/workflows', '.github/prompts', '.claude/commands/nth',
+  '.agent/workflows', '.agents/workflows', '.github/prompts', '.claude/commands/hit',
   '.cursor/commands', '.claude/commands', '.gemini/antigravity/global_workflows', '.gemini/config/workflows'
 ];
 function pruneLegacy(root, home = os.homedir()) {
@@ -53,7 +53,7 @@ function pruneLegacy(root, home = os.homedir()) {
     consider(root, '.agent/workflows/' + name + '.md', hashes.default);
     consider(root, '.agents/workflows/' + name + '.md', hashes.default);
     consider(root, '.github/prompts/' + name + '.prompt.md', hashes.default);
-    consider(root, '.claude/commands/nth/' + name.slice(4) + '.md', hashes.default);
+    consider(root, '.claude/commands/hit/' + name.slice(4) + '.md', hashes.default);
     consider(root, '.cursor/commands/' + name + '.md', hashes.cursor);
   }
   return changes;
@@ -77,8 +77,8 @@ function resetSkills(root, home = os.homedir(), { permanent = false } = {}) {
       if (!folder || seen.has(folder)) continue;
       seen.add(folder);
       for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-        const namespaced = relative === '.claude/commands/nth';
-        const match = skillFolders ? /^nth-[\w-]+$/i : namespaced ? /^[\w-]+\.md$/i : /^nth-[\w-]+(?:\.prompt)?\.md$/i;
+        const namespaced = relative === '.claude/commands/hit';
+        const match = skillFolders ? /^hit-[\w-]+$/i : namespaced ? /^[\w-]+\.md$/i : /^hit-[\w-]+(?:\.prompt)?\.md$/i;
         if (!match.test(entry.name)) continue;
         if (skillFolders ? !(entry.isDirectory() || entry.isSymbolicLink()) : !(entry.isFile() || entry.isSymbolicLink())) continue;
         const target = path.join(folder, entry.name);
@@ -87,7 +87,7 @@ function resetSkills(root, home = os.homedir(), { permanent = false } = {}) {
           moved.push(target);
           continue;
         }
-        const backupRoot = path.join(base, '.nth-skill-backups');
+        const backupRoot = path.join(base, '.hit-skill-backups');
         fs.mkdirSync(backupRoot, { recursive: true });
         if (!fs.lstatSync(backupRoot).isDirectory()) throw Error('Backup path must be a local directory: ' + backupRoot);
         const backup = path.join(backupRoot, session, label, relative, entry.name);
@@ -102,9 +102,9 @@ function resetSkills(root, home = os.homedir(), { permanent = false } = {}) {
   collect(root, workflowFolders, false, 'project');
   collect(home, workflowFolders, false, 'profile');
   if (permanent) {
-    const pluginPaths = ['.agents/plugins/nth', '.gemini/config/plugins/nth', '.gemini/antigravity/plugins/nth'];
+    const pluginPaths = ['.agents/plugins/hit', '.gemini/config/plugins/hit', '.gemini/antigravity/plugins/hit'];
     for (const base of new Set([root, home])) {
-      for (const relative of ['.nth-skill-backups', ...pluginPaths]) {
+      for (const relative of ['.hit-skill-backups', ...pluginPaths]) {
         const parent = directory(base, path.posix.dirname(relative));
         if (!parent) continue;
         const target = path.join(parent, path.posix.basename(relative));
@@ -119,10 +119,10 @@ function resetSkills(root, home = os.homedir(), { permanent = false } = {}) {
       if (fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) {
         const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
         if (Array.isArray(manifest.imports)) {
-          const remaining = manifest.imports.filter(entry => entry?.name !== 'nth');
+          const remaining = manifest.imports.filter(entry => entry?.name !== 'hit');
           if (remaining.length !== manifest.imports.length) {
             fs.writeFileSync(file, JSON.stringify({ ...manifest, imports: remaining }, null, 2) + '\n');
-            moved.push(file + ' (NTH plugin registration)');
+            moved.push(file + ' (HIT plugin registration)');
           }
         }
       }

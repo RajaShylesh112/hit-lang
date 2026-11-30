@@ -1,10 +1,10 @@
 # Release and extension development
 
 ## Before any public release
-Release the matching compiler and extension versions from `RajaShylesh112/nth-lang` under MIT. The npm package is `nth-intent` and the Marketplace extension is `nth-lang.nth-language`. Confirm registry ownership and trusted publishing setup before dispatching either publication target.
+Release the matching compiler and extension versions from `RajaShylesh112/hit-lang` under MIT. The npm package is `hit-intent` and the Marketplace extension is `hit-lang.hit-language`. Confirm registry ownership and trusted publishing setup before dispatching either publication target.
 
 ```sh
-npm view nth-intent version
+npm view hit-intent version
 npm whoami
 npm test
 npm pack --dry-run
@@ -12,7 +12,7 @@ npm pack
 npm run pack:extension
 ```
 
-Run `node scripts/install-smoke.cjs` after `npm pack`. Packing builds and bundles the VSIX, and the smoke test verifies that setup passes the bundled file to the VS Code CLI. Install the VSIX in a disposable VS Code profile: `code --install-extension path/to/file.vsix`. Open a sample `.nth`, confirm language mode, highlighting, malformed source diagnostics, completion, hover, formatter, folding and navigation. The official host integration suite is under extensions/vscode/test and CI downloads a VS Code test host. A mock API test is not equivalent to a real editor run.
+Run `node scripts/install-smoke.cjs` after `npm pack`. Packing builds and bundles the VSIX, and the smoke test verifies that setup passes the bundled file to the VS Code CLI. Install the VSIX in a disposable VS Code profile: `code --install-extension path/to/file.vsix`. Open a sample `.hit`, confirm language mode, highlighting, malformed source diagnostics, completion, hover, formatter, folding and navigation. The official host integration suite is under extensions/vscode/test and CI downloads a VS Code test host. A mock API test is not equivalent to a real editor run.
 
 After approval and successful release checks: `npm login`, `npm publish --access public`. Create the publisher on Marketplace, configure authentication and run `vsce publish` in the extension directory. Prefer trusted/short-lived release credentials when supported. Never commit tokens. Publish GitHub Releases with the tarball, VSIX, checksums and release notes. The CI and release.yml workflows only build artifacts. The separate publish.yml workflow is manually dispatched and requires registry configuration as documented below.
 

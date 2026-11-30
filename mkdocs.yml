@@ -1,0 +1,13 @@
+site_name: HIT
+site_description: Learn the HIT intent language and development workflow
+repo_url: https://github.com/RajaShylesh112/hit-lang
+docs_dir: docs/v2
+theme:
+  name: readthedocs
+  favicon: assets/hit-logo.png
+nav:
+  - Start here: index.md
+  - Syntax: syntax.md
+  - Workflow: workflow.md
+  - Knowledge kits: kits.md
+  - Setup and tools: tools.md

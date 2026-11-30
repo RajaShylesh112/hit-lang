@@ -5,7 +5,7 @@ const { relative } = require('./project');
 
 const idPattern = '[A-Za-z][A-Za-z0-9_-]*';
 const expectationPattern = new RegExp('^\\[(' + idPattern + ')\\]\\s+(\\S[\\s\\S]*)$');
-const annotationPattern = new RegExp('^\\s*(?://|#|--|;|/\\*|\\*|<!--)\\s*nth:(implements|verifies)\\s+(\\S+)');
+const annotationPattern = new RegExp('^\\s*(?://|#|--|;|/\\*|\\*|<!--)\\s*hit:(implements|verifies)\\s+(\\S+)');
 const validId = new RegExp('^(?:' + idPattern + '|@expect\\.[A-Za-z_][\\w-]*\\.[A-Za-z0-9_-]+)$');
 
 function expectation(text) {

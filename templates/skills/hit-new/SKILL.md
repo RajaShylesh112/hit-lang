@@ -1,23 +1,23 @@
 ---
-name: nth-new
-description: Help the developer form goals, identify problems, and compare strategies in native NTH.
+name: hit-new
+description: Help the developer form goals, identify problems, and compare strategies in native HIT.
 ---
-# nth-new
+# hit-new
 
 ## Establish the workspace
 
 1. Start in the repository that contains the requested change.
-2. Identify the workspace by finding its `nth/main.nth`.
+2. Identify the workspace by finding its `hit/main.hit`.
 3. Use the nearest matching workspace when a monorepo contains several.
 4. Read repository instructions that apply to the files in scope.
 5. Read the request and record the exact artifact or decision it names.
-6. Read `nth/main.nth` and the relevant drafts under `nth/intents/`.
+6. Read `hit/main.hit` and the relevant drafts under `hit/intents/`.
 7. Resolve references against source before relying on generated summaries.
 8. Use the current working tree, including relevant developer edits.
 9. Preserve unrelated edits and avoid broad formatting changes.
 10. Ask for the workspace or target when choosing one would change the outcome.
 
-## Use the installed NTH tools
+## Use the installed HIT tools
 
 Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
@@ -25,34 +25,34 @@ Run commands from the identified workspace root.
 | Task | Stable V2 entry point |
 | --- | --- |
 | Check workspace intent and open choices | `hit check` |
-| Check one draft for syntax | `hit check nth/intents/search.nth` |
-| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Check one draft for syntax | `hit check hit/intents/search.hit` |
+| Format an authorized file | `hit check hit/intents/search.hit --fix` |
 | Get approval and evidence status | `hit status search` |
 | Require current approval for implementation | `hit status --require-approval search` |
-| Find IDs and associated files | MCP `nth_search` |
-| Read a declaration and its related constraints | MCP `nth_query` |
-| Read an exact kit topic | MCP `nth_knowledge` |
-| Inspect workspace diagnostics through MCP | MCP `nth_check` |
-| Inspect plan status and discover target IDs | MCP `nth_status` |
+| Find IDs and associated files | MCP `hit_search` |
+| Read a declaration and its related constraints | MCP `hit_query` |
+| Read an exact kit topic | MCP `hit_knowledge` |
+| Inspect workspace diagnostics through MCP | MCP `hit_check` |
+| Inspect plan status and discover target IDs | MCP `hit_status` |
 
 Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
-Call `nth_status` with `{"change":"search"}` for a named plan.
-Call `nth_search` with `{"query":"search"}` to narrow candidates.
-Call `nth_query` with `{"target":"@strategy.search","budget":2000}` for an exact declaration.
+Call `hit_status` with `{"change":"search"}` for a named plan.
+Call `hit_search` with `{"query":"search"}` to narrow candidates.
+Call `hit_query` with `{"target":"@strategy.search","budget":2000}` for an exact declaration.
 Increase a rejected budget or read the relevant sources yourself.
-Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
+Call `hit_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
-Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
+Without MCP, search the `.hit` files and kit filenames directly, then read the matching declarations.
 
-Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Older HIT instructions may cite `hit context`, `hit search`, `hit review`, `hit trace`, or `hit fmt`.
+Use `hit_query` for context, `hit_search` for discovery, and `hit status` for review.
 Use source annotations and `hit check` for expectation links.
 Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
-- Treat `.nth` as human-owned intent.
+- Treat `.hit` as human-owned intent.
 - Record advice and assumptions separately from requirements.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
@@ -85,7 +85,7 @@ Keep the draft small enough for the developer to review as a whole.
 3. Read matching `goal`, `problem`, and `strategy` blocks.
 4. Follow parent references to the governing intent.
 5. Read explicit dependencies and cross-cutting constraints.
-6. Check relevant kit entries with `nth_knowledge`.
+6. Check relevant kit entries with `hit_knowledge`.
 7. Run `hit check` before editing and retain the baseline.
 8. Identify existing validation issues in the requested scope.
 9. Separate the current implementation from the desired future behavior.
@@ -119,7 +119,7 @@ Keep the draft small enough for the developer to review as a whole.
 In this example the developer chose local filtering.
 Place related declarations together while they are small.
 
-```nth
+```hit
 goal find_articles {
     why: Readers need to find saved material quickly;
 
@@ -138,7 +138,7 @@ goal find_articles {
 
 For an independently maintained file, keep the parent explicit.
 
-```nth
+```hit
 strategy filter_saved (@problem.large_library) {
     must: Keep saved articles available offline;
     expect: [matches] Searching for an exact saved title shows that title;
@@ -153,7 +153,7 @@ A standalone declaration may remain a draft while its place in the workspace is 
 
 Keep alternatives concrete enough to discuss.
 
-```nth
+```hit
 problem slow_lookup {
     why: Readers cannot find saved material quickly;
     select {
@@ -235,7 +235,7 @@ Stop when the problem is speculative and materially changes the strategy.
 Stop when a new security or privacy choice lacks a decision.
 Stop when existing intent conflicts and the developer has not prioritized it.
 If context is incomplete, return a draft with open questions.
-Use `/nth-kit` for the precise evidence gap when research would resolve it.
-Use `/nth-plan` with the selected strategy ID, exact paths, inherited constraints, and checks.
+Use `/hit-kit` for the precise evidence gap when research would resolve it.
+Use `/hit-plan` with the selected strategy ID, exact paths, inherited constraints, and checks.
 Tell the planner which choices remain open and which decisions were delegated.
 A completed draft is ready for planning when relevant choices are settled and workspace checks support that handoff.

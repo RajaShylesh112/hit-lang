@@ -1,6 +1,6 @@
 {
-  "name": "NTH",
-  "scopeName": "source.nth",
+  "name": "HIT",
+  "scopeName": "source.hit",
   "patterns": [
     {
       "include": "#comment"
@@ -29,46 +29,46 @@
   ],
   "repository": {
     "comment": {
-      "name": "comment.line.double-slash.nth",
+      "name": "comment.line.double-slash.hit",
       "match": "(?:(?<=^)|(?<=[;{}]))\\s*//.*$"
     },
     "string": {
-      "name": "string.quoted.double.nth",
+      "name": "string.quoted.double.hit",
       "begin": "\"",
       "end": "\"",
       "patterns": [
         {
-          "name": "constant.character.escape.nth",
+          "name": "constant.character.escape.hit",
           "match": "\\\\."
         }
       ]
     },
     "ref": {
-      "name": "constant.other.reference.nth",
+      "name": "constant.other.reference.hit",
       "match": "(?<![\\w@])@[A-Za-z_][\\w-]*(?:\\.[A-Za-z0-9_][\\w-]*)+"
     },
     "operators": {
-      "name": "keyword.operator.nth",
+      "name": "keyword.operator.hit",
       "match": "(?<=\\s)(?:->|>)(?=\\s)"
     },
     "escape": {
-      "name": "constant.character.escape.nth",
+      "name": "constant.character.escape.hit",
       "match": "\\\\."
     },
     "modifier": {
       "begin": "(?:(?<=^)|(?<=[;{}]))\\s*(why|must|expect|prefer)(\\s*:)",
       "beginCaptures": {
         "1": {
-          "name": "keyword.other.modifier.nth"
+          "name": "keyword.other.modifier.hit"
         },
         "2": {
-          "name": "punctuation.separator.nth"
+          "name": "punctuation.separator.hit"
         }
       },
       "end": ";|(?=\\})",
       "endCaptures": {
         "0": {
-          "name": "punctuation.terminator.nth"
+          "name": "punctuation.terminator.hit"
         }
       },
       "patterns": [
@@ -87,10 +87,10 @@
       "match": "^\\s*(goal|problem|strategy|flow|feature)\\s+([A-Za-z_][\\w-]*)(?=\\s*(?:\\(|:|\\{))",
       "captures": {
         "1": {
-          "name": "storage.type.nth"
+          "name": "storage.type.hit"
         },
         "2": {
-          "name": "entity.name.function.nth"
+          "name": "entity.name.function.hit"
         }
       }
     },
@@ -98,16 +98,16 @@
       "begin": "(?:(?<=^)|(?<=[;{}]))\\s*(if|using)\\s*(\\()",
       "beginCaptures": {
         "1": {
-          "name": "keyword.control.nth"
+          "name": "keyword.control.hit"
         },
         "2": {
-          "name": "punctuation.section.group.begin.nth"
+          "name": "punctuation.section.group.begin.hit"
         }
       },
       "end": "\\)",
       "endCaptures": {
         "0": {
-          "name": "punctuation.section.group.end.nth"
+          "name": "punctuation.section.group.end.hit"
         }
       },
       "patterns": [
@@ -141,14 +141,14 @@
       ]
     },
     "block": {
-      "name": "keyword.control.nth",
+      "name": "keyword.control.hit",
       "match": "(?:(?<=^)|(?<=[;{}]))\\s*(?:else|select)\\b(?=\\s*\\{)"
     },
     "import": {
       "begin": "^\\s*#include\\b",
       "beginCaptures": {
         "0": {
-          "name": "keyword.control.import.nth"
+          "name": "keyword.control.import.hit"
         }
       },
       "end": "$",
@@ -159,7 +159,7 @@
       ]
     },
     "punctuation": {
-      "name": "punctuation.section.nth",
+      "name": "punctuation.section.hit",
       "match": "[{};]"
     },
     "prose": {
@@ -167,7 +167,7 @@
       "end": ";|(?=\\})",
       "endCaptures": {
         "0": {
-          "name": "punctuation.terminator.nth"
+          "name": "punctuation.terminator.hit"
         }
       },
       "patterns": [

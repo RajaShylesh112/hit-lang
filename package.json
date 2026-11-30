@@ -1,11 +1,11 @@
 {
   "name": "hit-intent",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Intent, choices, plans, and checks for software development",
   "license": "MIT",
   "main": "src/index.js",
   "bin": {
-    "hit": "bin/nth.js"
+    "hit": "bin/hit.js"
   },
   "files": [
     "bin",
@@ -17,7 +17,7 @@
     "CHANGELOG.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
-    "extensions/vscode/nth-language.vsix"
+    "extensions/vscode/hit-language.vsix"
   ],
   "engines": {
     "node": ">=20"
@@ -25,7 +25,7 @@
   "scripts": {
     "test": "node --test tests/language.test.js tests/project.test.js tests/extension.test.js tests/review.test.js tests/trace.test.js tests/v2.test.js",
     "build": "node scripts/build.cjs",
-    "pack:extension": "node scripts/build.cjs && cd extensions/vscode && npx --yes @vscode/vsce@3.9.2 package --no-dependencies --out nth-language.vsix",
+    "pack:extension": "node scripts/build.cjs && cd extensions/vscode && npx --yes @vscode/vsce@3.9.2 package --no-dependencies --out hit-language.vsix",
     "prepack": "npm run pack:extension",
     "pack:intent": "npm pack"
   },
@@ -37,7 +37,7 @@
     "compiler",
     "language",
     "codex",
-    "nth"
+    "hit"
   ],
   "repository": {
     "type": "git",

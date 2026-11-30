@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const ignored = new Set(['.git', '.nth-review', 'node_modules', 'vendor', 'dist', 'build', 'coverage', '.venv']);
+const ignored = new Set(['.git', '.hit-review', 'node_modules', 'vendor', 'dist', 'build', 'coverage', '.venv']);
 const sourceExtensions = new Set((
   '.c .cc .cpp .cs .css .cjs .cts .dart .ex .exs .go .h .hpp .html .java .js .jsx .kt .kts ' +
   '.lua .mjs .mts .php .pl .ps1 .py .rb .rs .scala .sh .sql .swift .ts .tsx .vue .svelte .yaml .yml'

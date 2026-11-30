@@ -60,9 +60,9 @@ function showChanges(previous, current) {
 
 function nextApprovalStep(diagnostics, checks, change, planHash) {
   if (diagnostics.some(item => item.severity === 'error')) return 'run "hit check" and fix the errors.';
-  if (diagnostics.some(item => item.code === 'NTH300')) return 'resolve open select blocks with the developer.';
+  if (diagnostics.some(item => item.code === 'HIT300')) return 'resolve open select blocks with the developer.';
   if (!checks.length) return 'add an expect: statement with the developer.';
-  if (change && !planHash) return 'prepare the plan for ' + change + ' with /nth-plan.';
+  if (change && !planHash) return 'prepare the plan for ' + change + ' with /hit-plan.';
   return 'review the current intent and plan, then run "hit approve' + (change ? ' ' + change : '') + '".';
 }
 
@@ -70,9 +70,9 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
   if (command === 'start') {
     const title = args.join(' ').trim();
     if (!title || /[\r\n]/.test(title)) throw Error('Usage: hit init "Describe the change"');
-    if (findRoot(cwd)) throw Error('An NTH workspace already exists. Edit its intent or run hit status.');
+    if (findRoot(cwd)) throw Error('An HIT workspace already exists. Edit its intent or run hit status.');
     let folder = cwd;
-    for (const segment of ['nth']) {
+    for (const segment of ['hit']) {
       folder = path.join(folder, segment);
       fs.mkdirSync(folder, { recursive: true });
       if (!fs.lstatSync(folder).isDirectory()) throw Error('Expected a regular workspace directory.');
@@ -83,8 +83,8 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
     const entry = parsed.ast.items[0]?.items?.[0];
     const source = entry?.kind === 'plain' && !entry.expression && !references(entry.text, 0).length
       ? draft : goal(JSON.stringify(title));
-    fs.writeFileSync(path.join(folder, 'main.nth'), source, { flag: 'wx' });
-    console.log('Created nth/main.nth. Add an expect: statement for each result you want to verify.');
+    fs.writeFileSync(path.join(folder, 'main.hit'), source, { flag: 'wx' });
+    console.log('Created hit/main.hit. Add an expect: statement for each result you want to verify.');
     return 0;
   }
 
@@ -106,7 +106,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
   if (requestedChange !== undefined && !validChange(requestedChange)) throw Error('Invalid change name.');
 
   const root = findRoot(cwd);
-  if (!root) throw Error('No NTH workspace. Run hit init.');
+  if (!root) throw Error('No HIT workspace. Run hit init.');
   const project = loadProject(root);
   const approval = readApproval(root, requestedChange);
   const change = requestedChange || (command !== 'approve' && approval?.change);
@@ -118,7 +118,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
   const dir = stateDirectory(root, false);
   const planHash = readPlanHash(root, change);
   if (requestedChange && !planHash && command === 'approve') throw Error('Missing or unsafe plan for change ' + change + '.');
-  const blocked = diagnostics.some(d => d.severity === 'error' || d.code === 'NTH300');
+  const blocked = diagnostics.some(d => d.severity === 'error' || d.code === 'HIT300');
   const approved = Boolean(approval && !blocked && hash(JSON.stringify(approval.inputs)) === fingerprint);
   const planApproved = approved && (!change || (planHash && approval.change === change && approval.planHash === planHash));
 
@@ -155,7 +155,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
       const rank = { pass: 1, blocked: 2, fail: 3 };
       for (const line of source.split(/\r?\n/)) {
         const item = /^\s*(not ok|ok)\s+\d+\s+(?:-\s+)?(.+)$/.exec(line);
-        const id = item && /\[nth:([^\]\s]+)\]/.exec(item[2])?.[1];
+        const id = item && /\[hit:([^\]\s]+)\]/.exec(item[2])?.[1];
         if (!id) continue;
         const index = checks.findIndex(check => check.id === id);
         if (index < 0 || !verification.has(id)) throw Error('TAP result has no approved linked expectation: ' + id);
@@ -165,7 +165,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
             method: 'tap', recordedAt: new Date().toISOString() });
         }
       }
-      if (!results.size) throw Error('No test result names contained [nth:<expectation-id>].');
+      if (!results.size) throw Error('No test result names contained [hit:<expectation-id>].');
       for (const [index, evidence] of results) writeRecord(dir, evidenceName(index + 1), evidence);
       console.log('Imported test evidence for ' + results.size + ' expectation(s).');
       return 0;
@@ -195,7 +195,7 @@ function reviewCommand(command, args, cwd = process.cwd(), { summary = false } =
 
 function readPlanHash(root, change) {
   if (!change) return undefined;
-  const plan = path.join(root, 'nth/output/changes', change, 'plan.md');
+  const plan = path.join(root, 'hit/output/changes', change, 'plan.md');
   const stat = fs.lstatSync(plan, { throwIfNoEntry: false });
   if (!stat?.isFile() || fs.realpathSync(plan) !== path.join(fs.realpathSync(root), path.relative(root, plan))) return undefined;
   return hash(fs.readFileSync(plan));
@@ -205,7 +205,7 @@ function reviewResult(root, change, project = loadProject(root)) {
   const approval = readApproval(root, change);
   const state = inspect(project, approval?.scope);
   const planHash = readPlanHash(root, approval?.change || change);
-  const blocked = state.diagnostics.some(item => item.severity === 'error' || item.code === 'NTH300');
+  const blocked = state.diagnostics.some(item => item.severity === 'error' || item.code === 'HIT300');
   const before = new Map(approval?.inputs);
   const after = new Map(state.inputs);
   const changes = approval ? [...new Set([...before.keys(), ...after.keys()])]

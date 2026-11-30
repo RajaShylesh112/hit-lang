@@ -4,9 +4,9 @@ This example describes a notes app that saves nonempty notes on the device. It i
 
 ## 1. Describe the user outcome
 
-In `nth/plan/main.nth`, the goal sets the requirements inherited by the flow and feature.
+In `hit/plan/main.hit`, the goal sets the requirements inherited by the flow and feature.
 
-```nth
+```hit
 #include "kits/notes.csv"
 #include "kits/notes.md"
 goal notes {
@@ -20,9 +20,9 @@ The CSV enumerates storage, layout, and feedback choices in independent columns.
 
 ## 2. Describe the user flow
 
-In `nth/plan/remember/main.nth`, the flow names the steps and supplies behavior for an empty note.
+In `hit/plan/remember/main.hit`, the flow names the steps and supplies behavior for an empty note.
 
-```nth
+```hit
 flow remember {
     Type -> Review -> Save;
     if (The note is empty) {
@@ -37,9 +37,9 @@ flow remember {
 
 ## 3. Record a feature decision
 
-In `nth/plan/remember/storage.nth`, the feature selects one option and records a trade-off.
+In `hit/plan/remember/storage.hit`, the feature selects one option and records a trade-off.
 
-```nth
+```hit
 feature storage {
     Use @notes.Storage.Local_storage;
     Simplicity > Customisability;
@@ -55,13 +55,13 @@ feature storage {
 Copy the example project files into a scratch folder or run these from `examples/notes` in the source checkout:
 
 ```text
-nth check
-nth check --context nth/plan/remember/storage.nth
+hit check
+hit check --context hit/plan/remember/storage.hit
 ```
 
 The first command reports three intent files, two imported kits, and zero errors. The second shows the feature’s inherited goal and flow alongside the kits. It also gives a fingerprint that can help detect changes after plan approval.
 
-Ask `/nth-plan Plan the notes storage feature`, review the proposed changes, and approve the scope before running `/nth-build`. Use `/nth-test` to collect evidence for these checks:
+Ask `/hit-plan Plan the notes storage feature`, review the proposed changes, and approve the scope before running `/hit-build`. Use `/hit-test` to collect evidence for these checks:
 
 - Saving a nonempty note shows the note immediately.
 - Reloading the page shows the saved note.

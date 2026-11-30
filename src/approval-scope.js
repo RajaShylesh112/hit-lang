@@ -37,7 +37,7 @@ function approvalInputs(project, scope = []) {
     ].sort(([a], [b]) => a.localeCompare(b));
     const files = new Set([...owners.values(), ...knowledge.values()].map(item => item.file));
     diagnostics = diagnostics.filter(item => !item.file || (files.has(item.file) &&
-      (item.code !== 'NTH300' || [...owners.values()].some(node =>
+      (item.code !== 'HIT300' || [...owners.values()].some(node =>
         node.file === item.file && node.items.some(part => item.start >= part.start && item.start < part.end)))));
   }
   return { inputs, owners, diagnostics };

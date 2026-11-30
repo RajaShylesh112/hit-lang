@@ -8,15 +8,15 @@ const { reviewResult } = require('./review');
 
 const target = (description, ...examples) => ({ type: 'string', description, examples });
 const tools = [
-  ['nth_query', 'Read an intention, its constraints, and its checks.',
-    { target: target('Use an exact @goal.<name>, @problem.<name>, or @strategy.<name> ID from nth_status or nth_search.', '@strategy.save_link', '@problem.slow_search', '@goal.find_links'),
+  ['hit_query', 'Read an intention, its constraints, and its checks.',
+    { target: target('Use an exact @goal.<name>, @problem.<name>, or @strategy.<name> ID from hit_status or hit_search.', '@strategy.save_link', '@problem.slow_search', '@goal.find_links'),
       budget: { type: 'integer', minimum: 1, description: 'Optional approximate token limit for the result.', examples: [2000] } }, ['target']],
-  ['nth_check', 'List intent errors and open choices.'],
-  ['nth_status', 'Read approval, checks, and all declared intent and kit target IDs.',
+  ['hit_check', 'List intent errors and open choices.'],
+  ['hit_status', 'Read approval, checks, and all declared intent and kit target IDs.',
     { change: target('Optional plan name.', 'save-link') }],
-  ['nth_knowledge', 'Read a knowledge kit entry.',
-    { target: target('Use an exact @kit.<domain>.<TopicId> from nth_status or nth_search.', '@kit.storage.Local_storage') }, ['target']],
-  ['nth_search', 'Find intentions, expectations, and kit entries.',
+  ['hit_knowledge', 'Read a knowledge kit entry.',
+    { target: target('Use an exact @kit.<domain>.<TopicId> from hit_status or hit_search.', '@kit.storage.Local_storage') }, ['target']],
+  ['hit_search', 'Find intentions, expectations, and kit entries.',
     { query: target('Optional keywords or ID.', 'save link') }],
 ].map(([name, description, properties = {}, required = []]) => ({
   name, description,
@@ -40,7 +40,7 @@ function callTool(root, name, args = {}, parseCache) {
   const project = loadProject(root, { parseCache });
   const graph = project.graph;
   const diagnostics = project.diagnostics.map(item => ({ ...item, file: relative(root, item.file) }));
-  if (name === 'nth_check') return diagnostics.concat(buildTrace(root, project).issues);
+  if (name === 'hit_check') return diagnostics.concat(buildTrace(root, project).issues);
   if (!graph) throw Error('A V2 workspace is required.');
   const local = item => ({ ...item, file: relative(root, item.file) });
   const kits = [...graph.knowledge.values()].filter(item => item.id.startsWith('@kit.'));
@@ -53,16 +53,16 @@ function callTool(root, name, args = {}, parseCache) {
       score + (id.toLowerCase().includes(word) ? Math.max(1, 8 - index) : 0), 0)])
       .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
     const suggestions = ranked.slice(0, 5).map(([id]) => id);
-    const error = Error('Unknown target ' + args.target + '. Try nth_search.' +
+    const error = Error('Unknown target ' + args.target + '. Try hit_search.' +
       (suggestions.length ? ' Available or similar IDs: ' + suggestions.join(', ') : ''));
     error.suggestions = suggestions;
     throw error;
   };
-  if (name === 'nth_status') {
+  if (name === 'hit_status') {
     const targets = declared.map(item => item.id).sort();
     return { ...reviewResult(root, args.change, project), targets };
   }
-  if (name === 'nth_search') {
+  if (name === 'hit_search') {
     const words = args.query?.toLowerCase().split(/\\s+/) || [];
     return [...declared, ...graph.expectations.values()].filter(item => {
       const text = [item.id, item.text, item.label, item.documentation, ...(item.items || []).map(node => node.text)]
@@ -70,7 +70,7 @@ function callTool(root, name, args = {}, parseCache) {
       return words.every(word => text.includes(word));
     }).slice(0, 30).map(item => ({ id: item.id, file: relative(root, item.file) }));
   }
-  if (name === 'nth_knowledge') {
+  if (name === 'hit_knowledge') {
     const entry = graph.knowledge.get(args.target);
     if (!entry) invalid(kits);
     return local(entry);
@@ -89,7 +89,7 @@ function callTool(root, name, args = {}, parseCache) {
 }
 
 async function serveMcp(root, version, input = process.stdin, output = process.stdout) {
-  if (!root) throw Error('Start hit mcp in an NTH workspace.');
+  if (!root) throw Error('Start hit mcp in an HIT workspace.');
   const parseCache = new Map();
   const lines = readline.createInterface({ input, crlfDelay: Infinity });
   const send = message => output.write(JSON.stringify({ jsonrpc: '2.0', ...message }) + '\n');
@@ -110,7 +110,7 @@ async function serveMcp(root, version, input = process.stdin, output = process.s
     if (method === 'initialize') {
       const requested = params?.protocolVersion;
       send({ id, result: { protocolVersion: versions.has(requested) ? requested : '2025-11-25',
-        capabilities: { tools: {} }, serverInfo: { name: 'nth', version } } });
+        capabilities: { tools: {} }, serverInfo: { name: 'hit', version } } });
     } else if (method === 'ping') send({ id, result: {} });
     else if (method === 'tools/list') send({ id, result: { tools } });
     else if (method === 'tools/call') {

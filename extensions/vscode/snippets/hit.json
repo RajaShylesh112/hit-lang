@@ -6,35 +6,35 @@
       "\t$0",
       "}"
     ],
-    "description": "NTH goal"
+    "description": "HIT goal"
   },
   "why": {
     "prefix": "why",
     "body": [
       "why: ${1:Describe intention};"
     ],
-    "description": "NTH why"
+    "description": "HIT why"
   },
   "must": {
     "prefix": "must",
     "body": [
       "must: ${1:Describe intention};"
     ],
-    "description": "NTH must"
+    "description": "HIT must"
   },
   "expect": {
     "prefix": "expect",
     "body": [
       "expect: ${1:Describe intention};"
     ],
-    "description": "NTH expect"
+    "description": "HIT expect"
   },
   "prefer": {
     "prefix": "prefer",
     "body": [
       "prefer: ${1:Describe intention};"
     ],
-    "description": "NTH prefer"
+    "description": "HIT prefer"
   },
   "select": {
     "prefix": "select",
@@ -58,7 +58,7 @@
       "\\t$0",
       "}"
     ],
-    "description": "NTH problem"
+    "description": "HIT problem"
   },
   "strategy": {
     "prefix": "strategy",
@@ -67,6 +67,6 @@
       "\\t$0",
       "}"
     ],
-    "description": "NTH strategy"
+    "description": "HIT strategy"
   }
 }

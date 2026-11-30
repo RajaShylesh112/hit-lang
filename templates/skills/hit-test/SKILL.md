@@ -1,23 +1,23 @@
 ---
-name: nth-test
-description: Compare approved NTH expectations with reproducible evidence.
+name: hit-test
+description: Compare approved HIT expectations with reproducible evidence.
 ---
-# nth-test
+# hit-test
 
 ## Establish the workspace
 
 1. Start in the repository that contains the requested change.
-2. Identify the workspace by finding its `nth/main.nth`.
+2. Identify the workspace by finding its `hit/main.hit`.
 3. Use the nearest matching workspace when a monorepo contains several.
 4. Read repository instructions that apply to the files in scope.
 5. Read the request and record the exact artifact or decision it names.
-6. Read `nth/main.nth` and the relevant drafts under `nth/intents/`.
+6. Read `hit/main.hit` and the relevant drafts under `hit/intents/`.
 7. Resolve references against source before relying on generated summaries.
 8. Use the current working tree, including relevant developer edits.
 9. Preserve unrelated edits and avoid broad formatting changes.
 10. Ask for the workspace or target when choosing one would change the outcome.
 
-## Use the installed NTH tools
+## Use the installed HIT tools
 
 Run `hit --help` when the installed version or commands are uncertain.
 Run commands from the identified workspace root.
@@ -25,34 +25,34 @@ Run commands from the identified workspace root.
 | Task | Stable V2 entry point |
 | --- | --- |
 | Check workspace intent and open choices | `hit check` |
-| Check one draft for syntax | `hit check nth/intents/search.nth` |
-| Format an authorized file | `hit check nth/intents/search.nth --fix` |
+| Check one draft for syntax | `hit check hit/intents/search.hit` |
+| Format an authorized file | `hit check hit/intents/search.hit --fix` |
 | Get approval and evidence status | `hit status search` |
 | Require current approval for implementation | `hit status --require-approval search` |
-| Find IDs and associated files | MCP `nth_search` |
-| Read a declaration and its related constraints | MCP `nth_query` |
-| Read an exact kit topic | MCP `nth_knowledge` |
-| Inspect workspace diagnostics through MCP | MCP `nth_check` |
-| Inspect plan status and discover target IDs | MCP `nth_status` |
+| Find IDs and associated files | MCP `hit_search` |
+| Read a declaration and its related constraints | MCP `hit_query` |
+| Read an exact kit topic | MCP `hit_knowledge` |
+| Inspect workspace diagnostics through MCP | MCP `hit_check` |
+| Inspect plan status and discover target IDs | MCP `hit_status` |
 
 Start the local stdio server with `hit mcp` from the workspace when configuring a client.
 Use the client's tool listing to confirm the available arguments.
-Call `nth_status` with `{"change":"search"}` for a named plan.
-Call `nth_search` with `{"query":"search"}` to narrow candidates.
-Call `nth_query` with `{"target":"@strategy.search","budget":2000}` for an exact declaration.
+Call `hit_status` with `{"change":"search"}` for a named plan.
+Call `hit_search` with `{"query":"search"}` to narrow candidates.
+Call `hit_query` with `{"target":"@strategy.search","budget":2000}` for an exact declaration.
 Increase a rejected budget or read the relevant sources yourself.
-Call `nth_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
+Call `hit_knowledge` with `{"target":"@kit.storage.Local_storage"}` for a topic.
 If a lookup returns suggestions, verify the intended ID against its file before retrying.
-Without MCP, search the `.nth` files and kit filenames directly, then read the matching declarations.
+Without MCP, search the `.hit` files and kit filenames directly, then read the matching declarations.
 
-Older NTH instructions may cite `nth context`, `nth search`, `nth review`, `nth trace`, or `nth fmt`.
-Use `nth_query` for context, `nth_search` for discovery, and `hit status` for review.
+Older HIT instructions may cite `hit context`, `hit search`, `hit review`, `hit trace`, or `hit fmt`.
+Use `hit_query` for context, `hit_search` for discovery, and `hit status` for review.
 Use source annotations and `hit check` for expectation links.
 Use `hit check <file> --fix` for formatting an authorized intent file.
 
 ## Authority and checks
 
-- Treat `.nth` as human-owned intent.
+- Treat `.hit` as human-owned intent.
 - Record advice and assumptions separately from requirements.
 - Get an explicit decision before applying a consequential interpretation.
 - Leave genuine alternatives open until the developer chooses or delegates the choice.
@@ -67,7 +67,7 @@ Use `hit check <file> --fix` for formatting an authorized intent file.
 
 Verify approved expectations against reproducible observations.
 Use implementation, test output, and manual observations as evidence.
-Write `nth/output/changes/<change>/verification.md`.
+Write `hit/output/changes/<change>/verification.md`.
 
 ## Preconditions
 
@@ -84,8 +84,8 @@ Write `nth/output/changes/<change>/verification.md`.
 2. Stop and report status if approval is pending or stale.
 3. Run `hit status <change>` to inspect the checks and recorded results.
 4. Read the approved plan and the source of each expectation.
-5. Use `nth_query` to confirm requirements and related checks.
-6. Use `nth_search` to resolve exact expectation IDs where needed.
+5. Use `hit_query` to confirm requirements and related checks.
+6. Use `hit_search` to resolve exact expectation IDs where needed.
 7. Review implementation independently of the build handoff.
 8. Check expectation annotations with `hit check`.
 9. Identify behavior implied by the wording and flag material ambiguity.
@@ -132,14 +132,14 @@ The test result name carries the full tagged ID.
 
 ```text
 TAP version 13
-ok 1 - saved title appears offline [nth:@expect.filter_saved.matches]
+ok 1 - saved title appears offline [hit:@expect.filter_saved.matches]
 1..1
 ```
 
 The test source includes a matching link such as:
 
 ```js
-// nth:verifies @expect.filter_saved.matches
+// hit:verifies @expect.filter_saved.matches
 ```
 
 Run the project test command to produce the report.
@@ -206,9 +206,9 @@ When several tests cover one expectation, summarize contradictions and preserve 
 
 ## Handoff and stopping
 
-1. Route implementation defects to `/nth-build` with reproducible steps and evidence.
-2. Route missing or ambiguous verification design to `/nth-plan`.
-3. Route unclear or conflicting human intent to `/nth-new`.
-4. Route unresolved factual dependencies to `/nth-kit`.
+1. Route implementation defects to `/hit-build` with reproducible steps and evidence.
+2. Route missing or ambiguous verification design to `/hit-plan`.
+3. Route unclear or conflicting human intent to `/hit-new`.
+4. Route unresolved factual dependencies to `/hit-kit`.
 5. Provide the report path, approval state, result totals, and detailed blockers.
 6. Ask the developer to review the evidence before marking the change accepted.

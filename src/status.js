@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');const {loadProject,context,files,hash,relative}=require('./project');const {walk}=require('./language');
-function status(root){const project=loadProject(root),dir=path.join(root,project.graph?'nth/output/changes':'nth/dev/changes'),changes=[];for(const e of fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}):[]){if(!e.isDirectory()||e.name==='archive')continue;const p=path.join(dir,e.name),tasks=path.join(p,'tasks.md'),approval=path.join(p,'approval.json');const text=fs.existsSync(tasks)?fs.readFileSync(tasks,'utf8'):'';const checks=[...text.matchAll(/^\s*- \[([ xX])\]/gm)];let state='unapproved';
+function status(root){const project=loadProject(root),dir=path.join(root,project.graph?'hit/output/changes':'hit/dev/changes'),changes=[];for(const e of fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}):[]){if(!e.isDirectory()||e.name==='archive')continue;const p=path.join(dir,e.name),tasks=path.join(p,'tasks.md'),approval=path.join(p,'approval.json');const text=fs.existsSync(tasks)?fs.readFileSync(tasks,'utf8'):'';const checks=[...text.matchAll(/^\s*- \[([ xX])\]/gm)];let state='unapproved';
     if(project.graph){
       const plan=path.join(p,'plan.md');
       if(fs.existsSync(plan))changes.push({name:e.name,done:0,total:0,state:'plan exists; see hit review for approval'});

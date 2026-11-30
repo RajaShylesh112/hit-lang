@@ -10,12 +10,12 @@ on:
       version:
         description: Exact version to release
         required: true
-        default: '1.0.0'
+        default: '1.0.1'
         type: string
 permissions:
   contents: read
 concurrency:
-  group: nth-publication-${{ inputs.target }}
+  group: hit-publication-${{ inputs.target }}
   cancel-in-progress: false
 jobs:
   prepare:
